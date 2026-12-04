@@ -12,7 +12,7 @@ const props = defineProps({
 // load     : model đã tải xong
 // error    : model lỗi (file hỏng hoặc sai đường dẫn)
 // fallback : người dùng bấm "Quay lại ảnh 2D" ở màn hình lỗi
-const emit = defineEmits(["load", "error", "fallback"]);
+const emit = defineEmits(["load", "error", "fallback", "viewer-ready"]);
 
 // Góc nhìn mặc định (theta phi bán-kính), dùng cho thuộc tính và nút Đặt lại
 const DEFAULT_ORBIT = "0deg 75deg 105%";
@@ -30,6 +30,7 @@ function onProgress(event) {
 function onLoad() {
   status.value = "ready";
   progress.value = 100;
+  emit("viewer-ready", viewer.value);
   emit("load", props.src);
 }
 
@@ -43,15 +44,6 @@ function retry() {
   progress.value = 0;
   status.value = "loading";
   retryKey.value += 1;
-}
-
-function resetView() {
-  const el = viewer.value;
-  if (!el) return;
-  el.cameraOrbit = DEFAULT_ORBIT;
-  el.cameraTarget = "auto auto auto";
-  el.fieldOfView = "auto";
-  if (typeof el.jumpCameraToGoal === "function") el.jumpCameraToGoal();
 }
 
 // Đổi sang model khác thì quay lại trạng thái đang tải
@@ -85,16 +77,6 @@ watch(
       @load="onLoad"
       @error="onError"
     ></model-viewer>
-
-    <!-- Nút đặt lại góc nhìn: chỉ hiện khi model đã tải xong -->
-    <button
-      v-if="status === 'ready'"
-      class="reset-button"
-      type="button"
-      @click="resetView"
-    >
-      ↺ Đặt lại góc nhìn
-    </button>
 
     <!-- Đang tải -->
     <div

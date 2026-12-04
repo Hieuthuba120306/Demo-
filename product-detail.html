@@ -74,10 +74,22 @@
               </video>
             </div>
             <div id="product-3d-app" hidden></div>
+            <div class="model-gallery-heading" data-model-heading hidden>
+              <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 0v10m9-5-9 5m-9-5 9 5m0 0v10"/></svg>Không gian 3D</h2>
+              <button type="button" data-show-product-image><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="8" cy="9" r="1.5"/></svg>Xem ảnh</button>
+            </div>
             <button class="gallery__video-pill" type="button" data-play-main-video aria-label="Xem video sản phẩm">
               <span class="pill-play-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
               <span>Video thực tế</span>
             </button>
+          </div>
+          <div class="model-viewer-details" data-model-details hidden>
+            <div class="model-viewer-controls" data-model-controls></div>
+            <h2>Hướng dẫn xem 360°</h2>
+            <div class="model-viewer-tips">
+              <article><span class="model-viewer-tip-icon" aria-hidden="true">⟳</span><div><h3>Xoay sản phẩm</h3><p>Giữ và kéo để quan sát mọi phía.</p></div></article>
+              <article><span class="model-viewer-tip-icon" aria-hidden="true">⌕</span><div><h3>Phóng to chi tiết</h3><p>Cuộn chuột hoặc chụm / tách hai ngón.</p></div></article>
+            </div>
           </div>
           <div class="gallery__thumbs" data-thumbs role="group" aria-label="Chọn ảnh hoặc video sản phẩm">
             <button class="gallery__thumb" type="button" aria-pressed="true" data-type="image" data-index="0" aria-label="Xem ảnh 1: toàn bộ mô hình robot">
@@ -459,6 +471,7 @@
     </button>
   </div>
 
+  <script src="js/catalogue-meta.js"></script>
   <script src="js/product-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/product-detail.js"></script>
