@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trải nghiệm mô hình 3D — WONDERLAB</title>
+  <meta name="description" content="Khám phá và xoay 360° các mô hình đồ chơi WONDERLAB có hỗ trợ 3D.">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header class="site-head">
+    <div class="container site-head__top">
+      <a class="brand" href="index.html" aria-label="WONDERLAB — trang chủ">
+        <video class="brand__logo" autoplay muted loop playsinline poster="assets/img/logo-wonderlab.png" role="img" aria-label="WONDERLAB — Bé Khám Phá">
+          <source src="assets/img/video-logo.mp4" type="video/mp4">
+          <img src="assets/img/logo-wonderlab.png" alt="WONDERLAB — Bé Khám Phá">
+        </video>
+      </a>
+      <form class="search" role="search" action="products.html" method="get">
+        <label class="sr-only" for="q">Tìm sản phẩm</label>
+        <input class="search__input" id="q" name="q" type="search" placeholder="Tìm bộ lắp ráp, xếp hình, thí nghiệm…" autocomplete="off">
+        <button class="search__btn" type="submit" aria-label="Tìm sản phẩm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></svg></button>
+      </form>
+    </div>
+    <div class="site-head__bar" data-nav-bar>
+      <div class="container site-head__nav-row">
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Menu</span></button>
+        <nav class="site-nav" id="site-nav" aria-label="Điều hướng chính">
+          <a class="site-nav__link" href="index.html">Trang chủ</a>
+          <a class="site-nav__link" href="products.html">Sản phẩm</a>
+          <a class="site-nav__link" href="3d-experience.html" aria-current="page">Trải nghiệm 3D <span class="site-nav__new">NEW</span></a>
+          <a class="site-nav__link" href="about.html">Giới thiệu</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main" id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Trang chủ</a></li><li><span aria-current="page">Trải nghiệm mô hình 3D</span></li></ol></nav>
+      <header class="model-catalogue-head">
+        <p class="model-catalogue-head__eyebrow">TÍNH NĂNG MỚI TRÊN WONDERLAB</p>
+        <h1 class="p-catalogue__title">Trải nghiệm mô hình 3D</h1>
+        <p class="p-catalogue__lead">Chọn sản phẩm để xoay 360°, phóng to và khám phá từng chi tiết trong không gian 3D.</p>
+      </header>
+      <div class="model-catalogue-count" aria-live="polite"><span data-model-count>Đang tải sản phẩm…</span><span class="model-catalogue-count__note">Mô hình chỉ tải khi bạn mở sản phẩm.</span></div>
+      <ul class="grid-catalogue model-catalogue-grid" data-model-grid aria-label="Sản phẩm có mô hình 3D"></ul>
+      <p class="model-catalogue-empty" data-model-empty hidden>Hiện chưa có sản phẩm nào có mô hình 3D.</p>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="container site-foot__bottom"><span>© 2026 WONDERLAB. Dự án học tập, không phải cửa hàng thật.</span><a href="products.html">Xem tất cả sản phẩm</a></div>
+  </footer>
+
+  <script src="js/catalogue-meta.js"></script>
+  <script src="js/product-data.js"></script>
+  <script src="js/main.js"></script>
+  <script type="module" src="js/3d-catalogue.js"></script>
+</body>
+</html>

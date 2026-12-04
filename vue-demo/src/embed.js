@@ -161,4 +161,8 @@ if (product && modelPath && mount && galleryMain && mainImage && thumbs) {
       ]);
     }
   }).mount(controlsMount);
+
+  // Catalogue links may request an immediate 3D preview; regular product
+  // detail visits still start in 2D and load the model only after selection.
+  if (params.get("view") === "3d") show3D();
 }
