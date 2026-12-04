@@ -36,6 +36,7 @@ const baseUrl = import.meta.env.BASE_URL;
               :alt="`Mô hình 3D của ${props.product.name}`"
               :poster="baseUrl + props.product.images[0]"
               :auto-rotate="autoRotate"
+              @fallback="viewMode = '2d'"
             />
           </slot>
 
@@ -210,10 +211,4 @@ const baseUrl = import.meta.env.BASE_URL;
   color: #3457a5;
 }
 </style>
-<ProductModelViewer
-  :src="baseUrl + props.modelPath"
-  :alt="`Mô hình 3D của ${props.product.name}`"
-  :poster="baseUrl + props.product.images[0]"
-  :auto-rotate="autoRotate"
-  @fallback="viewMode = '2d'"
-/>
+

@@ -7,6 +7,7 @@
   <meta name="description" content="Bộ lắp ráp Robot STEM: 420 chi tiết, phù hợp trẻ 6–10 tuổi. Xem hình ảnh, thông số và hướng dẫn lắp ráp tại WONDERLAB.">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="assets/vue-viewer/viewer.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -72,6 +73,7 @@
                 Trình duyệt của bạn không hỗ trợ thẻ video.
               </video>
             </div>
+            <div id="product-3d-app" hidden></div>
             <button class="gallery__video-pill" type="button" data-play-main-video aria-label="Xem video sản phẩm">
               <span class="pill-play-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
               <span>Video thực tế</span>
@@ -460,5 +462,6 @@
   <script src="js/product-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/product-detail.js"></script>
+<script type="module" src="assets/vue-viewer/viewer.js"></script>
 </body>
 </html>

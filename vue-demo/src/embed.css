@@ -1,0 +1,64 @@
+
+.gallery__main {
+  position: relative;
+}
+
+.gallery__main [hidden] {
+  display: none !important;
+}
+
+#product-3d-app {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #fcf8f0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 2;
+}
+
+#product-3d-app .viewer {
+  width: 100%;
+  height: 100%;
+}
+
+#product-3d-app model-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wl-media-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.wl-media-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #3457a5;
+  border-radius: 6px;
+  background: white;
+  color: #3457a5;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wl-media-toolbar button[aria-pressed="true"] {
+  background: #3457a5;
+  color: white;
+}
+
+.wl-media-toolbar button:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 760px) {
+  .wl-media-toolbar button {
+    flex: 1 1 auto;
+  }
+}

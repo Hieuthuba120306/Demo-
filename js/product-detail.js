@@ -73,6 +73,9 @@
 
   function showGalleryVideo() {
     if (!product.video || !galleryVideoBox || !mainImage) return;
+    document.dispatchEvent(
+  new CustomEvent("wonderlab:legacy-media")
+);
     mainImage.hidden = true;
     galleryVideoBox.hidden = false;
     if (galleryVideoPill) galleryVideoPill.hidden = true;
@@ -91,7 +94,9 @@
   function showGalleryImage(index) {
     var src = product.images[index];
     if (!src || !mainImage) return;
-
+document.dispatchEvent(
+  new CustomEvent("wonderlab:legacy-media")
+);
     if (galleryVideo) galleryVideo.pause();
     if (galleryVideoBox) galleryVideoBox.hidden = true;
     mainImage.hidden = false;
@@ -106,6 +111,13 @@
       });
     }
   }
+
+  document.addEventListener(
+  "wonderlab:show-image",
+  function (event) {
+    showGalleryImage(event.detail.index || 0);
+  }
+);
 
   if (galleryVideoPill) {
     galleryVideoPill.addEventListener("click", showGalleryVideo);
