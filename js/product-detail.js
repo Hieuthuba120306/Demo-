@@ -1,18 +1,29 @@
 /* WONDERLAB — product detail: gallery, tabs, quantity stepper, add to cart.
    The page ships with the Robot STEM content in its markup, so it is readable
    without JavaScript; this script swaps in another product when ?sp= is given. */
-(function () {
+(async function () {
   "use strict";
 
   var root = document.querySelector("[data-product-root]");
   if (!root) return;
 
+  var api = window.WonderlabAPI;
+  if (api) await api.ready;
+  var liveReviews = null;
   var catalogue = window.WONDERLAB_PRODUCTS || {};
   var slug = new URLSearchParams(window.location.search).get("sp");
   var product = catalogue[slug] || catalogue["robot-stem"];
-  if (!product) return;
+  if (!product && !(api && api.online)) return;
 
-  var productId = catalogue[slug] ? slug : "robot-stem";
+  var productId = api && api.online ? slug || "robot-stem" : catalogue[slug] ? slug : "robot-stem";
+  if (api && api.online) {
+    try {
+      var response = await api.request('/products/' + encodeURIComponent(productId));
+      product = Object.assign({specs:[],guide:[],body:[]}, response.data.details, response.data);
+      if (!product.images || !product.images.length) product.images = ['assets/img/logo-wonderlab.png'];
+      liveReviews = (await api.request('/products/' + encodeURIComponent(productId) + '/reviews?pageSize=100')).data;
+    } catch (error) { root.textContent = error.message; return; }
+  }
   var nf = new Intl.NumberFormat("vi-VN");
 
   function money(value) {
@@ -21,7 +32,7 @@
 
   function setAll(selector, value) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
-      el.textContent = value;
+      el.textContent = value == null ? '' : value;
     });
   }
 
@@ -468,8 +479,8 @@ document.dispatchEvent(
   }
 
   function initReviews() {
-    var stored = getStoredReviews(productId);
-    var baseReviews = (product && Array.isArray(product.reviews) && product.reviews.length > 0)
+    var stored = liveReviews !== null ? [] : getStoredReviews(productId);
+    var baseReviews = liveReviews !== null ? liveReviews : (product && Array.isArray(product.reviews) && product.reviews.length > 0)
       ? product.reviews
       : DEFAULT_REVIEWS;
     var allReviews = stored.concat(baseReviews);
@@ -550,14 +561,14 @@ document.dispatchEvent(
         verified.innerHTML = '<svg class="icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Đã mua tại WONDERLAB';
 
         authorInfo.appendChild(authorName);
-        if (rev.verified !== false) authorInfo.appendChild(verified);
+        if (rev.verified === true) authorInfo.appendChild(verified);
 
         authorBox.appendChild(avatar);
         authorBox.appendChild(authorInfo);
 
         var dateEl = document.createElement("span");
         dateEl.className = "review-date";
-        dateEl.textContent = rev.date || "Vừa xong";
+        dateEl.textContent = rev.createdAt ? new Date(rev.createdAt).toLocaleDateString("vi-VN") : rev.date || "Vừa xong";
 
         header.appendChild(authorBox);
         header.appendChild(dateEl);
@@ -661,13 +672,34 @@ document.dispatchEvent(
   // Submit review form
   var reviewForm = document.querySelector("[data-user-review-form]");
   if (reviewForm) {
-    reviewForm.addEventListener("submit", function (event) {
+    if (api && api.online) {
+      var authorInput = reviewForm.querySelector("[name='author']");
+      authorInput.value = api.user ? api.user.name : "";
+      authorInput.readOnly = true;
+      authorInput.required = false;
+      authorInput.placeholder = "Đăng nhập để đánh giá bằng tên tài khoản";
+    }
+    reviewForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       var authorVal = (reviewForm.querySelector("[name='author']").value || "").trim();
       var titleVal = (reviewForm.querySelector("[name='title']").value || "").trim();
       var commentVal = (reviewForm.querySelector("[name='comment']").value || "").trim();
       var scoreVal = Number(ratingInput ? ratingInput.value : 5) || 5;
 
+      if (api && api.online) {
+        var button = reviewForm.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+          if (!api.user) { location.href = 'account.html?returnTo=' + encodeURIComponent(location.pathname + location.search); return; }
+          await api.request('/products/' + encodeURIComponent(productId) + '/reviews', 'POST', { rating:scoreVal,title:titleVal,comment:commentVal });
+          product = Object.assign({}, product, (await api.request('/products/' + encodeURIComponent(productId))).data);
+          liveReviews = (await api.request('/products/' + encodeURIComponent(productId) + '/reviews?pageSize=100')).data;
+          initReviews(); reviewForm.reset(); setPickerScore(5); if (formCard) formCard.hidden = true;
+          window.WonderlabCart.showToast('Đã gửi đánh giá. Cảm ơn bạn!');
+        } catch (error) { window.WonderlabCart.showToast(error.message); }
+        finally { button.disabled = false; }
+        return;
+      }
       if (!authorVal || !titleVal || !commentVal) return;
 
       var newRev = {
@@ -676,7 +708,7 @@ document.dispatchEvent(
         date: "Vừa xong",
         title: titleVal,
         comment: commentVal,
-        verified: true
+        verified: false
       };
 
       var curStored = getStoredReviews(productId);

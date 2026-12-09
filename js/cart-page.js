@@ -1,6 +1,8 @@
 /* WONDERLAB — full cart page, shares wonderlab_cart_v1 with main.js */
-(function () {
+(async function () {
   "use strict";
+  var api = window.WonderlabAPI;
+  if (api) await api.ready;
   var KEY = "wonderlab_cart_v1";
   var root = document.getElementById("cartPageContent");
   if (!root) return;
@@ -9,6 +11,8 @@
     return nf.format(Number(n) || 0) + "đ";
   }
   function read() {
+    if (api && api.online && api.user) return api.cartItems();
+    if (api) return api.guestItems();
     try {
       var data = JSON.parse(localStorage.getItem(KEY) || "[]");
       return Array.isArray(data)
@@ -23,6 +27,7 @@
   function write(items) {
     try {
       localStorage.setItem(KEY, JSON.stringify(items));
+      localStorage.removeItem("wonderlab_cart_merge_intent");
     } catch (error) {
       console.error("Không thể lưu giỏ hàng vào localStorage:", error);
       return;
@@ -110,8 +115,8 @@
       '<div class="cart-summary__line cart-summary__total"><span>Tổng tiền</span><strong>' +
       money(total) +
       "</strong></div>" +
-      '<a class="c-btn c-btn--primary" href="products.html">Tiếp tục mua sắm</a>' +
-      '<p class="cart-summary__note">Đây là giỏ hàng demo phục vụ học tập. Website chưa tích hợp thanh toán hoặc đặt hàng thật.</p></aside></div>';
+      '<a class="c-btn c-btn--primary" href="checkout.html">Tiến hành đặt hàng</a>' +
+      '<p class="cart-summary__note">Phí vận chuyển và voucher được tính ở bước đặt hàng. Đăng nhập để lưu giỏ hàng vào tài khoản.</p></aside></div>';
   }
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
@@ -127,11 +132,18 @@
   function escapeAttr(value) {
     return escapeHtml(value);
   }
-  root.addEventListener("click", function (event) {
+  root.addEventListener("click", async function (event) {
     var button = event.target.closest("[data-cart-action]");
     if (!button) return;
     var id = button.getAttribute("data-id");
     var action = button.getAttribute("data-cart-action");
+    if (api && api.online && api.user) {
+      button.disabled = true;
+      try { if (action === "remove") await api.remove(id); else await api.change(id, action === "plus" ? 1 : -1); }
+      catch (error) { if (window.WonderlabCart) window.WonderlabCart.showToast(error.message); }
+      finally { button.disabled = false; }
+      return;
+    }
     var items = read();
     if (action === "remove") {
       items = items.filter(function (item) {
@@ -140,10 +152,10 @@
     } else {
       items.forEach(function (item) {
         if (item.id === id)
-          item.qty = Math.max(
+          item.qty = Math.min(99, Math.max(
             1,
             Number(item.qty) + (action === "plus" ? 1 : -1),
-          );
+          ));
       });
     }
     write(items);
@@ -155,5 +167,6 @@
     }
   });
 
+  window.addEventListener("wonderlab:cart", render);
   render();
 })();

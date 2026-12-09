@@ -3,7 +3,11 @@ import { modelBySlug } from "../vue-demo/src/model-map.js";
 const grid = document.querySelector("[data-model-grid]");
 const count = document.querySelector("[data-model-count]");
 const empty = document.querySelector("[data-model-empty]");
-const products = (window.products || []).filter((product) => modelBySlug[product.id]);
+await window.WonderlabAPI?.ready;
+const catalogue = window.WonderlabAPI?.online
+  ? await window.WonderlabAPI.catalogue()
+  : window.products || [];
+const products = catalogue.filter((product) => modelBySlug[product.id]);
 
 function createCard(product) {
   const detailUrl = `product-detail.html?sp=${encodeURIComponent(product.id)}&view=3d`;

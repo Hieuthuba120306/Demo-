@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="assets/vue-viewer/viewer.css">
+<link rel="stylesheet" href="css/commerce.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -158,7 +159,7 @@
               <button class="c-btn c-btn--ghost" type="button" data-buy-now>Mua ngay</button>
             </div>
           </form>
-          <p class="buy__note">Đây là giao diện demo của một dự án học tập. Nút mua hàng chỉ thêm sản phẩm vào giỏ hàng trên trình duyệt, không có thanh toán thật.</p>
+          <p class="buy__note">Thêm sản phẩm vào giỏ và đăng nhập để đặt hàng. Kiểm tra phí giao hàng ở bước thanh toán.</p>
         </div>
       </div>
 
@@ -438,7 +439,7 @@
     <div class="container site-foot__rule"></div>
     <div class="container site-foot__bottom">
       <span>© 2026 WONDERLAB. Dự án học tập, không phải cửa hàng thật.</span>
-      <span>Giỏ hàng trên trang là bản demo, không có thanh toán.</span>
+      <span>Đặt hàng và theo dõi đơn trong tài khoản của bạn.</span>
     </div>
   </footer>
 
@@ -459,13 +460,13 @@
     Xem giỏ hàng
 </a>
         <a class="c-btn c-btn--ghost c-btn--wide" href="products.html">Tiếp tục xem sản phẩm</a>
-        <p class="cart-drawer__note">Đây là giỏ hàng demo của một dự án học tập. Chưa có bước thanh toán hoặc đặt hàng thật.</p>
+        <p class="cart-drawer__note">Đăng nhập để lưu giỏ hàng, đặt hàng và theo dõi thanh toán.</p>
       </div>
     </div>
   </div>
 
   <div class="toast" data-toast hidden role="status" aria-live="polite">
-    <span data-toast-text>Đã thêm vào giỏ hàng demo.</span>
+    <span data-toast-text>Đã thêm vào giỏ hàng.</span>
     <button class="toast__close" type="button" data-toast-close aria-label="Đóng thông báo">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"></path></svg>
     </button>
@@ -473,7 +474,8 @@
 
   <script src="js/catalogue-meta.js"></script>
   <script src="js/product-data.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/main.js"></script>
   <script src="js/product-detail.js"></script>
 <script type="module" src="assets/vue-viewer/viewer.js"></script>
 </body>
