@@ -32,15 +32,75 @@ const credentials = z
     password: z.string().min(1).max(128),
   })
   .strict();
+export const countryCodes = [
+  "VN",
+  "US",
+  "GB",
+  "JP",
+  "KR",
+  "SG",
+  "TH",
+  "AU",
+  "FR",
+  "DE",
+  "CN",
+  "CA",
+];
+const profileFields = {
+  lastName: text(100),
+  firstName: text(50),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(?:0|\+84)[0-9]{9,10}$/),
+  billingAddress: z
+    .object({
+      addressLine: text(200),
+      ward: text(100),
+      province: text(100),
+      country: z.enum(countryCodes),
+    })
+    .strict(),
+  acceptTerms: z.literal(true),
+};
 const registration = credentials
-  .extend({ name: text(100), password: z.string().min(12).max(128) })
+  .extend({ ...profileFields, password: z.string().min(12).max(128) })
   .strict();
-const publicUser = (user) => ({
+const profileSchema = z.object(profileFields).strict();
+export const profileComplete = (user) =>
+  Boolean(user.phone && user.terms_accepted_at && user.first_name);
+export const publicUser = (user) => ({
   id: user.id,
   name: user.name,
+  firstName: user.first_name ?? null,
+  lastName: user.last_name ?? null,
+  phone: user.phone ?? null,
   email: user.email,
   role: user.role,
+  profileComplete: profileComplete(user),
 });
+export const sessionCookie = (config, token) =>
+  cookie.stringifySetCookie({
+    name: "wonderlab_session",
+    value: token,
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: config.nodeEnv === "production",
+    maxAge: token ? 604800 : 0,
+  });
+// Rotates the session: the visitor's previous session (if any) is removed first.
+export async function openSession(client, userId, previousSessionId) {
+  const token = randomToken(),
+    csrfToken = randomToken();
+  if (previousSessionId)
+    await client.query("DELETE FROM sessions WHERE id=?", [previousSessionId]);
+  await client.query(
+    "INSERT INTO sessions(user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,DATE_ADD(NOW(3), INTERVAL 7 DAY))",
+    [userId, digest(token), csrfToken],
+  );
+  return { token, csrfToken };
+}
 
 export function sessionMiddleware(pool, config) {
   return async (req, _res, next) => {
@@ -51,7 +111,7 @@ export function sessionMiddleware(pool, config) {
       const {
         rows: [row],
       } = await pool.query(
-        "SELECT u.id,u.email,u.name,u.role,s.id AS session_id,s.csrf_token FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>now() AND u.is_active",
+        "SELECT u.id,u.email,u.name,u.first_name,u.last_name,u.phone,u.terms_accepted_at,u.role,s.id AS session_id,s.csrf_token FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>now() AND u.is_active",
         [digest(token)],
       );
       if (row) {
@@ -108,16 +168,50 @@ export function authRoutes(pool, config) {
   router.post("/register", async (req, res) => {
     const body = registration.parse(req.body);
     await rateLimit(pool, config, "register:ip", req.ip, 50);
-    const {
-      rows: [user],
-    } = await insertReturning(
-      pool,
-      "users",
-      "email,password_hash,name",
-      "?,?,?",
-      [body.email, await hashPassword(body.password), body.name],
-      "id,email,name,role",
-    );
+    const name = `${body.lastName} ${body.firstName}`,
+      passwordHash = await hashPassword(body.password),
+      address = body.billingAddress;
+    const user = await transaction(pool, async (client) => {
+      if (
+        (await client.query("SELECT 1 FROM users WHERE email=?", [body.email]))
+          .rowCount
+      )
+        fail(409, "EMAIL_TAKEN", "Email này đã được đăng ký.");
+      const {
+        rows: [created],
+      } = await insertReturning(
+        client,
+        "users",
+        "email,password_hash,name,last_name,first_name,phone,terms_accepted_at",
+        "?,?,?,?,?,?,NOW(3)",
+        [
+          body.email,
+          passwordHash,
+          name,
+          body.lastName,
+          body.firstName,
+          body.phone,
+        ],
+        "id,email,name,first_name,last_name,phone,terms_accepted_at,role",
+      );
+      await insertReturning(
+        client,
+        "addresses",
+        "user_id,address_type,recipient_name,phone,address_line,ward,province,country_code",
+        "?,'BILLING',?,?,?,?,?,?",
+        [
+          created.id,
+          name,
+          body.phone,
+          address.addressLine,
+          address.ward,
+          address.province,
+          address.country,
+        ],
+        "id",
+      );
+      return publicUser(created);
+    });
     ok(res, user, 201);
   });
   router.post("/login", async (req, res) => {
@@ -133,9 +227,7 @@ export function authRoutes(pool, config) {
     );
     if (!valid || !user?.is_active)
       fail(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
-    const token = randomToken(),
-      csrfToken = randomToken();
-    await transaction(pool, async (client) => {
+    const { token, csrfToken } = await transaction(pool, async (client) => {
       // Serialize with Admin disabling this account while password verification was running.
       const current = (
         await client.query(
@@ -145,44 +237,61 @@ export function authRoutes(pool, config) {
       ).rows[0];
       if (!current?.is_active || current.password_hash !== user.password_hash)
         fail(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
-      if (req.sessionId)
-        await client.query("DELETE FROM sessions WHERE id=?", [req.sessionId]);
-      await client.query(
-        "INSERT INTO sessions(user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,DATE_ADD(NOW(3), INTERVAL 7 DAY))",
-        [user.id, digest(token), csrfToken],
-      );
+      return openSession(client, user.id, req.sessionId);
     });
-    res.setHeader(
-      "Set-Cookie",
-      cookie.stringifySetCookie({
-        name: "wonderlab_session",
-        value: token,
-        path: "/",
-        httpOnly: true,
-        sameSite: "lax",
-        secure: config.nodeEnv === "production",
-        maxAge: 604800,
-      }),
-    );
+    res.setHeader("Set-Cookie", sessionCookie(config, token));
     ok(res, { user: publicUser(user), csrfToken });
   });
   router.get("/me", requireAuth, (req, res) =>
     ok(res, { user: req.user, csrfToken: req.csrfToken }),
   );
+  // Completes the profile of an account created through Google (or an older account).
+  router.put("/profile", requireAuth, async (req, res) => {
+    const body = profileSchema.parse(req.body),
+      name = `${body.lastName} ${body.firstName}`,
+      address = body.billingAddress;
+    const user = await transaction(pool, async (client) => {
+      await client.query(
+        "UPDATE users SET name=?,last_name=?,first_name=?,phone=?,terms_accepted_at=COALESCE(terms_accepted_at,NOW(3)) WHERE id=?",
+        [name, body.lastName, body.firstName, body.phone, req.user.id],
+      );
+      const billing = (
+        await client.query(
+          "SELECT id FROM addresses WHERE user_id=? AND address_type='BILLING' ORDER BY created_at LIMIT 1 FOR UPDATE",
+          [req.user.id],
+        )
+      ).rows[0];
+      const values = [
+        name,
+        body.phone,
+        address.addressLine,
+        address.ward,
+        address.province,
+        address.country,
+      ];
+      if (billing)
+        await client.query(
+          "UPDATE addresses SET recipient_name=?,phone=?,address_line=?,ward=?,province=?,country_code=? WHERE id=?",
+          [...values, billing.id],
+        );
+      else
+        await insertReturning(
+          client,
+          "addresses",
+          "user_id,address_type,recipient_name,phone,address_line,ward,province,country_code",
+          "?,'BILLING',?,?,?,?,?,?",
+          [req.user.id, ...values],
+          "id",
+        );
+      return (
+        await client.query("SELECT * FROM users WHERE id=?", [req.user.id])
+      ).rows[0];
+    });
+    ok(res, publicUser(user));
+  });
   router.post("/logout", requireAuth, async (req, res) => {
     await pool.query("DELETE FROM sessions WHERE id=?", [req.sessionId]);
-    res.setHeader(
-      "Set-Cookie",
-      cookie.stringifySetCookie({
-        name: "wonderlab_session",
-        value: "",
-        path: "/",
-        httpOnly: true,
-        sameSite: "lax",
-        secure: config.nodeEnv === "production",
-        maxAge: 0,
-      }),
-    );
+    res.setHeader("Set-Cookie", sessionCookie(config, ""));
     res.sendStatus(204);
   });
   return router;

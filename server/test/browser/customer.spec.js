@@ -59,10 +59,26 @@ test("Customer: guest cart → register/login → checkout → signed SePay even
   await expect(page.locator("#cartPageContent")).toContainText("đường đua bi");
   await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
   await expect(page).toHaveURL(/account.html/);
+  await page.getByRole("tab", { name: "Đăng ký" }).click();
   const register = page.locator("[data-register-form]");
-  await register.locator("[name=name]").fill("Nguyễn An");
+  await register.locator("[name=lastName]").fill("Nguyễn");
+  await register.locator("[name=firstName]").fill("An");
   await register.locator("[name=email]").fill(email);
+  await register.locator("[name=phone]").fill("0912345678");
+  await register.locator("[name=addressLine]").fill("12 Lê Lợi");
+  await register.locator("[name=provinceSearch]").fill("ha noi");
+  await page.getByRole("option", { name: "Thành phố Hà Nội" }).click();
+  await register.locator("[name=wardSearch]").fill("ba dinh");
+  await page.getByRole("option", { name: "Phường Ba Đình" }).click();
   await register.locator("[name=password]").fill(password);
+  await register.locator("[name=passwordConfirm]").fill(password);
+  await register
+    .getByRole("button", { name: "Điều khoản của WonderLab" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("Đổi trả và hoàn tiền");
+  await page.getByRole("button", { name: "Tôi đã đọc và đồng ý" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(register.locator("[name=acceptTerms]")).toBeChecked();
   const registrationResponse = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/v1/auth/register") &&

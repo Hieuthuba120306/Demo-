@@ -11,7 +11,7 @@ Playwright. Database test tách riêng, không dùng dữ liệu khách hàng th
 | Chrome browser | npm run test:browser | 6/6 qua, lượt cuối 15.6 giây |
 | Dependencies backend production | npm audit --omit=dev | 0 lỗ hổng được npm audit báo |
 | Khoảng trắng diff | git diff --check | Qua |
-| Migration/seed/ERD | npm run db:migrate; npm run db:seed; npm run db:erd | DB chạy, seed lặp được, 20 bảng/23 FK |
+| Migration/seed/ERD | npm run db:migrate; npm run db:seed; npm run db:erd | DB chạy, seed lặp được, 21 bảng/24 FK |
 
 Tổng cộng **37 bài kiểm thử**. Syntax check không phải kiểm tra TypeScript hay kiểm toán
 bảo mật hoàn chỉnh. Không có build frontend mới vì HTML/JavaScript được phục vụ trực tiếp;
@@ -20,7 +20,7 @@ bundle Vue viewer có sẵn được giữ nguyên.
 ## Kiểm chứng riêng cho lần chuyển MySQL
 
 - Driver trả JSON/boolean/tiền nguyên an toàn và Date UTC; không làm mất precision BIGINT.
-- MySQL 8.4, InnoDB, utf8mb4; metadata xác nhận 20 bảng và 23 FK thật.
+- MySQL 8.4, InnoDB, utf8mb4; metadata xác nhận 21 bảng và 24 FK thật.
 - CHECK/FK bị vi phạm trả lỗi; generated unique ngăn hai payment PENDING/PAID cùng đơn,
   vẫn giữ payment đã hủy/hết hạn để đối soát.
 - Hai migration runner được tuần tự hóa, tiếp tục checkpoint, từ chối checksum bị đổi.

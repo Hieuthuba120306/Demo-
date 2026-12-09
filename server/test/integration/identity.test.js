@@ -25,6 +25,18 @@ after(async () => {
 });
 const email = `identity-${Date.now()}@example.com`;
 const password = "wonderlab test password 123";
+const profile = {
+  lastName: "Nguyễn Văn",
+  firstName: "Khách",
+  phone: "0912345678",
+  billingAddress: {
+    addressLine: "12 Lê Lợi",
+    ward: "Phường Bến Thành",
+    province: "Thành phố Hồ Chí Minh",
+    country: "VN",
+  },
+  acceptTerms: true,
+};
 const send = (path, method = "GET", body, headers = {}) =>
   fetch(base + "/api/v1" + path, {
     method,
@@ -40,25 +52,80 @@ test("identity guards registration, passwords, session ownership, CSRF and logou
   assert.equal(
     (
       await send("/auth/register", "POST", {
+        ...profile,
         email,
         password,
-        name: "Khách",
         role: "ADMIN",
       })
     ).status,
     422,
   );
+  assert.equal(
+    (
+      await send("/auth/register", "POST", {
+        ...profile,
+        email,
+        password,
+        acceptTerms: false,
+      })
+    ).status,
+    422,
+  );
+  const { billingAddress, ...withoutAddress } = profile;
+  assert.equal(
+    (
+      await send("/auth/register", "POST", {
+        ...withoutAddress,
+        email,
+        password,
+      })
+    ).status,
+    422,
+  );
+  assert.equal(
+    (await pool.query("SELECT 1 FROM users WHERE email=?", [email])).rowCount,
+    0,
+  );
   const created = await send("/auth/register", "POST", {
+    ...profile,
     email: email.toUpperCase(),
     password,
-    name: "Khách",
   });
   assert.equal(created.status, 201);
   const user = (await created.json()).data;
   assert.equal(user.role, "CUSTOMER");
   assert.equal(user.passwordHash, undefined);
+  assert.equal(user.name, "Nguyễn Văn Khách");
+  assert.equal(user.phone, "0912345678");
+  const {
+    rows: [profileRow],
+  } = await pool.query(
+    "SELECT first_name,last_name,phone,terms_accepted_at FROM users WHERE id=?",
+    [user.id],
+  );
+  assert.equal(profileRow.first_name, "Khách");
+  assert.equal(profileRow.last_name, "Nguyễn Văn");
+  assert.ok(profileRow.terms_accepted_at);
+  const {
+    rows: [billing],
+  } = await pool.query(
+    "SELECT address_type,recipient_name,phone,address_line,ward,province,country_code FROM addresses WHERE user_id=?",
+    [user.id],
+  );
+  assert.deepEqual(
+    { ...billing },
+    {
+      address_type: "BILLING",
+      recipient_name: "Nguyễn Văn Khách",
+      phone: "0912345678",
+      address_line: "12 Lê Lợi",
+      ward: "Phường Bến Thành",
+      province: "Thành phố Hồ Chí Minh",
+      country_code: "VN",
+    },
+  );
   assert.equal(
-    (await send("/auth/register", "POST", { email, password, name: "Khách" }))
+    (await send("/auth/register", "POST", { ...profile, email, password }))
       .status,
     409,
   );

@@ -109,3 +109,17 @@ Các giới hạn/tình huống chưa kiểm chứng với nhà cung cấp đư�
 
 Xem [quy trình chuyển dữ liệu](mysql-migration.md). MySQL dùng compose project và volume
 riêng; không dùng volume PostgreSQL cho MySQL. Không chạy seed trước khi import dữ liệu cũ.
+
+## Đăng nhập với Google
+
+1. Google Cloud Console → Google Auth Platform: Audience External, scope `openid`,
+   `userinfo.email`, `userinfo.profile`; thêm Gmail test vào Test users khi app còn Testing.
+2. Clients → Web application. Authorized JavaScript origin: `APP_ORIGIN` (vd. `http://localhost:4180`).
+   Authorized redirect URI: `APP_ORIGIN` + `/api/v1/auth/google/callback`. Phải khớp từng ký tự
+   (`localhost` khác `127.0.0.1`).
+3. Điền `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong `.env` (để trống cả hai thì tắt tính năng),
+   chạy `npm run db:migrate` (migration 004) và khởi động lại server.
+
+Tài khoản tạo lần đầu qua Google chưa có số điện thoại/địa chỉ: trang tài khoản chuyển sang
+"Hoàn tất hồ sơ" và chặn đặt hàng cho tới khi lưu xong. Email đã có tài khoản mật khẩu chỉ tự liên
+kết khi là Gmail hoặc Google Workspace (`hd`); còn lại phải đăng nhập bằng mật khẩu.

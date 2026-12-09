@@ -273,12 +273,28 @@
     }
     var top = document.querySelector(".site-head__top");
     if (top) {
-      var link = document.createElement("a");
-      link.className = "account-link";
-      link.href = "account.html";
-      top.appendChild(link);
+      var group = document.createElement("div");
+      group.className = "account-links";
+      top.appendChild(group);
+      var makeLink = function (text, href, modifier) {
+        var link = document.createElement("a");
+        link.className = "account-link account-link--" + modifier;
+        link.href = href;
+        link.textContent = text;
+        return link;
+      };
       var update = function () {
-        link.textContent = api.user ? "Tài khoản" : "Đăng nhập";
+        group.textContent = "";
+        if (api.user) {
+          group.appendChild(makeLink("Tài khoản", "account.html", "account"));
+        } else {
+          group.appendChild(
+            makeLink("Đăng ký", "account.html#register", "register"),
+          );
+          group.appendChild(
+            makeLink("Đăng nhập", "account.html#login", "login"),
+          );
+        }
       };
       update();
       window.addEventListener("wonderlab:session", update);

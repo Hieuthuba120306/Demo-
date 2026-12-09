@@ -13,6 +13,7 @@ import {
 } from "./auth.js";
 import { ok, requireAdmin, ApiError } from "./http.js";
 import { catalogueRoutes } from "./catalogue.js";
+import { googleRoutes } from "./google.js";
 import { commerceRoutes } from "./commerce.js";
 import { handleSePay } from "./payments.js";
 import { createCarriers } from "./carriers.js";
@@ -29,7 +30,7 @@ const pages = [
   "checkout.html",
   "orders.html",
 ];
-export function createApp(pool, config) {
+export function createApp(pool, config, options = {}) {
   const app = express();
   const carriers = createCarriers(config),
     shipping = createShipping(pool, config, carriers);
@@ -116,6 +117,10 @@ export function createApp(pool, config) {
     await rateLimit(pool, config, "api", req.ip, 3000);
     next();
   });
+  app.use(
+    "/api/v1/auth/google",
+    googleRoutes(pool, config, { fetch: options.googleFetch }),
+  );
   app.use("/api/v1/auth", authRoutes(pool, config));
   app.use("/api/v1/admin", requireAdmin);
   app.use("/api/v1/admin", customerAdminRoutes(pool));

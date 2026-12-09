@@ -3,8 +3,8 @@
 Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng
 `server/db/migrations/001_initial.sql` và `002_binary_identifiers.sql`; toàn bộ schema mới tách khỏi PostgreSQL cũ.
 
-Ảnh ERD xuất từ database: [SVG](database-erd.svg), [PNG](database-erd.png). Có 20 bảng,
-23 khóa ngoại; bảng schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
+Ảnh ERD xuất từ database: [SVG](database-erd.svg), [PNG](database-erd.png). Có 21 bảng,
+24 khóa ngoại; bảng schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
 Phạm vi: `../spec/capability-map.md`; hợp đồng chung: `../spec/common.md`.
 
 ## Quy ước
@@ -25,6 +25,7 @@ Các trạng thái dùng VARCHAR + CHECK để dễ đọc trong báo cáo và q
 ```mermaid
 erDiagram
     users ||--o{ sessions : has
+    users ||--o{ user_identities : signs_in_with
     users ||--o{ addresses : owns
     users ||--o| carts : owns
     users ||--o{ orders : places
@@ -51,10 +52,21 @@ erDiagram
     users {
         char36 id PK
         varchar email UK
-        varchar password_hash
+        varchar phone
+        varchar password_hash "NULL nếu chỉ dùng Google"
         varchar name
+        varchar last_name
+        varchar first_name
         varchar role
         boolean is_active
+        datetime terms_accepted_at
+    }
+    user_identities {
+        char36 id PK
+        char36 user_id FK
+        varchar provider
+        varchar provider_subject
+        varchar email
     }
     sessions {
         char36 id PK
@@ -66,11 +78,13 @@ erDiagram
     addresses {
         char36 id PK
         char36 user_id FK
+        varchar address_type
         varchar recipient_name
         varchar phone
         varchar address_line
         varchar ward
         varchar province
+        char2 country_code
     }
     categories {
         char36 id PK
@@ -243,9 +257,10 @@ khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_ra
 
 | Bảng | Khóa/ràng buộc ngoài PK | Vai trò và dữ liệu bổ sung |
 |---|---|---|
-| users | UNIQUE(email); role IN CUSTOMER, ADMIN | email chuẩn hóa lowercase, password_hash có salt/params, name, is_active; khóa mềm tài khoản |
+| users | UNIQUE(email); role IN CUSTOMER, ADMIN | email chuẩn hóa lowercase, password_hash có salt/params, name (= last_name + first_name), last_name (họ và tên lót), first_name, phone, terms_accepted_at (thời điểm đồng ý Điều khoản), is_active; khóa mềm tài khoản. Các cột hồ sơ NULL được cho tài khoản cũ/Admin (migration 003) |
 | sessions | FK user_id; UNIQUE(token_hash) | SHA-256 token phiên ngẫu nhiên; CSRF token ngẫu nhiên, expires_at; xóa bản ghi khi logout |
-| addresses | FK user_id | recipient_name, phone, address_line, ward, province không rỗng; không dùng district bắt buộc; giới hạn độ dài |
+| user_identities | UNIQUE(provider, provider_subject); UNIQUE(user_id, provider); provider IN GOOGLE; FK user_id CASCADE | Đăng nhập ngoài (Google). provider_subject là `sub` của Google; tài khoản tạo qua Google có users.password_hash NULL (migration 004) |
+| addresses | FK user_id | address_type IN SHIPPING, BILLING (đăng ký tạo một địa chỉ BILLING); country_code ISO 3166-1 alpha-2, mặc định VN; recipient_name, phone, address_line, ward, province không rỗng; không dùng district bắt buộc; giới hạn độ dài |
 | categories | UNIQUE(slug) | tên, is_active; danh mục phẳng theo nguồn hiện có |
 | products | FK category_id; UNIQUE(slug); price > 0; stock >= 0 | name, summary; details JSON cho age/material/specs/body/guide/video/model; không nhét giá/kho vào JSON |
 | product_images | FK product_id; UNIQUE(product_id, position); position >= 0 | path và alt; đường dẫn nội bộ hợp lệ |

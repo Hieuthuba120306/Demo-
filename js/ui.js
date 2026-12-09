@@ -38,6 +38,13 @@
           encodeURIComponent(location.pathname + location.search);
         return false;
       }
+      if (!window.WonderlabAPI.user.profileComplete) {
+        location.href =
+          "account.html?returnTo=" +
+          encodeURIComponent(location.pathname + location.search) +
+          "#complete-profile";
+        return false;
+      }
       return true;
     },
     status: function (status) {

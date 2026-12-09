@@ -37,9 +37,12 @@ Webhook SePay/Viettel Post dùng xác thực riêng và response riêng của nh
 | GET | /health | Public | process còn chạy |
 | GET | /ready | Public | DB sẵn sàng |
 | GET | /shop | Public | phiên hiện tại, SePay enabled, phí thủ công, danh sách hãng đã bật |
-| POST | /auth/register | Public + Origin | name, email, password (12–128 ký tự); 201, chỉ CUSTOMER |
+| POST | /auth/register | Public + Origin | lastName, firstName, email, phone (0/+84 + 9–10 số), password (12–128 ký tự), billingAddress {addressLine, ward, province, country (VN, US, GB, JP, KR, SG, TH, AU, FR, DE, CN, CA)}, acceptTerms: true; tạo user + địa chỉ BILLING trong một transaction; 201, chỉ CUSTOMER; 409 nếu email đã đăng ký |
 | POST | /auth/login | Public + Origin | email, password; 200, đặt cookie |
 | GET | /auth/me | Đã đăng nhập | user công khai và csrfToken |
+| GET | /auth/google/start | Public | returnTo (tùy chọn, chỉ trang nội bộ); 303 sang Google, đặt cookie luồng ký HMAC 10 phút (state, nonce, PKCE) |
+| GET | /auth/google/callback | Public (Google chuyển về) | code, state; đổi code lấy ID token, kiểm tra iss/aud/exp/nonce/email_verified; tạo hoặc liên kết tài khoản (tự liên kết chỉ với Gmail/Workspace), đặt cookie phiên; 303 về returnTo hoặc /account.html#complete-profile; lỗi → /account.html?google=<lý do> |
+| PUT | /auth/profile | Đã đăng nhập + CSRF | lastName, firstName, phone, billingAddress, acceptTerms: true; hoàn tất hồ sơ (tài khoản Google), cập nhật địa chỉ BILLING; user có profileComplete |
 | POST | /auth/logout | Đã đăng nhập + CSRF | `{}`; 204, vô hiệu hóa cookie cũ tại server |
 | GET | /categories | Public | danh mục đang hoạt động |
 | GET | /products | Public | q, category (slug), minPrice, maxPrice, sort, page, pageSize |

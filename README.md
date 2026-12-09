@@ -40,7 +40,7 @@ SePay và từng hãng vận chuyển mặc định tắt đến khi điền cre
 - [Kết quả 37 bài kiểm thử và giới hạn nghiệm thu](docs/verification.md).
 - [Phạm vi và đặc tả](spec/capability-map.md) · [tiến độ](tasks/todo.md).
 
-ERD được xuất từ database đã migrate: **20 bảng, 23 khóa ngoại**, chưa tính bảng kỹ thuật
+ERD được xuất từ database đã migrate: **21 bảng, 24 khóa ngoại**, chưa tính bảng kỹ thuật
 schema_migrations. `npm run db:erd` xuất lại ảnh nếu có Graphviz.
 
 ## Kiểm thử

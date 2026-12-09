@@ -41,12 +41,18 @@ export function loadConfig(env = process.env) {
         .regex(/^[A-Z]{2,8}$/)
         .default("WL"),
       SEPAY_MEMO_PREFIX: z.string().max(80).default(""),
+      GOOGLE_CLIENT_ID: z.string().trim().default(""),
+      GOOGLE_CLIENT_SECRET: z.string().trim().default(""),
     })
     .parse(env);
   if (new URL(c.APP_ORIGIN).origin !== c.APP_ORIGIN)
     throw new Error("APP_ORIGIN must contain scheme and host only");
   if (c.NODE_ENV === "production" && !c.APP_ORIGIN.startsWith("https://"))
     throw new Error("Production requires HTTPS APP_ORIGIN");
+  if (Boolean(c.GOOGLE_CLIENT_ID) !== Boolean(c.GOOGLE_CLIENT_SECRET))
+    throw new Error(
+      "Google sign-in requires both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET",
+    );
   if (c.SEPAY_ENABLED) {
     const required = [
       "SEPAY_BANK",
