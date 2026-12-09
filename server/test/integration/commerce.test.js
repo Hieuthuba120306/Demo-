@@ -1,0 +1,299 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createHmac, randomUUID } from "node:crypto";
+import { setup } from "./helpers.js";
+import { expireOrders } from "../../src/orders.js";
+let ctx, admin, a, b, product, addressA, addressB;
+const shippingAddress = {
+  recipientName: "Nguyễn An",
+  phone: "0901234567",
+  addressLine: "12 Đường A",
+  ward: "Phường A",
+  province: "Hà Nội",
+};
+before(async () => {
+  ctx = await setup({
+    sepayEnabled: true,
+    sepayAuthMode: "hmac",
+    sepayWebhookSecret: "test-webhook-secret",
+    sepayBank: "Vietcombank",
+    sepayGateway: "Vietcombank",
+    sepayAccountNumber: "test-account",
+    sepayAccountName: "TEST ONLY",
+  });
+  a = await ctx.user();
+  b = await ctx.user();
+  admin = await ctx.user("ADMIN");
+  const category = (await ctx.request("/categories")).body.data[0];
+  product = (
+    await ctx.request(
+      "/admin/products",
+      "POST",
+      {
+        slug: "commerce-" + Date.now(),
+        name: "Đồ chơi kiểm thử",
+        price: 100000,
+        stock: 20,
+        categoryId: category.id,
+      },
+      admin,
+    )
+  ).body.data;
+  addressA = (await ctx.request("/addresses", "POST", shippingAddress, a)).body
+    .data;
+  addressB = (await ctx.request("/addresses", "POST", shippingAddress, b)).body
+    .data;
+});
+after(() => ctx.close());
+const cart = (user, quantity = 1) =>
+  ctx.request("/cart/items/" + product.id, "PUT", { quantity }, user);
+const checkout = (user, address, id = randomUUID(), extra = {}) =>
+  ctx.request(
+    "/orders",
+    "POST",
+    { addressId: address.id, paymentMethod: "SEPAY", ...extra },
+    user,
+    { "Idempotency-Key": id },
+  );
+async function webhook(order, changes = {}, headers) {
+  const raw = JSON.stringify({
+    id: Math.floor(Math.random() * 1e12),
+    gateway: "Vietcombank",
+    accountNumber: "test-account",
+    code: order.payment.paymentCode,
+    content: order.payment.paymentCode,
+    transferType: "in",
+    transferAmount: order.total,
+    ...changes,
+  });
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const signature =
+    "sha256=" +
+    createHmac("sha256", ctx.config.sepayWebhookSecret)
+      .update(timestamp + "." + raw)
+      .digest("hex");
+  return fetch(ctx.base + "/api/v1/webhooks/sepay", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-SePay-Timestamp": timestamp,
+      "X-SePay-Signature": signature,
+      ...headers,
+    },
+    body: raw,
+  });
+}
+test("cart, address ownership and checkout use DB prices; duplicate attempts create one order", async () => {
+  assert.equal(
+    (
+      await ctx.request(
+        "/addresses/" + addressA.id,
+        "PATCH",
+        { province: "Khác" },
+        b,
+      )
+    ).status,
+    404,
+  );
+  await cart(a, 2);
+  assert.equal((await checkout(a, addressB)).status, 404);
+  assert.equal(
+    (await checkout(a, addressA, randomUUID(), { total: 1 })).status,
+    422,
+  );
+  const key = randomUUID(),
+    results = await Promise.all([
+      checkout(a, addressA, key),
+      checkout(a, addressA, key),
+    ]);
+  assert.ok(
+    results.every((r) => [200, 201].includes(r.status)),
+    JSON.stringify(results.map((r) => r.body)),
+  );
+  const order = results[0].body.data;
+  assert.equal(order.id, results[1].body.data.id);
+  assert.equal(order.subtotal, 200000);
+  assert.equal(order.total, 230000);
+  assert.equal(
+    (await ctx.request("/cart", "GET", undefined, a)).body.data.items.length,
+    0,
+  );
+  assert.equal(
+    (await ctx.request("/orders/" + order.id, "GET", undefined, b)).status,
+    404,
+  );
+  assert.equal(
+    (await checkout(a, addressA, key, { voucherCode: "OTHER" })).status,
+    409,
+  );
+  assert.equal(
+    (await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, a))
+      .status,
+    200,
+  );
+  assert.equal(
+    (await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, a))
+      .status,
+    200,
+  );
+  assert.equal(
+    (
+      await ctx.pool.query("SELECT stock FROM products WHERE id=?", [
+        product.id,
+      ])
+    ).rows[0].stock,
+    20,
+  );
+});
+test("two customers competing for last stock cannot oversell", async () => {
+  await ctx.pool.query("UPDATE products SET stock=1 WHERE id=?", [product.id]);
+  await cart(a);
+  await cart(b);
+  const result = await Promise.all([
+    checkout(a, addressA),
+    checkout(b, addressB),
+  ]);
+  assert.deepEqual(result.map((r) => r.status).sort(), [201, 409]);
+  const win = result.find((r) => r.status === 201).body.data;
+  assert.equal(
+    (
+      await ctx.pool.query("SELECT stock FROM products WHERE id=?", [
+        product.id,
+      ])
+    ).rows[0].stock,
+    0,
+  );
+  const owner = win.userId === a.id ? a : b;
+  await ctx.request("/orders/" + win.id + "/cancel", "POST", {}, owner);
+  await ctx.pool.query("UPDATE products SET stock=20 WHERE id=?", [product.id]);
+});
+test("voucher limit is atomic and cancellation releases the reservation", async () => {
+  const code = "TEST" + Date.now();
+  const voucher = await ctx.request(
+    "/admin/vouchers",
+    "POST",
+    {
+      code,
+      discountType: "PERCENT",
+      discountValue: 10,
+      minOrderAmount: 0,
+      usageLimit: 1,
+      perUserLimit: 1,
+      startsAt: new Date(Date.now() - 1000).toISOString(),
+      endsAt: new Date(Date.now() + 86400000).toISOString(),
+    },
+    admin,
+  );
+  assert.equal(voucher.status, 201);
+  await cart(a);
+  await cart(b);
+  const results = await Promise.all([
+    checkout(a, addressA, randomUUID(), { voucherCode: code }),
+    checkout(b, addressB, randomUUID(), { voucherCode: code }),
+  ]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+  const win = results.find((r) => r.status === 201).body.data;
+  assert.equal(win.discountAmount, 10000);
+  await ctx.request(
+    "/orders/" + win.id + "/cancel",
+    "POST",
+    {},
+    win.userId === a.id ? a : b,
+  );
+  const reservations = await ctx.pool.query(
+    "SELECT count(*) AS count FROM voucher_redemptions WHERE voucher_id=? AND status IN ('RESERVED','CONSUMED')",
+    [voucher.body.data.id],
+  );
+  assert.equal(reservations.rows[0].count, 0);
+});
+test("SePay verifies signature, rejects wrong transfers and processes repeats exactly once", async () => {
+  await cart(a);
+  const order = (await checkout(a, addressA)).body.data;
+  assert.ok(order.payment.qrUrl.includes("vietqr.app"));
+  assert.equal(
+    (await webhook(order, {}, { "X-SePay-Signature": "sha256=invalid" }))
+      .status,
+    401,
+  );
+  for (const bad of [
+    { accountNumber: "wrong" },
+    { transferAmount: 1 },
+    { transferType: "out" },
+    { gateway: "wrong" },
+    { code: "UNKNOWN" },
+  ]) {
+    assert.equal((await webhook(order, bad)).status, 200);
+    assert.equal(
+      (await ctx.request("/orders/" + order.id, "GET", undefined, a)).body.data
+        .status,
+      "PENDING_PAYMENT",
+    );
+  }
+  const id = Math.floor(Math.random() * 1e12);
+  const responses = await Promise.all([
+    webhook(order, { id }),
+    webhook(order, { id }),
+  ]);
+  assert.ok(responses.every((r) => r.status === 200));
+  const updated = (
+    await ctx.request("/orders/" + order.id, "GET", undefined, a)
+  ).body.data;
+  assert.equal(updated.status, "CONFIRMED");
+  assert.equal(updated.payment.status, "PAID");
+  assert.equal(
+    (await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, a))
+      .status,
+    409,
+  );
+  assert.equal(
+    (
+      await ctx.pool.query(
+        "SELECT count(*) AS count FROM payment_events WHERE provider_event_id=?",
+        [String(id)],
+      )
+    ).rows[0].count,
+    1,
+  );
+});
+test("expiry restores stock once; late payment requires review and cannot revive the order", async () => {
+  await cart(a);
+  const order = (await checkout(a, addressA)).body.data;
+  const reserved = (
+    await ctx.pool.query("SELECT stock FROM products WHERE id=?", [product.id])
+  ).rows[0].stock;
+  await ctx.pool.query(
+    "UPDATE orders SET expires_at=DATE_SUB(NOW(3), INTERVAL 1 MINUTE) WHERE id=?",
+    [order.id],
+  );
+  await Promise.all([expireOrders(ctx.pool), expireOrders(ctx.pool)]);
+  assert.equal(
+    (
+      await ctx.pool.query("SELECT stock FROM products WHERE id=?", [
+        product.id,
+      ])
+    ).rows[0].stock,
+    reserved + 1,
+  );
+  assert.equal((await webhook(order)).status, 200);
+  const late = (await ctx.request("/orders/" + order.id, "GET", undefined, a))
+    .body.data;
+  assert.equal(late.status, "EXPIRED");
+  assert.equal(late.payment.status, "NEEDS_REVIEW");
+});
+test("restoration still works after Admin sets a high available stock", async () => {
+  await cart(a);
+  const order = (await checkout(a, addressA)).body.data;
+  await ctx.pool.query("UPDATE products SET stock=1000000 WHERE id=?", [
+    product.id,
+  ]);
+  await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, a);
+  assert.equal(
+    (
+      await ctx.pool.query("SELECT stock FROM products WHERE id=?", [
+        product.id,
+      ])
+    ).rows[0].stock,
+    1000001,
+  );
+  await ctx.pool.query("UPDATE products SET stock=20 WHERE id=?", [product.id]);
+});

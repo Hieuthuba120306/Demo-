@@ -1,0 +1,228 @@
+import { insertReturning, updateReturning } from "./db.js";
+import { Router } from "express";
+import { z } from "zod";
+import { createHmac } from "node:crypto";
+import * as cookie from "cookie";
+import {
+  hashPassword,
+  verifyPassword,
+  randomToken,
+  digest,
+  equalSecret,
+} from "./security.js";
+import {
+  fail,
+  ok,
+  text,
+  requireAuth,
+  requireAdmin,
+  uuid,
+  pageSchema,
+  notFound,
+} from "./http.js";
+import { transaction } from "./db.js";
+
+const emailSchema = z
+  .email()
+  .max(254)
+  .transform((v) => v.toLowerCase());
+const credentials = z
+  .object({
+    email: z.string().trim().pipe(emailSchema),
+    password: z.string().min(1).max(128),
+  })
+  .strict();
+const registration = credentials
+  .extend({ name: text(100), password: z.string().min(12).max(128) })
+  .strict();
+const publicUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+});
+
+export function sessionMiddleware(pool, config) {
+  return async (req, _res, next) => {
+    const token = cookie.parseCookie(
+      req.headers.cookie ?? "",
+    ).wonderlab_session;
+    if (token && /^[a-f0-9]{64}$/.test(token)) {
+      const {
+        rows: [row],
+      } = await pool.query(
+        "SELECT u.id,u.email,u.name,u.role,s.id AS session_id,s.csrf_token FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>now() AND u.is_active",
+        [digest(token)],
+      );
+      if (row) {
+        req.user = publicUser(row);
+        req.sessionId = row.session_id;
+        req.csrfToken = row.csrf_token;
+      }
+    }
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      if (req.headers.origin !== config.appOrigin)
+        fail(403, "INVALID_ORIGIN", "Nguồn yêu cầu không hợp lệ.");
+      if (req.user && !equalSecret(req.headers["x-csrf-token"], req.csrfToken))
+        fail(
+          403,
+          "INVALID_CSRF",
+          "Phiên biểu mẫu không hợp lệ. Vui lòng tải lại trang.",
+        );
+    }
+    next();
+  };
+}
+
+export async function rateLimit(pool, config, scope, identity, limit) {
+  const key = createHmac("sha256", config.authRateSecret)
+    .update(scope + ":" + identity)
+    .digest("hex");
+  const bucket = await transaction(pool, async (client) => {
+    await client.query(
+      `INSERT INTO auth_rate_limits(bucket_key,window_start,attempts,expires_at)
+      VALUES(?,NOW(3),1,DATE_ADD(NOW(3), INTERVAL 15 MINUTE)) ON DUPLICATE KEY UPDATE
+      attempts=IF(expires_at<NOW(3),1,attempts+1),
+      window_start=IF(expires_at<NOW(3),NOW(3),window_start),
+      expires_at=IF(expires_at<NOW(3),DATE_ADD(NOW(3), INTERVAL 15 MINUTE),expires_at)`,
+      [key],
+    );
+    return (
+      await client.query(
+        "SELECT attempts FROM auth_rate_limits WHERE bucket_key=?",
+        [key],
+      )
+    ).rows[0];
+  });
+  if (bucket.attempts > limit)
+    fail(
+      429,
+      "RATE_LIMITED",
+      "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 15 phút.",
+    );
+}
+export function authRoutes(pool, config) {
+  const router = Router();
+  // Dummy valid hash keeps the expensive verification path for unknown emails too.
+  const dummyHash = hashPassword(randomToken());
+  router.post("/register", async (req, res) => {
+    const body = registration.parse(req.body);
+    await rateLimit(pool, config, "register:ip", req.ip, 50);
+    const {
+      rows: [user],
+    } = await insertReturning(
+      pool,
+      "users",
+      "email,password_hash,name",
+      "?,?,?",
+      [body.email, await hashPassword(body.password), body.name],
+      "id,email,name,role",
+    );
+    ok(res, user, 201);
+  });
+  router.post("/login", async (req, res) => {
+    const body = credentials.parse(req.body);
+    await rateLimit(pool, config, "login:ip", req.ip, 50);
+    await rateLimit(pool, config, "login:email", body.email, 10);
+    const {
+      rows: [user],
+    } = await pool.query("SELECT * FROM users WHERE email=?", [body.email]);
+    const valid = await verifyPassword(
+      body.password,
+      user?.password_hash ?? (await dummyHash),
+    );
+    if (!valid || !user?.is_active)
+      fail(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
+    const token = randomToken(),
+      csrfToken = randomToken();
+    await transaction(pool, async (client) => {
+      // Serialize with Admin disabling this account while password verification was running.
+      const current = (
+        await client.query(
+          "SELECT is_active,password_hash FROM users WHERE id=? FOR SHARE",
+          [user.id],
+        )
+      ).rows[0];
+      if (!current?.is_active || current.password_hash !== user.password_hash)
+        fail(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.");
+      if (req.sessionId)
+        await client.query("DELETE FROM sessions WHERE id=?", [req.sessionId]);
+      await client.query(
+        "INSERT INTO sessions(user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,DATE_ADD(NOW(3), INTERVAL 7 DAY))",
+        [user.id, digest(token), csrfToken],
+      );
+    });
+    res.setHeader(
+      "Set-Cookie",
+      cookie.stringifySetCookie({
+        name: "wonderlab_session",
+        value: token,
+        path: "/",
+        httpOnly: true,
+        sameSite: "lax",
+        secure: config.nodeEnv === "production",
+        maxAge: 604800,
+      }),
+    );
+    ok(res, { user: publicUser(user), csrfToken });
+  });
+  router.get("/me", requireAuth, (req, res) =>
+    ok(res, { user: req.user, csrfToken: req.csrfToken }),
+  );
+  router.post("/logout", requireAuth, async (req, res) => {
+    await pool.query("DELETE FROM sessions WHERE id=?", [req.sessionId]);
+    res.setHeader(
+      "Set-Cookie",
+      cookie.stringifySetCookie({
+        name: "wonderlab_session",
+        value: "",
+        path: "/",
+        httpOnly: true,
+        sameSite: "lax",
+        secure: config.nodeEnv === "production",
+        maxAge: 0,
+      }),
+    );
+    res.sendStatus(204);
+  });
+  return router;
+}
+
+export function customerAdminRoutes(pool) {
+  const router = Router();
+  router.use(requireAdmin);
+  router.get("/customers", async (req, res) => {
+    const q = pageSchema.strict().parse(req.query);
+    const rows = (
+      await pool.query(
+        "SELECT id,email,name,role,is_active,created_at FROM users WHERE role='CUSTOMER' ORDER BY created_at DESC LIMIT ? OFFSET ?",
+        [q.pageSize, (q.page - 1) * q.pageSize],
+      )
+    ).rows;
+    const total = (
+      await pool.query(
+        "SELECT count(*) AS count FROM users WHERE role='CUSTOMER'",
+      )
+    ).rows[0].count;
+    ok(res, rows, 200, { ...q, total });
+  });
+  router.patch("/customers/:id", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      b = z.object({ isActive: z.boolean() }).strict().parse(req.body);
+    const user = await transaction(pool, async (client) => {
+      const result = await updateReturning(
+        client,
+        "UPDATE users SET is_active=? WHERE id=? AND role='CUSTOMER'",
+        [b.isActive, id],
+        "SELECT id,email,name,role,is_active FROM users WHERE id=?",
+        [id],
+      );
+      if (!result.rowCount) notFound();
+      if (!b.isActive)
+        await client.query("DELETE FROM sessions WHERE user_id=?", [id]);
+      return result.rows[0];
+    });
+    ok(res, user);
+  });
+  return router;
+}
