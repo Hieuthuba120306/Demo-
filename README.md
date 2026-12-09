@@ -1,37 +1,74 @@
 # WONDERLAB — đồ chơi giáo dục cho trẻ 4–12 tuổi
 
-Static e-commerce site for the university project **PTUD_N1**. Four pages, one shared
-stylesheet, vanilla JavaScript only — no framework, no build step.
+Website TMĐT của dự án học tập **PTUD_N1**. Frontend HTML/CSS/JavaScript, trình xem 3D
+Vue; backend Express 5 và MySQL 8.4 LTS. Có API sản phẩm, giỏ hàng, đơn hàng, voucher,
+đăng nhập Customer/Admin, SePay VietQR và adapter GHN/GHTK/Viettel Post.
 
 ## Pages
 
 | File | Page | Focal point |
 |---|---|---|
 | `index.html` | Trang chủ | Ảnh trẻ đang lắp ráp + câu định hướng theo độ tuổi |
-| `products.html` | Danh sách sản phẩm (12 sản phẩm được nhóm theo danh mục) | Sản phẩm |
-| `product-detail.html` | Chi tiết sản phẩm (`?sp=<slug>` cho 12 sản phẩm) | Thư viện ảnh |
+| `products.html` | Danh sách sản phẩm (60 sản phẩm được nhóm theo danh mục) | Sản phẩm |
+| `product-detail.html` | Chi tiết sản phẩm (`?sp=<slug>` cho 60 sản phẩm) | Thư viện ảnh |
 | `about.html` | Giới thiệu cửa hàng | Ảnh lớp học + phần kể chuyện |
 
-## Chạy thử
+## Chạy website đầy đủ
+
+Xem [hướng dẫn môi trường và chạy backend](docs/backend-setup.md). Trên máy đã có `.env`:
 
 ```bash
-cd "Nhom1 Wonderlab"
-python3 -m http.server 4180
-# mở http://localhost:4180/index.html
+npm ci
+docker compose up -d db
+npm run db:migrate
+npm run db:seed
+npm run dev
 ```
 
-Mở trực tiếp `index.html` bằng `file://` cũng xem được, nhưng nên chạy qua local server
-để `localStorage` và đường dẫn ảnh hoạt động ổn định.
+Mở **http://localhost:4180**. Tạo Admin qua `npm run admin:create` trong terminal tương tác.
+Không có mật khẩu Admin mặc định. `.env.example` mô tả cấu hình; không commit `.env`.
+
+SePay và từng hãng vận chuyển mặc định tắt đến khi điền credential hợp lệ. Xem
+[SePay](docs/sepay.md), [vận chuyển](docs/shipping.md) và [API](docs/api.md).
+
+## Tài liệu database và báo cáo
+
+- [ERD dạng SVG](docs/database-erd.svg) · [PNG](docs/database-erd.png).
+- [Thiết kế database, PK/FK/ràng buộc](docs/database-design.md).
+- [Quyết định kiến trúc MySQL](docs/decisions/002-mysql.md).
+- [Khó khăn và cách xử lý](kho-khan.md).
+- [Kết quả 37 bài kiểm thử và giới hạn nghiệm thu](docs/verification.md).
+- [Phạm vi và đặc tả](spec/capability-map.md) · [tiến độ](tasks/todo.md).
+
+ERD được xuất từ database đã migrate: **20 bảng, 23 khóa ngoại**, chưa tính bảng kỹ thuật
+schema_migrations. `npm run db:erd` xuất lại ảnh nếu có Graphviz.
+
+## Kiểm thử
+
+```bash
+npm test
+npm run test:integration
+npm run test:browser
+npm run check
+```
+
+Cần TEST_DATABASE_URL riêng kết thúc `_test`; hướng dẫn tạo ở `docs/backend-setup.md`.
+Kiểm thử nhà cung cấp trong suite dùng dữ liệu mô phỏng, không phát sinh tiền/vận đơn thật.
+
+## Xem giao diện tĩnh
+
+`python3 -m http.server 4180` chỉ dùng để xem giao diện mẫu. Tính năng tài khoản,
+đơn hàng và thanh toán cần chạy Express theo hướng dẫn trên.
 
 ## Cấu trúc
 
 ```
 index.html  products.html  product-detail.html  about.html
 css/style.css        # 00 fonts → 21 motion, toàn bộ token nằm ở :root
-js/main.js           # nav mobile, giỏ hàng demo, drawer, toast
+js/main.js           # nav mobile, giỏ khách/giỏ API, drawer, toast
 js/products.js       # lọc, sắp xếp, trạng thái URL, drawer bộ lọc trên mobile
 js/product-detail.js # gallery, tabs, số lượng, thêm vào giỏ
-js/product-data.js   # dữ liệu 12 sản phẩm cho trang chi tiết (?sp=)
+js/product-data.js   # dữ liệu 60 sản phẩm cho trang chi tiết (?sp=)
 assets/fonts/        # Be Vietnam Pro (woff2, tự host, 3 subset)
 assets/img/          # logo-wonderlab.png + ảnh sản phẩm
 assets/favicon.png   # favicon cắt từ logo
@@ -50,21 +87,22 @@ assets/favicon.png   # favicon cắt từ logo
   Vì logo nhiều màu nên ở footer (nền xanh) logo đặt trên một tấm nền trắng bo góc;
   favicon là phần đầu nhân vật + kính lúp trên nền kem (`assets/favicon.png`).
 
-## Giỏ hàng demo
+## Giỏ hàng
 
-Giỏ hàng lưu trong `localStorage` (`wonderlab_cart_v1`): thêm sản phẩm, tăng giảm số lượng,
-xóa, mở drawer, phím `Esc` để đóng. **Không có backend, không có thanh toán** — nội dung này
-được ghi rõ trong drawer và ở footer.
+Khách chưa đăng nhập lưu giỏ bằng `localStorage` (`wonderlab_cart_v1`). Sau đăng nhập,
+giỏ được nhập và lưu ở MySQL qua API; giá/kho/tổng tiền được kiểm tra tại server.
+Trang `cart.html` và drawer dùng chung dữ liệu. Đặt đơn ở `checkout.html`, xem VietQR và
+trạng thái ở `orders.html`. Nếu nhập giỏ gặp lỗi, giỏ cũ được giữ để thử lại.
 
 ## Bộ lọc
 
 Bộ lọc chạy trên chính markup của danh sách (`data-*`), nên khi tắt JavaScript trang vẫn
-hiển thị đủ 12 sản phẩm. Trạng thái lọc được ghi vào URL:
+hiển thị đủ 60 sản phẩm. Trạng thái lọc được ghi vào URL:
 `products.html?danh-muc=stem,logic&tuoi=6-8&gia=duoi-300&ky-nang=tu-duy&sort=price-asc&q=robot`
 
 ## Ảnh
 
-- Ảnh sản phẩm: ảnh studio tự tạo theo cùng một bố cục (nền kem, góc 3/4), dùng cho 12 sản phẩm.
+- Ảnh sản phẩm: ảnh studio tự tạo theo cùng một bố cục (nền kem, góc 3/4), dùng cho 60 sản phẩm.
 - Ảnh đời sống: Pexels — `kaboompics.com` (trang chủ) và `Ksenia Chernaya` (trang giới thiệu);
   phần credit nằm trong `alt` của ảnh.
 - Thông tin liên hệ trong footer/about là **thông tin mẫu** của bài tập, không phải địa chỉ thật.
@@ -79,7 +117,7 @@ hiển thị đủ 12 sản phẩm. Trạng thái lọc được ghi vào URL:
   Trang chi tiết phát video trong thư viện ảnh hoặc tab Video thực tế.
 - Video sản phẩm chỉ tải khi người xem mở video; có điều khiển phát, âm lượng và toàn màn hình.
 
-## Bước 5: Xây dựng giỏ hàng
+## Chức năng giỏ hàng
 
 Website đã bổ sung trang giỏ hàng với các chức năng:
 
@@ -94,8 +132,8 @@ Website đã bổ sung trang giỏ hàng với các chức năng:
 
 ### Cấu trúc dữ liệu
 
-Giỏ hàng sử dụng localStorage với khóa:
-wonderlab_cart_v1
+Giỏ khách dùng khóa localStorage `wonderlab_cart_v1`; giỏ tài khoản dùng bảng
+`carts`/`cart_items`. Không lưu auth token trong localStorage.
 
 ### Trang giỏ hàng
 
@@ -103,4 +141,4 @@ cart.html
 
 ### Công nghệ
 
-HTML5, CSS3, JavaScript và localStorage.
+HTML5, CSS3, JavaScript, Express 5 và MySQL; localStorage chỉ cho giỏ khách.
