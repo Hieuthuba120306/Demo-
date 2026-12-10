@@ -1,9 +1,10 @@
 /* WONDERLAB — shared behaviour: mobile nav, demo cart, cart drawer, toast.
-   The cart is a client-side demo kept in localStorage. There is no backend,
-   no checkout and no order submission. */
-(function () {
+   Guests use localStorage; signed-in carts use the Express API. */
+(async function () {
   "use strict";
 
+  var api = window.WonderlabAPI;
+  if (api) await api.ready;
   var CART_KEY = "wonderlab_cart_v1";
   var nf = new Intl.NumberFormat("vi-VN");
 
@@ -12,6 +13,8 @@
   }
 
   function readCart() {
+    if (api && api.online && api.user) return api.cartItems();
+    if (api) return api.guestItems();
     try {
       var raw = localStorage.getItem(CART_KEY);
       var list = raw ? JSON.parse(raw) : [];
@@ -27,6 +30,7 @@
   function saveCart(list) {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(list));
+      localStorage.removeItem("wonderlab_cart_merge_intent");
     } catch (error) {
       /* storage may be unavailable in private mode; the UI still updates */
     }
@@ -134,13 +138,28 @@
     if (totalEl) totalEl.textContent = money(total);
   }
 
-  function addToCart(item) {
+  async function addToCart(item) {
+    if (api && api.online && api.user) {
+      try { await api.add(item.id, Number(item.qty || 1)); showToast("Đã thêm sản phẩm vào giỏ hàng."); }
+      catch (error) { showToast(error.message); }
+      return;
+    }
     var list = readCart();
     var found = null;
 
     list.forEach(function (entry) {
       if (entry.id === item.id) found = entry;
     });
+
+    var addedQuantity = Number(item.qty || 1);
+    if (!Number.isInteger(addedQuantity) || addedQuantity < 1 || addedQuantity + (found ? Number(found.qty) : 0) > 99) {
+      showToast("Mỗi sản phẩm có số lượng tối đa 99 trong giỏ hàng.");
+      return;
+    }
+    if (!found && list.length >= 100) {
+      showToast("Giỏ hàng có tối đa 100 loại sản phẩm.");
+      return;
+    }
 
     if (found) {
       found.qty = Number(found.qty) + Number(item.qty || 1);
@@ -156,14 +175,18 @@
     }
 
     saveCart(list);
-    showToast("Đã thêm “" + item.name + "” vào giỏ hàng demo.");
+    showToast("Đã thêm “" + item.name + "” vào giỏ hàng.");
   }
 
-  function changeQty(id, delta) {
+  async function changeQty(id, delta) {
+    if (api && api.online && api.user) {
+      try { await api.change(id, delta); } catch (error) { showToast(error.message); }
+      return;
+    }
     var list = readCart();
     list.forEach(function (entry) {
       if (entry.id !== id) return;
-      entry.qty = Number(entry.qty) + delta;
+      entry.qty = Math.min(99, Number(entry.qty) + delta);
     });
     saveCart(
       list.filter(function (entry) {
@@ -172,7 +195,11 @@
     );
   }
 
-  function removeItem(id) {
+  async function removeItem(id) {
+    if (api && api.online && api.user) {
+      try { await api.remove(id); } catch (error) { showToast(error.message); }
+      return;
+    }
     saveCart(
       readCart().filter(function (entry) {
         return entry.id !== id;
@@ -332,6 +359,7 @@
     }
   });
 
+  window.addEventListener("wonderlab:cart", paintCart);
   paintCart();
 })();
 // Chuyển sản phẩm giới thiệu trên trang chủ

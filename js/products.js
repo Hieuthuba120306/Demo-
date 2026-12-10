@@ -1,9 +1,17 @@
 /* WONDERLAB — catalogue filtering, sorting and URL state.
    Filtering is driven by the product markup itself, so the page still lists
    every product when JavaScript is unavailable. */
-(function () {
+(async function () {
   "use strict";
 
+  var api = window.WonderlabAPI;
+  if (api) {
+    await api.ready;
+    if (api.online) {
+      try { window.products = await api.catalogue(); }
+      catch (error) { document.querySelector('[data-grid]').textContent = error.message; return; }
+    }
+  }
   var form = document.querySelector("[data-filters]");
   var grid = document.querySelector("[data-grid]");
 
@@ -100,6 +108,7 @@ function renderProducts(list) {
       "Xem chi tiết " + product.name
     );
 
+    card.querySelector("[data-add-to-cart]").disabled = product.stock === 0;
     card.querySelector("[data-add-to-cart]").setAttribute(
       "aria-label",
       "Thêm " + product.name + " vào giỏ hàng"

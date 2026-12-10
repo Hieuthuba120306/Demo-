@@ -1,0 +1,20 @@
+# Tiến độ
+
+- [x] Database, ERD, migration và seed.
+- [x] API core và cấu hình an toàn.
+- [x] Identity và kiểm thử phân quyền/CSRF/session.
+- [x] Catalogue, Admin API và review.
+- [x] Giỏ, địa chỉ, voucher và checkout có concurrency tests.
+- [x] SePay VietQR, webhook và kiểm thử tiền sai/gửi lặp/đến muộn.
+- [x] Vận chuyển thủ công và hãng được chọn.
+- [x] Frontend và kiểm thử browser.
+- [x] Tài liệu, khó khăn, rà soát và báo cáo giới hạn thực tế.
+
+## Nghiệm thu ngoài hệ thống — cần thông tin người dùng
+
+- [ ] Nhập cấu hình SePay/ngân hàng và URL HTTPS public; chạy Test mode nhà cung cấp.
+- [ ] Nhập credential, thông tin kho và dịch vụ của GHN/GHTK/Viettel Post; kiểm thử sandbox từng hãng.
+- [ ] Nhập cân nặng/kích thước thực tế sản phẩm trước khi mở phí tự động.
+- [ ] Kiểm chứng giao dịch/vận đơn live theo môi trường và tài khoản người dùng chọn.
+
+Các ô trên là việc cấu hình/nghiệm thu thật, không được thay bằng kết quả mock trong test suite.

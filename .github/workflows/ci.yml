@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Syntax, unit, MySQL integration and browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Generate isolated test configuration
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomBytes } from 'node:crypto';
+          import { writeFileSync } from 'node:fs';
+          const password = randomBytes(24).toString('hex');
+          writeFileSync('.env', [
+            'NODE_ENV=test',
+            'APP_ORIGIN=http://localhost:4180',
+            'MYSQL_PORT=53306',
+            `MYSQL_PASSWORD=${password}`,
+            `MYSQL_ROOT_PASSWORD=${randomBytes(24).toString('hex')}`,
+            `DATABASE_URL=mysql://wonderlab:${password}@127.0.0.1:53306/wonderlab`,
+            `TEST_DATABASE_URL=mysql://wonderlab:${password}@127.0.0.1:53306/wonderlab_test`,
+            `AUTH_RATE_SECRET=${randomBytes(32).toString('hex')}`,
+            '',
+          ].join('\n'), { mode: 0o600 });
+          NODE
+      - name: Start MySQL 8.4
+        run: docker compose up -d --wait --wait-timeout 120
+      - run: npm run test:integration
+      - name: Install browser
+        run: |
+          npx playwright install --with-deps chromium
+          node --input-type=module -e "import { chromium } from '@playwright/test'; console.log('CHROME_PATH=' + chromium.executablePath())" >> "$GITHUB_ENV"
+      - run: npm run test:browser
+      - name: Upload browser failure traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-failure-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop test database
+        if: always()
+        run: docker compose down --volumes

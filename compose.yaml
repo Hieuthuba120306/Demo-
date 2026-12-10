@@ -1,0 +1,32 @@
+name: wonderlab-mysql
+services:
+  db:
+    image: mysql:8.4
+    command:
+      [
+        "--innodb-buffer-pool-size=64M",
+        "--performance-schema=OFF",
+        "--max-connections=50",
+      ]
+    environment:
+      MYSQL_DATABASE: wonderlab
+      MYSQL_USER: wonderlab
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-53306}:3306"
+    volumes:
+      - wonderlab-mysql-data:/var/lib/mysql
+      - ./server/db/init-mysql.sql:/docker-entrypoint-initdb.d/01-test-database.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uwonderlab -D wonderlab -e 'SELECT 1' >/dev/null",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+volumes:
+  wonderlab-mysql-data:

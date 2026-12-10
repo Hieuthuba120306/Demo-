@@ -1,0 +1,17 @@
+import { readdir } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+async function check(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const file = dir + "/" + entry.name;
+    if (entry.isDirectory()) await check(file);
+    else if (entry.name.endsWith(".js")) {
+      const result = spawnSync(process.execPath, ["--check", file], {
+        stdio: "inherit",
+      });
+      if (result.status) process.exit(result.status);
+    }
+  }
+}
+await check("server");
+await check("js");
+console.log("JavaScript syntax checks passed.");

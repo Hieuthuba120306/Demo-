@@ -1,0 +1,156 @@
+# WONDERLAB API v1
+
+Base URL cùng origin website: `/api/v1`. Body JSON; ID là UUID, slug dùng cho URL sản phẩm.
+Các API Admin yêu cầu phiên Admin thực, không chỉ ẩn nút ở frontend.
+
+## Request/response và phiên
+
+```json
+{"data":{"id":"<uuid>","name":"Nguyễn An","role":"CUSTOMER"}}
+```
+
+Danh sách có `meta: { page, pageSize, total }`, mặc định 20, tối đa 100. Các trường response
+dùng camelCase, tiền là số nguyên VND. Lỗi:
+
+```json
+{"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","details":[{"field":"email","message":"..."}]},"requestId":"<uuid>"}
+```
+
+400 JSON sai, 401 chưa đăng nhập/phiên hết hạn, 403 sai quyền/Origin/CSRF,
+404 không tìm thấy hoặc không sở hữu dữ liệu, 409 xung đột nghiệp vụ, 413 body quá lớn,
+422 validation/ràng buộc DB, 429 rate limit, 500 lỗi nội bộ, 502 lỗi hãng, 503 thiếu cấu hình/DB.
+Body giới hạn 64 KB. Không nhận role/userId/price/total tự khai khi đặt đơn.
+
+Browser dùng cookie `wonderlab_session` HttpOnly; JavaScript không đọc cookie.
+Đăng nhập hoặc `GET /auth/me` trả `{data:{user,csrfToken}}`; `GET /shop` trả trạng thái
+cửa hàng và `user`/`csrfToken` nếu phiên hợp lệ, null nếu là khách.
+Mọi POST/PATCH/PUT/DELETE từ browser gửi `Origin` đúng APP_ORIGIN; khi đã đăng nhập
+thêm `X-CSRF-Token`. Với curl/Postman cũng phải gửi hai header tương ứng. Cookie có hạn
+7 ngày tuyệt đối; logout xóa bản ghi phiên. Đăng ký không tự đăng nhập.
+
+Webhook SePay/Viettel Post dùng xác thực riêng và response riêng của nhà cung cấp.
+
+## Catalogue và tài khoản
+
+| Method | Path | Quyền | Input/hành vi |
+|---|---|---|---|
+| GET | /health | Public | process còn chạy |
+| GET | /ready | Public | DB sẵn sàng |
+| GET | /shop | Public | phiên hiện tại, SePay enabled, phí thủ công, danh sách hãng đã bật |
+| POST | /auth/register | Public + Origin | lastName, firstName, email, phone (0/+84 + 9–10 số), password (12–128 ký tự), billingAddress {addressLine, ward, province, country (VN, US, GB, JP, KR, SG, TH, AU, FR, DE, CN, CA)}, acceptTerms: true; tạo user + địa chỉ BILLING trong một transaction; 201, chỉ CUSTOMER; 409 nếu email đã đăng ký |
+| POST | /auth/login | Public + Origin | email, password; 200, đặt cookie |
+| GET | /auth/me | Đã đăng nhập | user công khai và csrfToken |
+| GET | /auth/google/start | Public | returnTo (tùy chọn, chỉ trang nội bộ); 303 sang Google, đặt cookie luồng ký HMAC 10 phút (state, nonce, PKCE) |
+| GET | /auth/google/callback | Public (Google chuyển về) | code, state; đổi code lấy ID token, kiểm tra iss/aud/exp/nonce/email_verified; tạo hoặc liên kết tài khoản (tự liên kết chỉ với Gmail/Workspace), đặt cookie phiên; 303 về returnTo hoặc /account.html#complete-profile; lỗi → /account.html?google=<lý do> |
+| PUT | /auth/profile | Đã đăng nhập + CSRF | lastName, firstName, phone, billingAddress, acceptTerms: true; hoàn tất hồ sơ (tài khoản Google), cập nhật địa chỉ BILLING; user có profileComplete |
+| POST | /auth/logout | Đã đăng nhập + CSRF | `{}`; 204, vô hiệu hóa cookie cũ tại server |
+| GET | /categories | Public | danh mục đang hoạt động |
+| GET | /products | Public | q, category (slug), minPrice, maxPrice, sort, page, pageSize |
+| GET | /products/:slug | Public | sản phẩm còn bán, giá/kho/ảnh/video/details/rating từ DB |
+| GET | /products/:slug/reviews | Public | page, pageSize; chỉ đánh giá thật trong DB |
+| POST | /products/:slug/reviews | Customer + CSRF | rating 1–5, title, comment; phải có đơn DELIVERED chứa sản phẩm |
+| PATCH | /reviews/:id | Chủ đánh giá + CSRF | một hoặc nhiều rating, title, comment |
+| DELETE | /reviews/:id | Chủ đánh giá hoặc Admin + CSRF | 204 |
+
+`sort`: price-asc, price-desc, newest. Không cho truyền tên cột tùy ý.
+Một khách có tối đa một đánh giá/sản phẩm. `verified` do server xác minh, không nhận từ client.
+Login giới hạn 10 lần/email/15 phút và 50 lần/IP/15 phút; đăng ký 50 lần/IP/15 phút.
+Hạn mức API chung 3000 lần/IP/15 phút. Bộ đếm chia sẻ qua MySQL.
+
+## Giỏ hàng, địa chỉ, voucher, đơn hàng
+
+| Method | Path | Input/hành vi (Customer đã đăng nhập) |
+|---|---|---|
+| GET | /cart | `{data:{items,subtotal}}`; mỗi item có productId, slug, name, price, quantity, stock, image |
+| PUT | /cart/items/:productId | `{quantity:1..99}` đặt số lượng tuyệt đối; trả giỏ mới |
+| DELETE | /cart/items/:productId | xóa dòng giỏ của phiên hiện tại; trả giỏ mới |
+| POST | /cart/merge | `{items:[{slug,quantity}]}` + Idempotency-Key; nhập giỏ khách một lần |
+| GET | /addresses | địa chỉ của người gọi |
+| POST | /addresses | recipientName, phone, addressLine, ward, province, carrierCodes tùy chọn |
+| PATCH | /addresses/:id | chỉ trường cung cấp; không cho đổi userId |
+| DELETE | /addresses/:id | 204; đơn cũ giữ bản chụp địa chỉ |
+| POST | /vouchers/preview | `{code}`; discount/subtotal hiện tại, chưa giữ lượt voucher |
+| GET | /shipping/locations/:carrier | GHN hoặc VIETTEL_POST; thêm ?provinceId=... lấy phường/xã |
+| POST | /shipping/quotes | `{addressId,carrier}`; GHN/GHTK/VIETTEL_POST; 201, quote có hạn 10 phút |
+| POST | /orders | tạo đơn theo hợp đồng bên dưới; 201 lần đầu, 200 khi replay |
+| GET | /orders | page, pageSize; lịch sử của người gọi |
+| GET | /orders/:id | dòng hàng, snapshot địa chỉ, payment, shipment |
+| GET | /orders/:id/payment | dữ liệu thanh toán và qrUrl còn hiệu lực |
+| POST | /orders/:id/cancel | `{}`; chỉ đơn PENDING_PAYMENT; trả kho/lượt voucher một lần |
+
+Input tạo đơn:
+
+```json
+{
+  "addressId":"<uuid-cua-khach>",
+  "paymentMethod":"SEPAY",
+  "shippingMethod":"MANUAL",
+  "voucherCode":"SALE10"
+}
+```
+
+voucherCode tùy chọn. Với hãng tự động: shippingMethod là GHN/GHTK/VIETTEL_POST và
+shippingQuoteId bắt buộc. Với MANUAL không cần shippingQuoteId.
+Quote gắn người mua, hãng, địa chỉ, giá/số lượng/thông số kiện hàng; thay đổi bất kỳ dữ liệu
+liên quan thì lấy quote mới. `carrierCodes` dùng `{ghnProvinceId,ghnWardId}` hoặc
+`{vtpProvinceId,vtpWardId}` từ API danh mục hãng. Frontend hiển thị dropdown, không yêu cầu
+người mua biết ID nội bộ.
+
+`POST /orders` và `/cart/merge` bắt buộc header **Idempotency-Key** 16–120 ký tự ASCII
+chữ/số/gạch ngang/gạch dưới. Client tạo UUID một lần cho mỗi ý định, giữ lại khi timeout.
+Gửi lại cùng key/body trả kết quả cũ; cùng key/body khác trả 409. Không tạo key mới mỗi lần retry.
+Tối đa 100 loại sản phẩm/giỏ, số lượng mỗi loại 1–99. Giá/tổng tiền/kho/voucher đều tính
+tại server trong transaction. Phí thủ công lấy từ MANUAL_SHIPPING_FEE.
+
+Trạng thái đơn: PENDING_PAYMENT → CONFIRMED → PROCESSING → SHIPPED → DELIVERED.
+Đơn chưa thanh toán có thể CANCELLED hoặc EXPIRED. QR không còn trả sau khi đơn hết hạn/đã
+thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không tự hủy/hoàn tiền qua API Customer.
+
+## API Admin
+
+| Method | Path | Input/hành vi |
+|---|---|---|
+| GET | /admin/customers | page, pageSize; không trả passwordHash |
+| PATCH | /admin/customers/:id | `{isActive}`; chỉ CUSTOMER, khóa thì xóa phiên, không tự thay role |
+| GET | /admin/categories | gồm cả danh mục đã ẩn |
+| POST | /admin/categories | slug, name, isActive tùy chọn |
+| PATCH | /admin/categories/:id | chỉ trường cung cấp |
+| GET | /admin/products | page, pageSize, q; gồm sản phẩm đã ẩn |
+| GET | /admin/products/:id | lấy sản phẩm theo UUID, gồm đã ẩn |
+| POST | /admin/products | slug, name, categoryId, price > 0, stock; các trường dưới đây tùy chọn |
+| PATCH | /admin/products/:id | cập nhật trường cung cấp; isActive=false để ẩn |
+| GET | /admin/orders | page, pageSize; toàn bộ đơn |
+| GET | /admin/orders/:id | chi tiết đơn bất kỳ |
+| PATCH | /admin/orders/:id/status | `{status:"PROCESSING"}` từ CONFIRMED; không tự gán PAID |
+| GET | /admin/vouchers | page, pageSize |
+| POST | /admin/vouchers | hợp đồng voucher dưới đây |
+| PATCH | /admin/vouchers/:id | `{isActive}` để bật/tắt; các tham số giảm giá của voucher đã tạo là bất biến qua API V1 |
+| GET | /admin/payment-events | page, pageSize; trạng thái/reason/số tiền phục vụ đối soát, không trả raw payload |
+| POST | /admin/orders/:id/shipment | `{carrier,trackingNumber?}`; chỉ đơn đã trả tiền, chưa gửi |
+| PATCH | /admin/orders/:id/shipment | MANUAL: `{status:"SHIPPED"}` rồi `DELIVERED` |
+| POST | /admin/orders/:id/shipment/sync | GHN/GHTK: `{}`; cần đối soát UNKNOWN thì `{trackingNumber}` thật của hãng |
+
+Sản phẩm tùy chọn: summary, details, images (đường dẫn nội bộ), isActive,
+weight (gram), length/width/height (cm). `details` hỗ trợ age, material, parts, partsLabel,
+brand, video, model, specs (cặp label/value), body (chuỗi hoặc `{h}`/`{ul}`), guide.
+Ảnh/URL thực thi/HTML input không được nhận; không có endpoint upload tùy ý.
+
+Voucher: code, discountType PERCENT/FIXED, discountValue, startsAt/endsAt (ISO có offset),
+minOrderAmount mặc định 0; maxDiscountAmount, usageLimit, perUserLimit có thể null,
+isActive mặc định true. Percent tối đa 100, làm tròn xuống rồi áp trần. Một voucher/đơn;
+đếm cả lượt RESERVED và CONSUMED, trả lượt khi hủy/hết hạn. Order snapshot giữ discount cũ.
+
+Tạo vận đơn bằng hãng chỉ dùng hãng đã chọn trong quote lúc mua. Có thể thực hiện
+MANUAL khi cần xử lý giao thủ công; không tự thay đổi phí đã thu. Tạo đơn vận chuyển
+được ghi intent trước khi gọi API. Lỗi mạng giữ UNKNOWN, không gửi lại lệnh tạo mù.
+Viettel Post nhận trạng thái từ webhook; GHN/GHTK có endpoint sync. Các hãng không được
+tự ghi PAID hay thay đổi tổng tiền order.
+
+## Endpoint nhà cung cấp
+
+- `POST /api/v1/webhooks/sepay`: JSON raw body, HMAC hoặc Apikey; response `{success:true}`
+  sau khi transaction đã commit. Xem [sepay.md](sepay.md).
+- `POST /api/v1/webhooks/viettel-post`: Authorization riêng; DATA theo tài liệu hãng;
+  response `{status:200,message:"OK"}`. Xem [shipping.md](shipping.md).
+
+Các trang callback/URL query phía browser không được quyền xác nhận thanh toán hay giao hàng.
