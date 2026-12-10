@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { money, text, fail } from "./http.js";
 import { voucherDiscount } from "./security.js";
@@ -25,6 +26,32 @@ export const voucherSchema = z
     (v) => v.discountType !== "PERCENT" || v.discountValue <= 100,
     "Phần trăm tối đa 100.",
   );
+export const christmasDrawSchema = z.object({
+  playId: z.string().regex(/^[a-f0-9]{32}$/),
+  box: z.number().int().min(0).max(2),
+}).strict();
+
+export async function issueChristmasVoucher(client, { playId, box }) {
+  const discounts = [10, 20, 30];
+  for (let index = discounts.length - 1; index > 0; index--) {
+    const swap = randomInt(index + 1);
+    [discounts[index], discounts[swap]] = [discounts[swap], discounts[index]];
+  }
+  const code = "XMAS-" + playId.toUpperCase();
+  await client.query(
+    `INSERT INTO vouchers (code, discount_type, discount_value, usage_limit, per_user_limit, starts_at, ends_at)
+     VALUES (?, 'PERCENT', ?, 1, 1, NOW(3), DATE_ADD(NOW(3), INTERVAL 7 DAY))
+     ON DUPLICATE KEY UPDATE code = code`,
+    [code, discounts[box]],
+  );
+  const { rows: [voucher] } = await client.query(
+    "SELECT code, discount_value FROM vouchers WHERE code=? AND is_active AND ends_at>NOW(3)",
+    [code],
+  );
+  if (!voucher) fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng đã hết hạn.");
+  return { code: voucher.code, percent: Number(voucher.discount_value) };
+}
+
 export async function validVoucher(
   client,
   code,

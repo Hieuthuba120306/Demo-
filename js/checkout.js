@@ -30,6 +30,28 @@
       sessionStorage.getItem(intentStorageKey) || "null",
     );
   } catch (_) {}
+
+  async function previewVoucher(code) {
+    const result = await api.request("/vouchers/preview", "POST", { code });
+    return result.data.discount;
+  }
+
+  if (cart.items.length && !pendingIntent) {
+    try {
+      const voucherInput = form.elements.voucherCode;
+      const giftCode = sessionStorage.getItem("wonderlab.christmas.voucher");
+      if (!voucherInput.value && /^XMAS-[A-F0-9]{32}$/.test(giftCode || "")) {
+        const giftDiscount = await previewVoucher(giftCode);
+        if (!voucherInput.value) {
+          voucherInput.value = giftCode;
+          discount = giftDiscount;
+        }
+      }
+    } catch {
+      // Expired or reserved gifts must not block checkout.
+    }
+  }
+
   function lockPendingIntent() {
     form.querySelector("[data-order-fields]").disabled = Boolean(pendingIntent);
     form.querySelector("[type=submit]").textContent = pendingIntent
@@ -248,10 +270,7 @@
       button.disabled = true;
       discount = 0;
       try {
-        var result = await api.request("/vouchers/preview", "POST", {
-          code: form.elements.voucherCode.value.trim(),
-        });
-        discount = result.data.discount;
+        discount = await previewVoucher(form.elements.voucherCode.value.trim());
         ui.message("Voucher hợp lệ.");
       } catch (error) {
         ui.message(error.message, true);

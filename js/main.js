@@ -1,3 +1,91 @@
+/* Light seasonal snowfall on the home page. */
+(function () {
+  const home = document.querySelector(".page-main--home");
+  if (!home) return;
+
+  const snow = document.createElement("div");
+  snow.className = "home-snow";
+  snow.setAttribute("aria-hidden", "true");
+
+  for (let index = 0; index < 42; index++) {
+    const flake = document.createElement("span");
+    flake.className = "home-snow__flake";
+    flake.style.setProperty("--snow-x", ((index * 37 + 8) % 100) + "%");
+    flake.style.setProperty("--snow-size", (4 + index % 7) + "px");
+    flake.style.setProperty("--snow-duration", (12 + index % 9) + "s");
+    flake.style.setProperty("--snow-delay", -((index * 7 + 3) % 19) + "s");
+    flake.style.setProperty("--snow-drift", ((index % 7) - 3) * 10 + "px");
+    snow.appendChild(flake);
+  }
+
+  home.appendChild(snow);
+})();
+
+/* Reveal content below the viewport as it comes into view. */
+(function () {
+  const main = document.querySelector("#main");
+  if (!main || !("IntersectionObserver" in window)) return;
+
+  const blocks = [
+    ".page-main--home > section:not(:has(.grid-products))",
+    ".grid-products > li",
+    ".grid-catalogue > li",
+    ".about-history",
+    ".about-feature",
+    ".p-detail__main",
+    ".attr-strip",
+    ".detail-body .tabs__list",
+    ".detail-body [data-panel-body] > *",
+    ".detail-body .overview-video-card",
+    ".related",
+    ".commerce-card",
+    ".cart-page__row",
+    "#cartPageContent aside",
+  ].join(", ");
+  const seen = new WeakSet();
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      seen.add(entry.target);
+      entry.target.classList.add("scroll-reveal");
+    });
+  });
+
+  function observeBlock(block) {
+    if (seen.has(block) || !main.contains(block)) return;
+    if (
+      block.getClientRects().length &&
+      block.getBoundingClientRect().top < document.documentElement.clientHeight
+    ) {
+      seen.add(block);
+      observer.unobserve(block);
+      return;
+    }
+    observer.observe(block);
+  }
+
+  main.querySelectorAll(blocks).forEach(observeBlock);
+
+  const contentObserver = new MutationObserver(function (changes) {
+    changes.forEach(function (change) {
+      change.removedNodes.forEach(function (node) {
+        if (node.nodeType !== Node.ELEMENT_NODE || main.contains(node)) return;
+        observer.unobserve(node);
+        node.querySelectorAll(blocks).forEach(function (block) {
+          observer.unobserve(block);
+        });
+      });
+      change.addedNodes.forEach(function (node) {
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node.matches(blocks)) observeBlock(node);
+        node.querySelectorAll(blocks).forEach(observeBlock);
+      });
+    });
+  });
+  contentObserver.observe(main, { childList: true, subtree: true });
+})();
+
 /* WONDERLAB — shared behaviour: mobile nav, demo cart, cart drawer, toast.
    Guests use localStorage; signed-in carts use the Express API. */
 (async function () {
@@ -362,6 +450,32 @@
   window.addEventListener("wonderlab:cart", paintCart);
   paintCart();
 })();
+
+(function () {
+  const picker = document.querySelector("[data-hero-age-picker]");
+  if (!picker) return;
+
+  const summary = picker.querySelector("summary");
+  picker.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") picker.open = true;
+  });
+  picker.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse" && !picker.querySelector("a:focus")) {
+      picker.open = false;
+    }
+  });
+  picker.addEventListener("focusout", (event) => {
+    if (!picker.contains(event.relatedTarget)) picker.open = false;
+  });
+  picker.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !picker.open) return;
+    picker.open = false;
+    summary.focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+})();
 // Chuyển sản phẩm giới thiệu trên trang chủ
 (function () {
   const slider = document.querySelector("[data-hero-slider]");
@@ -436,7 +550,7 @@
 
   const track = slider.querySelector(".promo__track");
   const slides = track.querySelectorAll(".promo__slide");
-  const dotsContainer = slider.parentElement.querySelector("[data-promo-dots]");
+  const dotsContainer = slider.querySelector("[data-promo-dots]");
   if (!slides.length || !dotsContainer) return;
 
   let current = 0;

@@ -18,10 +18,12 @@ import { commerceRoutes } from "./commerce.js";
 import { handleSePay } from "./payments.js";
 import { createCarriers } from "./carriers.js";
 import { createShipping, shippingRoutes } from "./shipping.js";
+import { christmasDrawSchema, issueChristmasVoucher } from "./vouchers.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const pages = [
   "index.html",
   "about.html",
+  "blog.html",
   "products.html",
   "product-detail.html",
   "cart.html",
@@ -126,6 +128,11 @@ export function createApp(pool, config, options = {}) {
   app.use("/api/v1/admin", customerAdminRoutes(pool));
   app.use("/api/v1", catalogueRoutes(pool));
   app.use("/api/v1", shippingRoutes(pool, config, carriers, shipping));
+  app.post("/api/v1/christmas-draw", async (req, res) => {
+    const draw = christmasDrawSchema.parse(req.body);
+    await rateLimit(pool, config, "christmas-draw", req.ip, 30);
+    ok(res, await issueChristmasVoucher(pool, draw));
+  });
   app.use("/api/v1", commerceRoutes(pool, config, shipping.resolveQuote));
   app.use("/api", () => {
     throw new ApiError(404, "NOT_FOUND", "API không tồn tại.");

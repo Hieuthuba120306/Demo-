@@ -10,8 +10,8 @@
     />
     <link rel="icon" href="assets/img/favicon.png" type="image/png" />
     <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/commerce.css">
-</head>
+    <link rel="stylesheet" href="css/commerce.css" />
+  </head>
   <body>
     <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
 
@@ -118,84 +118,150 @@
           </button>
           <nav class="site-nav" id="site-nav" aria-label="Điều hướng chính">
             <a class="site-nav__link" href="index.html" aria-current="page"
-              >Trang chủ</a
+              >TRANG CHỦ</a
             >
-            <a class="site-nav__link" href="products.html">Sản phẩm</a>
-            <a class="site-nav__link" href="3d-experience.html">Trải nghiệm 3D <span class="site-nav__new">NEW</span></a>
-            <a class="site-nav__link" href="about.html">Giới thiệu</a>
+            <a class="site-nav__link" href="products.html">SẢN PHẨM</a>
+            <a class="site-nav__link" href="3d-experience.html"
+              >TRẢI NGHIỆM 3D <span class="site-nav__new">NEW</span></a
+            >
+            <a class="site-nav__link" href="about.html">GIỚI THIỆU</a>
+            <a class="site-nav__link" href="blog.html">BLOG</a>
           </nav>
         </div>
       </div>
     </header>
 
-    <main id="main" class="page-main">
-      <section class="container promo" aria-label="Khuyến mãi và trải nghiệm 3D">
-        <div class="promo__slider" data-promo-slider>
-          <div class="promo__viewport">
-            <div class="promo__track">
-              <a class="promo__slide" href="products.html">
-                <img
-                  src="assets/img/chuong-trinh-khuyen-mai/san-deal-xin-chot-gia-hoi.png"
-                  alt="Săn deal xịn, chốt giá hời — xem sản phẩm"
-                  fetchpriority="high"
-                />
-              </a>
+    <main id="main" class="page-main page-main--home">
+      <section class="promo-band" aria-label="Khuyến mãi và trải nghiệm 3D">
+        <div class="container promo">
+          <div class="promo__slider" data-promo-slider>
+            <div class="promo__viewport">
+              <div class="promo__track">
+                <a class="promo__slide" href="products.html">
+                  <img
+                    src="assets/img/chuong-trinh-khuyen-mai/banner-khuyen-mai-giang-sinh.png"
+                    alt="Khuyến mãi Giáng sinh WONDERLAB – xem sản phẩm"
+                    fetchpriority="high"
+                  />
+                </a>
 
-              <a class="promo__slide" href="products.html">
-                <img
-                  src="assets/img/chuong-trinh-khuyen-mai/sieu-sale-wonderlab.png"
-                  alt="Siêu sale Wonderlab — xem sản phẩm"
-                />
-              </a>
+                <a class="promo__slide" href="products.html">
+                  <img
+                    src="assets/img/chuong-trinh-khuyen-mai/san-deal-xin-chot-gia-hoi.png"
+                    alt="Săn deal xịn, chốt giá hời — xem sản phẩm"
+                  />
+                </a>
 
-              <a class="promo__slide promo__slide--3d" href="3d-experience.html" aria-label="Tính năng mới: Trải nghiệm sản phẩm với mô hình 3D">
-                <div class="model-promo">
-                  <div class="model-promo__copy">
-                    <span class="model-promo__eyebrow"><span aria-hidden="true">⬡</span> Tính năng mới trên WONDERLAB</span>
-                    <h2>Trải nghiệm sản phẩm<br>với <span>mô hình 3D</span></h2>
-                    <p>Xoay 360°, phóng to chi tiết và quan sát sản phẩm chân thực như ngoài đời.</p>
-                    <span class="model-promo__link">Khám phá ngay <span aria-hidden="true">→</span></span>
+                <a class="promo__slide" href="products.html">
+                  <img
+                    src="assets/img/chuong-trinh-khuyen-mai/sieu-sale-wonderlab.png"
+                    alt="Siêu sale Wonderlab — xem sản phẩm"
+                  />
+                </a>
+
+                <a
+                  class="promo__slide promo__slide--3d"
+                  href="3d-experience.html"
+                  aria-label="Tính năng mới: Trải nghiệm sản phẩm với mô hình 3D"
+                >
+                  <div class="model-promo">
+                    <div class="model-promo__copy">
+                      <span class="model-promo__eyebrow"
+                        ><span aria-hidden="true">⬡</span> Tính năng mới trên
+                        WONDERLAB</span
+                      >
+                      <h2>
+                        Trải nghiệm sản phẩm<br />với <span>mô hình 3D</span>
+                      </h2>
+                      <p>
+                        Xoay 360°, phóng to chi tiết và quan sát sản phẩm chân
+                        thực như ngoài đời.
+                      </p>
+                      <span class="model-promo__link"
+                        >Khám phá ngay <span aria-hidden="true">→</span></span
+                      >
+                    </div>
+                    <div class="model-promo__art">
+                      <img
+                        src="assets/img/products/product-marble-run.jpg"
+                        alt=""
+                        loading="lazy"
+                        width="640"
+                        height="520"
+                      />
+                      <span class="model-promo__orbit" aria-hidden="true"
+                        >↻ <b>360°</b></span
+                      >
+                      <ul
+                        class="model-promo__features"
+                        aria-label="Tính năng xem mô hình"
+                      >
+                        <li>
+                          <span aria-hidden="true">⟳</span
+                          ><span
+                            ><b>Xoay 360°</b
+                            ><small>Quan sát mọi góc</small></span
+                          >
+                        </li>
+                        <li>
+                          <span aria-hidden="true">⌕</span
+                          ><span
+                            ><b>Phóng to</b
+                            ><small>Xem từng chi tiết</small></span
+                          >
+                        </li>
+                        <li>
+                          <span aria-hidden="true">▷</span
+                          ><span
+                            ><b>Trải nghiệm</b
+                            ><small>Trực quan, sinh động</small></span
+                          >
+                        </li>
+                      </ul>
+                    </div>
                   </div>
-                  <div class="model-promo__art">
-                    <img src="assets/img/products/product-marble-run.jpg" alt="" loading="lazy" width="640" height="520">
-                    <span class="model-promo__orbit" aria-hidden="true">↻ <b>360°</b></span>
-                    <ul class="model-promo__features" aria-label="Tính năng xem mô hình">
-                      <li><span aria-hidden="true">⟳</span><span><b>Xoay 360°</b><small>Quan sát mọi góc</small></span></li>
-                      <li><span aria-hidden="true">⌕</span><span><b>Phóng to</b><small>Xem từng chi tiết</small></span></li>
-                      <li><span aria-hidden="true">▷</span><span><b>Trải nghiệm</b><small>Trực quan, sinh động</small></span></li>
-                    </ul>
-                  </div>
-                </div>
-              </a>
+                </a>
+              </div>
             </div>
+
+            <button
+              class="promo__arrow promo__arrow--prev"
+              type="button"
+              data-promo-prev
+              aria-label="Khuyến mãi trước"
+            >
+              ❮
+            </button>
+
+            <button
+              class="promo__arrow promo__arrow--next"
+              type="button"
+              data-promo-next
+              aria-label="Khuyến mãi tiếp theo"
+            >
+              ❯
+            </button>
+            <div
+              class="promo__dots"
+              data-promo-dots
+              role="group"
+              aria-label="Chọn chương trình khuyến mãi"
+            ></div>
           </div>
-
-          <button
-            class="promo__arrow promo__arrow--prev"
-            type="button"
-            data-promo-prev
-            aria-label="Khuyến mãi trước"
-          >
-            ❮
-          </button>
-
-          <button
-            class="promo__arrow promo__arrow--next"
-            type="button"
-            data-promo-next
-            aria-label="Khuyến mãi tiếp theo"
-          >
-            ❯
-          </button>
         </div>
-
-        <div
-          class="promo__dots"
-          data-promo-dots
-          role="group"
-          aria-label="Chọn chương trình khuyến mãi"
-        ></div>
       </section>
+      <section class="container section christmas-combos" aria-labelledby="christmas-combos-title" hidden>
+        <div class="sec-head">
+          <h2 class="sec-head__h" id="christmas-combos-title">Combo Ấm Áp - Giáng Sinh Êm Đềm</h2>
+          <a class="p-home__view-more" href="products.html?danh-muc=combo" aria-label="Xem Thêm: Tất cả combo">
+            <img class="p-home__view-more-mascot" src="assets/img/favicon.png" alt="" width="56" height="56" loading="lazy">
+            Xem Thêm
+            <span class="p-home__view-more-caret" aria-hidden="true"></span>
+          </a>
+        </div>
+        <ul class="christmas-combos__grid" data-christmas-combos></ul>
+      </section>
+      <p class="p-home__tagline">Chọn Đúng Toys - Bé Thêm Joy</p>
       <section class="container p-home__hero" aria-labelledby="hero-title">
         <div>
           <h1 class="hero__title" id="hero-title">
@@ -207,39 +273,43 @@
             bạn chọn được món phù hợp ngay từ lần đầu.
           </p>
           <div class="hero__actions">
-            <a class="c-btn c-btn--primary" href="products.html">
-              Xem đồ chơi theo độ tuổi
-              <svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M5 12h14"></path>
-                <path d="m13 6 6 6-6 6"></path>
-              </svg>
-            </a>
+            <details class="hero__age-picker" data-hero-age-picker>
+              <summary class="c-btn c-btn--primary">
+                Xem đồ chơi theo độ tuổi
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </summary>
+              <ul class="hero__ages">
+                <li>
+                  <a class="hero__age" href="products.html?tuoi=4-6"
+                    >4–6 tuổi</a
+                  >
+                </li>
+                <li>
+                  <a class="hero__age" href="products.html?tuoi=6-8"
+                    >6–8 tuổi</a
+                  >
+                </li>
+                <li>
+                  <a class="hero__age" href="products.html?tuoi=9-12"
+                    >9–12 tuổi</a
+                  >
+                </li>
+              </ul>
+            </details>
             <a class="c-link" href="about.html">Cách WONDERLAB chọn đồ chơi</a>
           </div>
-          <ul class="hero__ages">
-            <li class="hero__ages-label" aria-hidden="true">
-              Xem nhanh theo tuổi
-            </li>
-            <li>
-              <a class="hero__age" href="products.html?tuoi=4-6">4–6 tuổi</a>
-            </li>
-            <li>
-              <a class="hero__age" href="products.html?tuoi=6-8">6–8 tuổi</a>
-            </li>
-            <li>
-              <a class="hero__age" href="products.html?tuoi=9-12">9–12 tuổi</a>
-            </li>
-          </ul>
         </div>
 
         <div class="hero-slider" data-hero-slider>
@@ -327,450 +397,276 @@
       </section>
 
       <section
-        class="container section section--tight"
+        class="container section section--tight p-home__categories"
         aria-labelledby="cats-title"
       >
         <div class="sec-head">
           <h2 class="sec-head__h" id="cats-title">Danh mục</h2>
-          <a class="c-link" href="products.html"
-            >Tất cả sản phẩm
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M5 12h14"></path>
-              <path d="m13 6 6 6-6 6"></path>
-            </svg>
+          <a
+            class="p-home__view-more"
+            href="products.html"
+            aria-label="Xem Thêm: Tất cả sản phẩm"
+          >
+            <img
+              class="p-home__view-more-mascot"
+              src="assets/img/favicon.png"
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+            />
+            Xem Thêm
+            <span class="p-home__view-more-caret" aria-hidden="true"></span>
           </a>
         </div>
         <ul class="cat-list">
           <li class="cat-list__item">
             <a class="cat-list__link" href="products.html?danh-muc=stem">
-              <img
-                class="cat-list__img"
-                src="assets/img/products/product-robot-stem.jpg"
-                alt=""
-                width="240"
-                height="180"
-                loading="lazy"
-              />
+              <span class="cat-list__frame">
+                <img
+                  class="cat-list__img"
+                  src="assets/img/products/product-robot-stem.jpg"
+                  alt=""
+                  width="240"
+                  height="180"
+                  loading="lazy"
+                />
+              </span>
               <span class="cat-list__name">Lắp ráp &amp; STEM</span>
-              <span class="cat-list__n">6 sản phẩm</span>
             </a>
           </li>
           <li class="cat-list__item">
             <a class="cat-list__link" href="products.html?danh-muc=logic">
-              <img
-                class="cat-list__img"
-                src="assets/img/products/product-wooden-blocks.jpg"
-                alt=""
-                width="240"
-                height="180"
-                loading="lazy"
-              />
+              <span class="cat-list__frame">
+                <img
+                  class="cat-list__img"
+                  src="assets/img/products/product-wooden-blocks.jpg"
+                  alt=""
+                  width="240"
+                  height="180"
+                  loading="lazy"
+                />
+              </span>
               <span class="cat-list__name">Xếp hình &amp; logic</span>
-              <span class="cat-list__n">6 sản phẩm</span>
             </a>
           </li>
           <li class="cat-list__item">
             <a class="cat-list__link" href="products.html?danh-muc=sang-tao">
-              <img
-                class="cat-list__img"
-                src="assets/img/products/product-art-set.jpg"
-                alt=""
-                width="240"
-                height="180"
-                loading="lazy"
-              />
+              <span class="cat-list__frame">
+                <img
+                  class="cat-list__img"
+                  src="assets/img/products/product-art-set.jpg"
+                  alt=""
+                  width="240"
+                  height="180"
+                  loading="lazy"
+                />
+              </span>
               <span class="cat-list__name">Vẽ &amp; sáng tạo</span>
-              <span class="cat-list__n">6 sản phẩm</span>
             </a>
           </li>
           <li class="cat-list__item">
             <a class="cat-list__link" href="products.html?danh-muc=boardgame">
-              <img
-                class="cat-list__img"
-                src="assets/img/products/product-board-game.jpg"
-                alt=""
-                width="240"
-                height="180"
-                loading="lazy"
-              />
+              <span class="cat-list__frame">
+                <img
+                  class="cat-list__img"
+                  src="assets/img/products/product-board-game.jpg"
+                  alt=""
+                  width="240"
+                  height="180"
+                  loading="lazy"
+                />
+              </span>
               <span class="cat-list__name">Board game</span>
-              <span class="cat-list__n">6 sản phẩm</span>
             </a>
           </li>
           <li class="cat-list__item">
             <a class="cat-list__link" href="products.html?danh-muc=nhap-vai">
-              <img
-                class="cat-list__img"
-                src="assets/img/products/product-play-kitchen.jpg"
-                alt=""
-                width="240"
-                height="180"
-                loading="lazy"
-              />
+              <span class="cat-list__frame">
+                <img
+                  class="cat-list__img"
+                  src="assets/img/products/product-play-kitchen.jpg"
+                  alt=""
+                  width="240"
+                  height="180"
+                  loading="lazy"
+                />
+              </span>
               <span class="cat-list__name">Nhập vai</span>
-              <span class="cat-list__n">6 sản phẩm</span>
             </a>
           </li>
         </ul>
       </section>
 
-      <section class="container section" aria-labelledby="featured-title">
+      <section
+        class="container section hot-products"
+        aria-labelledby="hot-products-title"
+      >
         <div class="sec-head">
-          <h2 class="sec-head__h" id="featured-title">Sản phẩm nổi bật</h2>
-          <a class="c-link" href="products.html"
-            >Xem tất cả sản phẩm
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M5 12h14"></path>
-              <path d="m13 6 6 6-6 6"></path>
-            </svg>
+          <h2 class="sec-head__h" id="hot-products-title">Sản phẩm HOT</h2>
+          <a
+            class="p-home__view-more"
+            href="products.html"
+            aria-label="Xem Thêm: Tất cả sản phẩm"
+          >
+            <img
+              class="p-home__view-more-mascot"
+              src="assets/img/favicon.png"
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+            />
+            Xem Thêm
+            <span class="p-home__view-more-caret" aria-hidden="true"></span>
           </a>
         </div>
-
-        <ul class="grid-products">
-          <li>
-            <article class="p-card">
-              <a
-                class="p-card__media"
-                href="product-detail.html?sp=robot-stem"
-                tabindex="-1"
-                aria-hidden="true"
-              >
-                <img
-                  src="assets/img/products/product-robot-stem.jpg"
-                  alt=""
-                  width="480"
-                  height="480"
-                  loading="lazy"
-                />
+        <div class="hot-products__carousel">
+          <ul
+            class="hot-products__track"
+            id="hot-products-track"
+            aria-label="Danh sách sản phẩm HOT"
+          ></ul>
+          <button
+            class="hot-products__arrow hot-products__arrow--prev"
+            type="button"
+            aria-label="Xem sản phẩm trước"
+            aria-controls="hot-products-track"
+            hidden
+          >
+            ‹
+          </button>
+          <button
+            class="hot-products__arrow hot-products__arrow--next"
+            type="button"
+            aria-label="Xem sản phẩm tiếp theo"
+            aria-controls="hot-products-track"
+            hidden
+          >
+            ›
+          </button>
+        </div>
+        <input
+          class="hot-products__range"
+          type="range"
+          min="0"
+          max="100"
+          step="0.1"
+          value="0"
+          aria-label="Cuộn danh sách sản phẩm HOT"
+          aria-controls="hot-products-track"
+          hidden
+        />
+        <div class="sr-only" id="favorite-status" role="status"></div>
+        <template id="hot-product-card">
+          <li data-product>
+            <article class="p-card hot-card">
+              <a class="p-card__media" tabindex="-1" aria-hidden="true">
+                <img alt="" width="480" height="480" loading="lazy" />
               </a>
-              <div class="p-card__body">
-                <p class="p-card__age">6–10 tuổi</p>
-                <h3 class="p-card__title">
-                  <a href="product-detail.html?sp=robot-stem"
-                    >Bộ lắp ráp Robot STEM</a
+              <div class="hot-card__body">
+                <p class="hot-card__meta"></p>
+                <h3 class="p-card__title"><a></a></h3>
+                <p class="hot-card__summary"></p>
+                <p class="price"></p>
+                <div class="hot-card__actions">
+                  <button
+                    class="c-btn c-btn--primary"
+                    type="button"
+                    data-add-to-cart
                   >
-                </h3>
-                <p class="p-card__act">
-                  Lắp ráp mô hình robot có bánh xe, tay gắp và cảm biến.
-                </p>
-                <div class="p-card__foot">
-                  <span class="price">599.000đ</span>
-                  <a
-                    class="p-card__link"
-                    href="product-detail.html?sp=robot-stem"
-                    aria-label="Xem chi tiết Bộ lắp ráp Robot STEM"
-                  >
-                    Xem chi tiết
-                    <svg
-                      class="icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="M5 12h14"></path>
-                      <path d="m13 6 6 6-6 6"></path>
-                    </svg>
-                  </a>
+                    Thêm vào giỏ hàng
+                  </button>
                 </div>
               </div>
             </article>
           </li>
-          <li>
-            <article class="p-card">
-              <a
-                class="p-card__media"
-                href="product-detail.html?sp=wooden-blocks"
-                tabindex="-1"
-                aria-hidden="true"
-              >
-                <img
-                  src="assets/img/products/product-wooden-blocks.jpg"
-                  alt=""
-                  width="480"
-                  height="480"
-                  loading="lazy"
-                />
-              </a>
-              <div class="p-card__body">
-                <p class="p-card__age">4–6 tuổi</p>
-                <h3 class="p-card__title">
-                  <a href="product-detail.html?sp=wooden-blocks"
-                    >Bộ xếp hình gỗ đa dạng</a
-                  >
-                </h3>
-                <p class="p-card__act">
-                  Xếp chồng khối gỗ thành tháp, cổng và cầu.
-                </p>
-                <div class="p-card__foot">
-                  <span class="price">299.000đ</span>
-                  <a
-                    class="p-card__link"
-                    href="product-detail.html?sp=wooden-blocks"
-                    aria-label="Xem chi tiết Bộ xếp hình gỗ đa dạng"
-                  >
-                    Xem chi tiết
-                    <svg
-                      class="icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="M5 12h14"></path>
-                      <path d="m13 6 6 6-6 6"></path>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </article>
-          </li>
-          <li>
-            <article class="p-card">
-              <a
-                class="p-card__media"
-                href="product-detail.html?sp=art-set"
-                tabindex="-1"
-                aria-hidden="true"
-              >
-                <img
-                  src="assets/img/products/product-art-set.jpg"
-                  alt=""
-                  width="480"
-                  height="480"
-                  loading="lazy"
-                />
-              </a>
-              <div class="p-card__body">
-                <p class="p-card__age">4–8 tuổi</p>
-                <h3 class="p-card__title">
-                  <a href="product-detail.html?sp=art-set"
-                    >Bộ vẽ nghệ thuật sáng tạo</a
-                  >
-                </h3>
-                <p class="p-card__act">Pha màu nước, tô và vẽ trên giấy A5.</p>
-                <div class="p-card__foot">
-                  <span class="price">229.000đ</span>
-                  <a
-                    class="p-card__link"
-                    href="product-detail.html?sp=art-set"
-                    aria-label="Xem chi tiết Bộ vẽ nghệ thuật sáng tạo"
-                  >
-                    Xem chi tiết
-                    <svg
-                      class="icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="M5 12h14"></path>
-                      <path d="m13 6 6 6-6 6"></path>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </article>
-          </li>
-          <li>
-            <article class="p-card">
-              <a
-                class="p-card__media"
-                href="product-detail.html?sp=science-kit"
-                tabindex="-1"
-                aria-hidden="true"
-              >
-                <img
-                  src="assets/img/products/product-science-kit.jpg"
-                  alt=""
-                  width="480"
-                  height="480"
-                  loading="lazy"
-                />
-              </a>
-              <div class="p-card__body">
-                <p class="p-card__age">6–12 tuổi</p>
-                <h3 class="p-card__title">
-                  <a href="product-detail.html?sp=science-kit"
-                    >Bộ thí nghiệm khoa học</a
-                  >
-                </h3>
-                <p class="p-card__act">
-                  Làm thí nghiệm pha màu và quan sát phản ứng.
-                </p>
-                <div class="p-card__foot">
-                  <span class="price">449.000đ</span>
-                  <a
-                    class="p-card__link"
-                    href="product-detail.html?sp=science-kit"
-                    aria-label="Xem chi tiết Bộ thí nghiệm khoa học"
-                  >
-                    Xem chi tiết
-                    <svg
-                      class="icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="M5 12h14"></path>
-                      <path d="m13 6 6 6-6 6"></path>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </article>
-          </li>
-        </ul>
+        </template>
       </section>
 
-      <section class="band" aria-labelledby="band-title">
-        <div class="container band__inner">
-          <div>
-            <h2 class="band__title" id="band-title">
-              Thông tin đủ để chọn, không cần đoán.
-            </h2>
-            <p class="band__note">
-              WONDERLAB là dự án học tập về thương mại điện tử, chọn lọc đồ chơi
-              giáo dục cho trẻ từ 4 đến 12 tuổi.
-            </p>
-          </div>
-          <div>
-            <dl class="band__facts">
-              <div class="band__fact">
-                <dt>Độ tuổi</dt>
-                <dd>Ghi rõ khoảng tuổi phù hợp trên từng sản phẩm.</dd>
-              </div>
-              <div class="band__fact">
-                <dt>Chi tiết</dt>
-                <dd>Số chi tiết và chất liệu để bạn biết trước khi mua.</dd>
-              </div>
-              <div class="band__fact">
-                <dt>Kỹ năng</dt>
-                <dd>Tư duy logic, vận động tinh, làm việc nhóm.</dd>
-              </div>
-            </dl>
-            <a class="c-link c-link--onblue" href="about.html"
-              >Về WONDERLAB
-              <svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M5 12h14"></path>
-                <path d="m13 6 6 6-6 6"></path>
-              </svg>
-            </a>
-          </div>
+      <section class="container section home-blog" aria-labelledby="home-blog-title">
+        <div class="sec-head">
+          <h2 class="sec-head__h" id="home-blog-title">Khám phá cách trẻ phát triển tư duy qua đồ chơi</h2>
+          <a class="p-home__view-more" href="blog.html" aria-label="Xem thêm bài viết trên Blog">
+            <img class="p-home__view-more-mascot" src="assets/img/favicon.png" alt="" width="56" height="56" loading="lazy">
+            Xem Thêm
+            <span class="p-home__view-more-caret" aria-hidden="true"></span>
+          </a>
         </div>
-      </section>
-
-      <section class="container" aria-labelledby="quickpick-title">
-        <h2 class="sr-only" id="quickpick-title">Chọn nhanh</h2>
-        <div class="quickpick">
-          <div>
-            <h3 class="quickpick__title">Theo độ tuổi</h3>
-            <div class="quickpick__links">
-              <a href="products.html?tuoi=4-6">4–6 tuổi</a>
-              <a href="products.html?tuoi=6-8">6–8 tuổi</a>
-              <a href="products.html?tuoi=9-12">9–12 tuổi</a>
-            </div>
-          </div>
-          <div>
-            <h3 class="quickpick__title">Theo ngân sách</h3>
-            <div class="quickpick__links">
-              <a href="products.html?gia=duoi-300">Dưới 300.000đ</a>
-              <a href="products.html?gia=300-500">300.000đ – 500.000đ</a>
-              <a href="products.html?gia=tren-500">Trên 500.000đ</a>
-            </div>
-          </div>
-        </div>
+        <ul class="home-blog__grid" data-featured-posts></ul>
       </section>
     </main>
 
     <footer class="site-foot">
-      <div class="container site-foot__grid">
+      <div class="container site-foot__top">
         <div class="site-foot__about">
-          <a
-            class="brand brand--light"
-            href="index.html"
-            aria-label="WONDERLAB — trang chủ"
-          >
-            <span class="brand__plate">
-              <img class="brand__logo" src="assets/img/logo-wonderlab.png" alt="WONDERLAB — Bé Khám Phá" width="560" height="321" />
-            </span>
+          <a href="index.html" aria-label="WONDERLAB — trang chủ">
+            <img class="site-foot__logo" src="assets/img/logo-wonderlab.png" alt="WONDERLAB" width="560" height="321" loading="lazy">
           </a>
-          <p class="brand__tagline">Play • Learn • Grow</p>
-          <p>
-            Đồ chơi giáo dục giúp trẻ 4–12 tuổi lắp ráp, thử nghiệm và tự tìm ra
-            cách chơi.
-          </p>
+          <p>Đồ chơi giáo dục giúp trẻ 4–12 tuổi lắp ráp, thử nghiệm và tự tìm ra cách chơi.</p>
+          <a class="c-btn c-btn--primary" href="products.html">Khám phá đồ chơi</a>
         </div>
-
-        <nav aria-labelledby="foot-links">
-          <h2 class="site-foot__title" id="foot-links">Liên kết nhanh</h2>
-          <ul class="site-foot__list">
-            <li><a href="index.html">Trang chủ</a></li>
-            <li><a href="products.html">Sản phẩm</a></li>
-            <li><a href="about.html">Giới thiệu</a></li>
+        <section aria-labelledby="foot-social">
+          <h2 class="site-foot__title" id="foot-social">Follow us</h2>
+          <ul class="site-foot__social">
+            <li><span class="site-foot__social-icon social-facebook" role="img" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 21v-8h2.7l.4-3H14V8.2c0-.9.3-1.4 1.5-1.4h1.7V4.1C16.4 4 15.6 4 14.8 4 12.4 4 11 5.5 11 8.1V10H8.5v3H11v8z"/></svg>
+            </span></li>
+            <li><span class="site-foot__social-icon social-instagram" role="img" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+            </span></li>
+            <li><span class="site-foot__social-icon social-youtube" role="img" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4.5 20 12 8 19.5z"/></svg>
+            </span></li>
+            <li><span class="site-foot__social-icon social-tiktok" role="img" aria-label="TikTok">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 3h3c.2 2 1.5 3.5 4 4v3a8 8 0 0 1-4-1.3V15a5.5 5.5 0 1 1-5.5-5.5h.5v3h-.5A2.5 2.5 0 1 0 14 15z"/></svg>
+            </span></li>
+            <li><span class="site-foot__social-icon social-zalo" role="img" aria-label="Zalo">Zalo</span></li>
           </ul>
-        </nav>
-
-        <div>
-          <h2 class="site-foot__title">Liên hệ</h2>
-          <div class="site-foot__contact">
-            <a href="mailto:tranquangkhai489@gmail.com">tranquangkhai489@gmail.com</a>
-            <a href="tel:+84898217332">0898 217 332</a>
-            <span>Thứ 2 – Thứ 7, 8:00 – 17:00</span>
+        </section>
+      </div>
+      <div class="site-foot__lower">
+        <div class="container site-foot__grid">
+          <div>
+            <h2 class="site-foot__title">Thông tin liên hệ</h2>
+          <ul class="site-foot__list site-foot__contact">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span>59C Nguyễn Đình Chiểu, phường Xuân Hòa, Thành phố Hồ Chí Minh</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 3H5A2 2 0 0 0 3 5c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2.3l-5-2-1.6 2a13 13 0 0 1-7.1-7.1l2-1.6z"/></svg>
+              <a href="tel:+84898217332">0898 217 332</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 7 5 7-5"/></svg>
+              <a href="mailto:tranquangkhai489@gmail.com">tranquangkhai489@gmail.com</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4m-13 3h17m-12 4h.1m3.9 0h.1m3.9 0h.1m-8.1 3h.1m3.9 0h.1"/></svg>
+              <span>Thứ 2 – Thứ 7, 8:00 – 17:00</span>
+            </li>
+            </ul>
+          </div>
+          <nav aria-labelledby="foot-links">
+            <h2 class="site-foot__title" id="foot-links">Hỗ trợ mua sắm</h2>
+            <ul class="site-foot__list">
+              <li><a href="orders.html">Tra cứu đơn hàng</a></li>
+              <li><a href="account.html">Tài khoản của bạn</a></li>
+              <li><a href="cart.html">Giỏ hàng</a></li>
+            </ul>
+          </nav>
+          <div class="site-foot__highlight">
+            <h2 class="site-foot__title">Trải nghiệm đồ chơi 3D</h2>
+            <a class="site-foot__feature" href="3d-experience.html">
+              <span>Khám phá mô hình 360° <span aria-hidden="true">→</span></span>
+              <img src="assets/img/products/product-marble-run.jpg" alt="" width="480" height="480" loading="lazy">
+            </a>
           </div>
         </div>
-      </div>
-      <div class="container site-foot__rule"></div>
-      <div class="container site-foot__bottom">
-        <span>© 2026 WONDERLAB. Dự án học tập, không phải cửa hàng thật.</span>
-        <span>Đặt hàng và theo dõi đơn trong tài khoản của bạn.</span>
+        <div class="site-foot__bottom">
+          <div class="container">© 2026 WONDERLAB</div>
+        </div>
       </div>
     </footer>
 
@@ -816,10 +712,9 @@
           <div class="cart-drawer__total">
             <span>Tạm tính</span><strong data-cart-total>0đ</strong>
           </div>
-          <a class="c-btn c-btn--primary c-btn--wide"
-   href="cart.html">
-    Xem giỏ hàng
-</a>
+          <a class="c-btn c-btn--primary c-btn--wide" href="cart.html">
+            Xem giỏ hàng
+          </a>
           <a class="c-btn c-btn--ghost c-btn--wide" href="products.html"
             >Tiếp tục xem sản phẩm</a
           >
@@ -853,7 +748,44 @@
       </button>
     </div>
 
+    <dialog class="gift-draw" aria-labelledby="gift-draw-title" aria-describedby="gift-draw-intro">
+      <form method="dialog">
+        <button class="gift-draw__close" aria-label="Đóng minigame" autofocus>×</button>
+      </form>
+      <img class="gift-draw__mascot" src="assets/img/favicon.png" alt="" width="52" height="52">
+      <h2 id="gift-draw-title">Bốc thăm trúng lớn - Mua quà bé vui</h2>
+      <p id="gift-draw-intro">Chọn một trong ba hộp quà để nhận voucher may mắn.</p>
+      <div class="gift-draw__boxes" aria-label="Hộp quà may mắn" role="group">
+        <button class="gift-draw__box" type="button" data-gift-box="0">
+          <span class="gift-draw__present" aria-hidden="true"><i></i></span>
+          <span>Hộp Đỏ Rực Rỡ</span>
+        </button>
+        <button class="gift-draw__box gift-draw__box--green" type="button" data-gift-box="1">
+          <span class="gift-draw__present" aria-hidden="true"><i></i></span>
+          <span>Hộp Xanh May Mắn</span>
+        </button>
+        <button class="gift-draw__box gift-draw__box--blue" type="button" data-gift-box="2">
+          <span class="gift-draw__present" aria-hidden="true"><i></i></span>
+          <span>Hộp Xanh Kỳ Diệu</span>
+        </button>
+      </div>
+      <p class="gift-draw__status" role="status">Mỗi phiên có một lượt chọn.</p>
+      <div class="gift-draw__reward" hidden>
+        <p class="gift-draw__prize">Giảm <strong></strong></p>
+        <p class="gift-draw__reward-note"></p>
+        <label>Mã voucher <input readonly dir="ltr" aria-label="Mã voucher nhận được"></label>
+      </div>
+      <a class="c-btn c-btn--primary gift-draw__shop" href="products.html" hidden>Mua quà ngay</a>
+    </dialog>
+
+    <script src="js/catalogue-meta.js"></script>
+    <script src="js/product-data.js"></script>
     <script src="js/api.js"></script>
-<script src="js/main.js"></script>
+    <script src="js/gift-draw.js"></script>
+    <script src="js/hot-products.js"></script>
+    <script src="js/christmas-combos.js"></script>
+    <script src="js/blog.js"></script>
+    <script src="js/favorites.js"></script>
+    <script src="js/main.js"></script>
   </body>
 </html>

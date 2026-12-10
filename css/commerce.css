@@ -113,9 +113,9 @@
   justify-content: center;
   min-height: 40px;
   padding: 0 14px;
-  border: 1.5px solid var(--c-brand);
+  border: 1.5px solid var(--c-surface);
   border-radius: 999px;
-  color: var(--c-brand);
+  color: var(--c-surface);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -125,15 +125,16 @@
     color 0.15s ease;
 }
 .account-link:hover {
-  background: var(--c-brand-soft);
+  background: var(--c-brand-strong);
 }
 .account-link--login {
-  background: var(--c-brand);
-  color: #fff;
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-ink);
 }
 .account-link--login:hover {
-  background: var(--c-brand-strong);
-  border-color: var(--c-brand-strong);
+  background: var(--c-accent-strong);
+  border-color: var(--c-accent-strong);
 }
 .account-link:focus-visible {
   outline: 3px solid var(--c-accent);

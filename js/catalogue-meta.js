@@ -418,5 +418,89 @@ window.WONDERLAB_CATALOGUE_META = [
     "ages": "6-8 9-12",
     "skills": "sang-tao choi-nhom",
     "order": 45
+  },
+  {
+    "id": "north-pole-post-combo",
+    "categoryCode": "combo",
+    "ages": "6-8",
+    "skills": "tu-duy sang-tao khoa-hoc van-dong-tinh choi-nhom",
+    "order": 61
+  },
+  {
+    "id": "santa-gift-cableway",
+    "categoryCode": "stem",
+    "ages": "6-8",
+    "skills": "tu-duy khoa-hoc van-dong-tinh",
+    "order": 62
+  },
+  {
+    "id": "christmas-village-craft",
+    "categoryCode": "sang-tao",
+    "ages": "6-8",
+    "skills": "sang-tao van-dong-tinh",
+    "order": 63
+  },
+  {
+    "id": "christmas-gift-delivery",
+    "categoryCode": "boardgame",
+    "ages": "6-8",
+    "skills": "tu-duy choi-nhom",
+    "order": 64
+  },
+  {
+    "id": "gingerbread-workshop-combo",
+    "categoryCode": "combo",
+    "ages": "6-8",
+    "skills": "tu-duy sang-tao choi-nhom",
+    "order": 65
+  },
+  {
+    "id": "gingerbread-kitchen-scale",
+    "categoryCode": "stem",
+    "ages": "6-8",
+    "skills": "tu-duy khoa-hoc van-dong-tinh",
+    "order": 66
+  },
+  {
+    "id": "gingerbread-cookie-craft",
+    "categoryCode": "sang-tao",
+    "ages": "6-8",
+    "skills": "sang-tao van-dong-tinh",
+    "order": 67
+  },
+  {
+    "id": "gingerbread-order-game",
+    "categoryCode": "boardgame",
+    "ages": "6-8",
+    "skills": "tu-duy choi-nhom",
+    "order": 68
+  },
+  {
+    "id": "aurora-station-combo",
+    "categoryCode": "combo",
+    "ages": "9-12",
+    "skills": "tu-duy sang-tao choi-nhom",
+    "order": 69
+  },
+  {
+    "id": "aurora-color-slider",
+    "categoryCode": "stem",
+    "ages": "9-12",
+    "skills": "khoa-hoc sang-tao",
+    "order": 70
+  },
+  {
+    "id": "winter-constellation-board",
+    "categoryCode": "logic",
+    "ages": "9-12",
+    "skills": "tu-duy sang-tao van-dong-tinh",
+    "order": 71
+  },
+  {
+    "id": "star-shadow-lantern",
+    "categoryCode": "stem",
+    "ages": "9-12",
+    "skills": "khoa-hoc tu-duy",
+    "order": 72
   }
 ];

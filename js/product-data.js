@@ -5627,6 +5627,884 @@ window.WONDERLAB_PRODUCTS = {
         "verified": true
       }
     ]
+  },
+  "north-pole-post-combo": {
+    "name": "Combo Noel Bưu Điện Bắc Cực",
+    "age": "6–8 tuổi",
+    "price": 599000,
+    "category": "Combo quà tặng",
+    "summary": "Dựng làng Noel, đưa quà bằng cáp treo rồi cùng nhau giao quà đến từng nhà.",
+    "images": [
+      "assets/img/products/north-pole-post-combo.webp",
+      "assets/img/products/santa-gift-cableway.webp",
+      "assets/img/products/christmas-village-craft.webp",
+      "assets/img/products/christmas-gift-delivery.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "3 bộ đồ chơi",
+    "material": "Gỗ, dây sợi, bìa giấy và giấy in",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ, dây sợi, bìa giấy và giấy in"
+      ],
+      [
+        "Thành phần mô hình",
+        "Cáp treo chở quà Noel, Bộ dựng làng Noel và Board game Giao quà đêm Noel"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Sáng tạo, Khoa học, Vận động tinh, Chơi nhóm"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng cho dự án học tập. Giá, độ tuổi và vật liệu là đề xuất."
+      ]
+    ],
+    "body": [
+      "Dựng làng Noel, đưa quà bằng cáp treo rồi cùng nhau giao quà đến từng nhà.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Ba bộ đồ chơi có thể chơi riêng hoặc ghép thành một nhiệm vụ giao quà.",
+          "Các ngôi nhà đặt được lên những điểm giao quà có màu tương ứng trên bản đồ.",
+          "Quà được đưa về bưu điện bằng cáp treo, sau đó chuyển lên xe trượt để giao đến từng nhà.",
+          "Giá demo 599.000đ, thấp hơn 118.000đ so với mua lẻ ba bộ (717.000đ)."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé luyện lắp ráp, nhận biết ký hiệu và bàn bạc để chọn đường giao quà.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Chia vai cho từng bạn: dựng làng, vận chuyển quà hoặc điều phối xe trượt. Đổi vai ở ván sau.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Giữ các chi tiết giấy khô ráo. Người lớn hỗ trợ khi lắp dây cáp và giám sát các chi tiết nhỏ."
+    ],
+    "guide": [
+      "Đặt bưu điện và ba ngôi nhà lên các vị trí tương ứng trên bản đồ.",
+      "Đặt cáp treo cạnh bản đồ, quay tay để đưa ba gói quà về bưu điện.",
+      "Đổi mỗi gói quà gỗ thành một token quà trên bản đồ. Chia token cho hai xe trượt rồi giao đến đúng nhà."
+    ],
+    "videoNote": "Gợi ý video minh họa: mở ba bộ, đặt các nhà lên bản đồ, quay cáp và giao một món quà đến đúng nhà.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "santa-gift-cableway",
+      "christmas-village-craft",
+      "christmas-gift-delivery"
+    ]
+  },
+  "santa-gift-cableway": {
+    "name": "Cáp treo chở quà Noel",
+    "age": "6–8 tuổi",
+    "price": 289000,
+    "category": "Lắp ráp & STEM",
+    "summary": "Dựng hai trụ rồi quay tay để đưa giỏ quà về Bưu Điện Bắc Cực.",
+    "images": [
+      "assets/img/products/santa-gift-cableway.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Gỗ và dây sợi",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ và dây sợi"
+      ],
+      [
+        "Thành phần mô hình",
+        "Hai trụ, tay quay, hai bánh dẫn, dây vòng, giỏ treo, ba khối quà và thẻ thử thách"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Khoa học, Vận động tinh"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng cho dự án học tập. Giá, độ tuổi và vật liệu là đề xuất."
+      ]
+    ],
+    "body": [
+      "Dựng hai trụ rồi quay tay để đưa giỏ quà về Bưu Điện Bắc Cực.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Tay quay điều khiển giỏ quà di chuyển giữa hai trụ.",
+          "Giỏ có chỗ cho ba khối quà mô hình; bé có thể thử nhiều cách xếp tải.",
+          "Khi chơi cùng combo, giỏ giao quà về điểm bưu điện trên bản đồ."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé khám phá cách tay quay và bánh dẫn làm dây chuyển động, đồng thời luyện phối hợp tay và mắt.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Một bạn quay cáp, bạn kia xếp quà. Cùng thử xem cách đặt quà nào giữ giỏ cân bằng hơn.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Lau gỗ bằng khăn khô. Người lớn hỗ trợ lắp dây. Giữ dây và chi tiết nhỏ xa trẻ dưới 3 tuổi."
+    ],
+    "guide": [
+      "Đặt hai trụ trên mặt phẳng rồi nhờ người lớn hỗ trợ lắp dây.",
+      "Móc giỏ và quay thử khi giỏ rỗng.",
+      "Xếp các khối quà vào giỏ, quay chậm và dừng khi giỏ đến trạm."
+    ],
+    "videoNote": "Gợi ý video minh họa: cận cảnh tay quay, dây và một lượt chuyển đủ ba gói quà.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "north-pole-post-combo",
+      "christmas-village-craft",
+      "christmas-gift-delivery"
+    ]
+  },
+  "christmas-village-craft": {
+    "name": "Bộ dựng làng Noel",
+    "age": "6–8 tuổi",
+    "price": 179000,
+    "category": "Vẽ & sáng tạo",
+    "summary": "Gấp, cài và trang trí một bưu điện cùng ba ngôi nhà phủ tuyết.",
+    "images": [
+      "assets/img/products/christmas-village-craft.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Bìa giấy dày và sticker giấy",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Bìa giấy dày và sticker giấy"
+      ],
+      [
+        "Thành phần mô hình",
+        "Bìa bế sẵn cho một bưu điện và ba ngôi nhà, chân đế cùng sticker trang trí"
+      ],
+      [
+        "Kỹ năng",
+        "Sáng tạo, Vận động tinh"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng cho dự án học tập. Giá, độ tuổi và vật liệu là đề xuất."
+      ]
+    ],
+    "body": [
+      "Gấp, cài và trang trí một bưu điện cùng ba ngôi nhà phủ tuyết.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Chi tiết bế sẵn, dựng bằng nếp gấp và khe cài.",
+          "Bé có thể phối các sticker cửa sổ, vòng lá và bông tuyết theo ý thích.",
+          "Mỗi nhà có một màu tương ứng với thẻ địa chỉ trong trò chơi giao quà."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Các thao tác gấp, cài và dán rèn vận động tinh. Bé có thể tập kể chuyện qua cách sắp xếp làng.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Mỗi bạn dựng và đặt tên cho một ngôi nhà, rồi cùng nhau xếp làng quanh bưu điện.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Cất ở nơi khô ráo. Dùng tay tách chi tiết bế sẵn, nhờ người lớn nếu bìa khó tách."
+    ],
+    "guide": [
+      "Tách các mảnh bìa theo đường bế.",
+      "Gấp theo nếp, cài chân đế và dựng từng công trình.",
+      "Dán sticker rồi đặt mỗi công trình lên điểm tương ứng trên bản đồ khi chơi combo."
+    ],
+    "videoNote": "Gợi ý video minh họa: tách mảnh bìa, cài chân đế và trang trí một ngôi nhà.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "north-pole-post-combo",
+      "santa-gift-cableway",
+      "christmas-gift-delivery"
+    ]
+  },
+  "christmas-gift-delivery": {
+    "name": "Board game Giao quà đêm Noel",
+    "age": "6–8 tuổi",
+    "price": 249000,
+    "category": "Board game",
+    "summary": "Cùng chọn đường và giao đủ ba phần quà đúng địa chỉ trước khi hết lượt.",
+    "images": [
+      "assets/img/products/christmas-gift-delivery.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Bìa cứng, giấy in và quân gỗ",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Bìa cứng, giấy in và quân gỗ"
+      ],
+      [
+        "Thành phần mô hình",
+        "Bản đồ gấp, hai quân xe trượt, thẻ địa chỉ, thẻ nhiệm vụ, token quà và chỉ báo lượt"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Chơi nhóm"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng cho dự án học tập. Giá, độ tuổi và vật liệu là đề xuất."
+      ]
+    ],
+    "body": [
+      "Cùng chọn đường và giao đủ ba phần quà đúng địa chỉ trước khi hết lượt.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Trò chơi hợp tác cho 2–4 người, dùng chung hai xe trượt.",
+          "Thẻ địa chỉ chỉ điểm giao theo màu và ký hiệu.",
+          "Cả nhóm thắng khi giao đủ ba phần quà trước khi chỉ báo đi hết lượt."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé luyện đọc ký hiệu, đếm bước, so sánh đường đi và cùng nhóm thống nhất cách di chuyển.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Một bạn đọc thẻ, một bạn điều khiển xe và một bạn theo dõi lượt còn lại. Đổi vai sau mỗi lượt.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Giữ bản đồ và thẻ khô ráo. Cất token và quân gỗ sau khi chơi, để xa trẻ dưới 3 tuổi."
+    ],
+    "guide": [
+      "Mở bản đồ, đặt hai xe trượt và ba token quà ở bưu điện.",
+      "Lật thẻ địa chỉ, chia quà cho hai xe và bàn đường giao.",
+      "Mỗi vòng, di chuyển từng xe tối đa bốn ô rồi tiến chỉ báo một vạch. Đến đúng nhà thì giao quà."
+    ],
+    "videoNote": "Gợi ý video minh họa: mở bản đồ, lật thẻ địa chỉ và thực hiện một lượt giao quà.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "north-pole-post-combo",
+      "santa-gift-cableway",
+      "christmas-village-craft"
+    ]
+  },
+  "gingerbread-workshop-combo": {
+    "name": "Combo Noel Xưởng Bánh Gừng",
+    "age": "6–8 tuổi",
+    "price": 529000,
+    "category": "Combo quà tặng",
+    "summary": "Cân nguyên liệu mô hình, trang trí bánh gỗ rồi soạn khay bánh đúng theo đơn Noel.",
+    "images": [
+      "assets/img/products/gingerbread-workshop-combo.webp",
+      "assets/img/products/gingerbread-kitchen-scale.webp",
+      "assets/img/products/gingerbread-cookie-craft.webp",
+      "assets/img/products/gingerbread-order-game.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "3 bộ đồ chơi",
+    "material": "Gỗ, giấy và vật liệu thủ công",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ, giấy và vật liệu thủ công"
+      ],
+      [
+        "Thành phần mô hình",
+        "Cân bếp bánh gừng, bộ trang trí bánh gừng và trò chơi Đơn bánh đêm Noel"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Sáng tạo, Chơi nhóm"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Cân nguyên liệu mô hình, trang trí bánh gỗ rồi soạn khay bánh đúng theo đơn Noel.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Mỗi món có thể chơi riêng, hoặc chơi cùng hai món còn lại theo một nhiệm vụ chung.",
+          "Giá combo demo 529.000đ, thấp hơn 98.000đ so với mua lẻ."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé tập so sánh khối lượng, nhận biết hình và sắp xếp công việc theo thứ tự.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Chia vai thợ cân, thợ trang trí và người kiểm đơn. Đổi vai để mỗi bạn đều được thử.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Gỗ, nỉ và thẻ giấy. Các khối bánh mô hình dùng để chơi. Cất chi tiết nhỏ sau mỗi buổi."
+    ],
+    "guide": [
+      "Cân các khối nguyên liệu theo thẻ mẫu.",
+      "Chọn bánh gỗ và trang trí theo hình trên đơn.",
+      "Đặt bánh vào khay rồi nhờ một bạn đối chiếu lại với thẻ đơn."
+    ],
+    "videoNote": "Gợi ý cảnh quay: cân một lượt, đặt lớp nỉ trang trí và kiểm một khay bánh.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "gingerbread-kitchen-scale",
+      "gingerbread-cookie-craft",
+      "gingerbread-order-game"
+    ]
+  },
+  "gingerbread-kitchen-scale": {
+    "name": "Cân bếp bánh gừng",
+    "age": "6–8 tuổi",
+    "price": 249000,
+    "category": "Lắp ráp & STEM",
+    "summary": "Đặt khối bánh mô hình lên hai đĩa và tìm cách để cân nằm ngang.",
+    "images": [
+      "assets/img/products/gingerbread-kitchen-scale.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Gỗ và giấy in",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ và giấy in"
+      ],
+      [
+        "Thành phần mô hình",
+        "Cân gỗ hai đĩa, khối bánh mô hình với các kích thước khác nhau và thẻ thử thách"
+      ],
+      [
+        "Kỹ năng",
+        "Khoa học, Tư duy logic, Vận động tinh"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Đặt khối bánh mô hình lên hai đĩa và tìm cách để cân nằm ngang.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Hai đĩa cân cho bé quan sát bên nào hạ xuống.",
+          "Thẻ thử thách gợi ý các cách ghép khối."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé quan sát sự chênh lệch giữa hai bên cân và thử nhiều cách cân bằng.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Một bạn đặt khối, bạn còn lại đoán đĩa nào hạ xuống trước khi thả tay.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Đặt cân trên bàn phẳng và cất các khối nhỏ sau khi chơi."
+    ],
+    "guide": [
+      "Đặt cân trên mặt phẳng và kiểm tra hai đĩa trống.",
+      "Thêm từng khối vào mỗi đĩa.",
+      "Đổi vị trí các khối để tìm hai nhóm cân bằng."
+    ],
+    "videoNote": "Gợi ý cảnh quay: quay cận cảnh hai đĩa nghiêng rồi cân bằng.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "gingerbread-workshop-combo",
+      "gingerbread-cookie-craft",
+      "gingerbread-order-game"
+    ]
+  },
+  "gingerbread-cookie-craft": {
+    "name": "Bộ trang trí bánh gừng",
+    "age": "6–8 tuổi",
+    "price": 179000,
+    "category": "Vẽ & sáng tạo",
+    "summary": "Phối lớp nỉ trang trí trên ba mẫu bánh gỗ hình người, tim và sao.",
+    "images": [
+      "assets/img/products/gingerbread-cookie-craft.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Gỗ và nỉ",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ và nỉ"
+      ],
+      [
+        "Thành phần mô hình",
+        "Ba mẫu bánh gỗ, khay và miếng nỉ trang trí có thể tháo"
+      ],
+      [
+        "Kỹ năng",
+        "Sáng tạo, Vận động tinh"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Phối lớp nỉ trang trí trên ba mẫu bánh gỗ hình người, tim và sao.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Bé đổi lớp trang trí để thiết kế nhiều mẫu bánh.",
+          "Màu và hình có thể dùng để chơi theo thẻ đơn của combo."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Xếp chi tiết nhỏ lên đúng vị trí giúp bé luyện phối hợp tay và mắt.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Mỗi người thiết kế một mẫu, sau đó thử dùng đúng hai màu để trang trí thêm.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Lau gỗ bằng khăn khô và giữ nỉ khô ráo. Các miếng bánh là đồ chơi."
+    ],
+    "guide": [
+      "Đặt các mẫu bánh trên khay.",
+      "Chọn miếng nỉ, đặt lên bề mặt và sắp theo mẫu.",
+      "Tháo miếng nỉ để thử phối màu khác."
+    ],
+    "videoNote": "Gợi ý cảnh quay: đổi lớp trang trí trên một chiếc bánh gỗ.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "gingerbread-workshop-combo",
+      "gingerbread-kitchen-scale",
+      "gingerbread-order-game"
+    ]
+  },
+  "gingerbread-order-game": {
+    "name": "Trò chơi Đơn bánh đêm Noel",
+    "age": "6–8 tuổi",
+    "price": 199000,
+    "category": "Board game",
+    "summary": "Đọc thẻ đơn để soạn đúng loại, đúng số và đúng mẫu bánh trước khi hết lượt.",
+    "images": [
+      "assets/img/products/gingerbread-order-game.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Bìa cứng, giấy in và gỗ",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "6–8 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Bìa cứng, giấy in và gỗ"
+      ],
+      [
+        "Thành phần mô hình",
+        "Thẻ đơn bánh, khay soạn đơn, token hình bánh và thẻ đếm lượt"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Chơi nhóm"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Đọc thẻ đơn để soạn đúng loại, đúng số và đúng mẫu bánh trước khi hết lượt.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Thẻ đơn có biểu tượng hình, số lượng và màu.",
+          "Trò chơi hợp tác cho 2–4 người."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé tập đọc ký hiệu, đếm và đối chiếu kết quả cùng bạn.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Một bạn đọc thẻ, một bạn soạn khay, bạn thứ ba kiểm lại theo mẫu.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Cất các token trong hộp sau khi chơi, giữ thẻ giấy khô ráo."
+    ],
+    "guide": [
+      "Lật một thẻ đơn.",
+      "Chọn token bánh theo hình và số lượng.",
+      "Xếp vào khay, đối chiếu với thẻ rồi chuyển lượt."
+    ],
+    "videoNote": "Gợi ý cảnh quay: lật một đơn hàng, chọn token và kiểm khay bánh.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "gingerbread-workshop-combo",
+      "gingerbread-kitchen-scale",
+      "gingerbread-cookie-craft"
+    ]
+  },
+  "aurora-station-combo": {
+    "name": "Combo Noel Trạm Cực Quang",
+    "age": "9–12 tuổi",
+    "price": 619000,
+    "category": "Combo quà tặng",
+    "summary": "Phối dải màu cực quang, nối các ngôi sao rồi chiếu hình lên tường để tạo một bầu trời đêm.",
+    "images": [
+      "assets/img/products/aurora-station-combo.webp",
+      "assets/img/products/aurora-color-slider.webp",
+      "assets/img/products/winter-constellation-board.webp",
+      "assets/img/products/star-shadow-lantern.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "3 bộ đồ chơi",
+    "material": "Gỗ, giấy và vật liệu thủ công",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "9–12 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ, giấy và vật liệu thủ công"
+      ],
+      [
+        "Thành phần mô hình",
+        "Khung trượt phối màu cực quang, bộ ghép chòm sao mùa đông và đèn chiếu bóng chòm sao"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Sáng tạo, Chơi nhóm"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Phối dải màu cực quang, nối các ngôi sao rồi chiếu hình lên tường để tạo một bầu trời đêm.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Mỗi món có thể chơi riêng, hoặc chơi cùng hai món còn lại theo một nhiệm vụ chung.",
+          "Giá combo demo 619.000đ, thấp hơn 108.000đ so với mua lẻ."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé thử thay đổi lớp màu và khoảng cách chiếu, rồi so sánh kết quả bằng quan sát.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Cả nhóm tạo một bầu trời chung. Mỗi bạn phụ trách một trạm và mô tả hiện tượng thấy được.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Gỗ, nhựa màu, dây sợi và bìa. Người lớn hỗ trợ phần pin của đèn trong mẫu thiết kế."
+    ],
+    "guide": [
+      "Trượt các tấm màu để thử nhiều lớp màu.",
+      "Ghép chòm sao theo thẻ hoặc vẽ mẫu riêng.",
+      "Lắp đĩa chiếu, hướng đèn vào tường sáng màu và thử thay đổi khoảng cách."
+    ],
+    "videoNote": "Gợi ý cảnh quay: chồng hai tấm lọc, nối một chòm sao và chiếu đĩa sao lên tường.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "aurora-color-slider",
+      "winter-constellation-board",
+      "star-shadow-lantern"
+    ]
+  },
+  "aurora-color-slider": {
+    "name": "Khung trượt phối màu cực quang",
+    "age": "9–12 tuổi",
+    "price": 199000,
+    "category": "Lắp ráp & STEM",
+    "summary": "Chồng các tấm màu trong suốt để quan sát dải màu đổi qua từng lớp.",
+    "images": [
+      "assets/img/products/aurora-color-slider.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Gỗ và nhựa màu",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "9–12 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ và nhựa màu"
+      ],
+      [
+        "Thành phần mô hình",
+        "Khung gỗ, ba tấm màu trượt và thẻ thử phối màu"
+      ],
+      [
+        "Kỹ năng",
+        "Khoa học, Sáng tạo"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Chồng các tấm màu trong suốt để quan sát dải màu đổi qua từng lớp.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Ba tấm màu có tay nắm để dễ kéo.",
+          "Vùng chồng màu thay đổi khi bé trượt tấm lọc."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé tập dự đoán và quan sát màu thay đổi khi hai lớp lọc chồng lên nhau.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Mỗi bạn dự đoán một cặp màu rồi cùng thử trước nguồn sáng khuếch tán.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Lau bằng khăn mềm. Dùng cạnh cửa sổ có ánh sáng tán xạ hoặc đèn bàn, tránh nhìn thẳng vào nguồn sáng mạnh."
+    ],
+    "guide": [
+      "Đặt khung trước nền sáng.",
+      "Trượt từng tấm lọc vào khe.",
+      "Chồng hai tấm, ghi nhận màu rồi đổi cặp để so sánh."
+    ],
+    "videoNote": "Gợi ý cảnh quay: so sánh vùng có một tấm lọc với vùng hai tấm chồng lên nhau.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "aurora-station-combo",
+      "winter-constellation-board",
+      "star-shadow-lantern"
+    ]
+  },
+  "winter-constellation-board": {
+    "name": "Bộ ghép chòm sao mùa đông",
+    "age": "9–12 tuổi",
+    "price": 229000,
+    "category": "Xếp hình & logic",
+    "summary": "Đặt chốt sao lên bảng và luồn dây để tái tạo các hình chòm sao theo mẫu.",
+    "images": [
+      "assets/img/products/winter-constellation-board.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Gỗ, giấy in và dây sợi",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "9–12 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Gỗ, giấy in và dây sợi"
+      ],
+      [
+        "Thành phần mô hình",
+        "Bảng lỗ viền gỗ, chốt sao, dây sợi và thẻ mẫu"
+      ],
+      [
+        "Kỹ năng",
+        "Tư duy logic, Sáng tạo, Vận động tinh"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Đặt chốt sao lên bảng và luồn dây để tái tạo các hình chòm sao theo mẫu.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Bé có thể ghép theo thẻ hoặc tạo hình riêng.",
+          "Chốt có thể sắp xếp lại để thử hình mới."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé luyện đối chiếu vị trí và nhìn quan hệ giữa các điểm trên bảng.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Một người mô tả vị trí các sao, người kia thử đặt chốt rồi đối chiếu với thẻ.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Cất chốt và dây vào hộp sau khi chơi. Người lớn hỗ trợ khi thao tác với dây."
+    ],
+    "guide": [
+      "Chọn thẻ mẫu.",
+      "Đặt chốt theo các điểm sao.",
+      "Luồn dây nối chốt rồi so sánh hình với thẻ."
+    ],
+    "videoNote": "Gợi ý cảnh quay: đặt các chốt và nối thành một hình chòm sao.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "aurora-station-combo",
+      "aurora-color-slider",
+      "star-shadow-lantern"
+    ]
+  },
+  "star-shadow-lantern": {
+    "name": "Đèn chiếu bóng chòm sao",
+    "age": "9–12 tuổi",
+    "price": 299000,
+    "category": "Lắp ráp & STEM",
+    "summary": "Thay đĩa hình và thay khoảng cách đến tường để quan sát bóng lớn lên hay nhỏ đi.",
+    "images": [
+      "assets/img/products/star-shadow-lantern.webp"
+    ],
+    "partsLabel": "Bộ sản phẩm",
+    "parts": "Dụng cụ và phụ kiện",
+    "material": "Nhựa, gỗ và bìa cứng",
+    "specs": [
+      [
+        "Nhóm tuổi gợi ý",
+        "9–12 tuổi"
+      ],
+      [
+        "Chất liệu mô hình",
+        "Nhựa, gỗ và bìa cứng"
+      ],
+      [
+        "Thành phần mô hình",
+        "Thân đèn mô hình, ba đĩa hình sao và trăng cùng thẻ thử khoảng cách"
+      ],
+      [
+        "Kỹ năng",
+        "Khoa học, Tư duy logic"
+      ],
+      [
+        "Dữ liệu sản phẩm",
+        "Mẫu ý tưởng. Giá, vật liệu và độ tuổi dùng cho bản demo."
+      ]
+    ],
+    "body": [
+      "Thay đĩa hình và thay khoảng cách đến tường để quan sát bóng lớn lên hay nhỏ đi.",
+      {
+        "h": "Đặc điểm nổi bật"
+      },
+      {
+        "ul": [
+          "Ba đĩa chiếu đổi được để tạo hình khác nhau.",
+          "Mẫu thiết kế dùng đèn LED pin điện áp thấp."
+        ]
+      },
+      {
+        "h": "Lợi ích khi bé chơi"
+      },
+      "Bé quan sát mối liên hệ giữa khoảng cách chiếu và kích thước bóng.",
+      {
+        "h": "Gợi ý chơi cùng bố mẹ và bạn bè"
+      },
+      "Hai bạn dự đoán trước bóng nào sẽ lớn hơn khi đổi vị trí đèn, rồi cùng kiểm tra.",
+      {
+        "h": "Chất liệu và lưu ý an toàn"
+      },
+      "Người lớn quản lý pin trong bản mẫu vật lý. Hướng đèn vào tường hoặc giấy, tránh hướng vào mắt."
+    ],
+    "guide": [
+      "Đặt đèn trên bàn và chọn đĩa hình.",
+      "Chiếu vào tường sáng màu.",
+      "Di chuyển đèn gần hơn hoặc xa hơn rồi so sánh."
+    ],
+    "videoNote": "Gợi ý cảnh quay: đổi đĩa hình và quay bóng ở hai khoảng cách.",
+    "reviewCount": 0,
+    "reviews": [],
+    "related": [
+      "aurora-station-combo",
+      "aurora-color-slider",
+      "winter-constellation-board"
+    ]
   }
 };
 

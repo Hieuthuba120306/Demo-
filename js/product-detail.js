@@ -45,6 +45,27 @@
   setAll("[data-material]", product.material);
   setAll("[data-category]", product.category);
   setAll("[data-summary]", product.summary);
+
+  const relatedList = document.querySelector(".related__list");
+  if (relatedList && Array.isArray(product.related) && product.related.length) {
+    const example = relatedList.firstElementChild;
+    const relatedItems = product.related.flatMap(function (id) {
+      const item = catalogue[id];
+      if (!item) return [];
+      const row = example.cloneNode(true);
+      row.querySelector("a").href = "product-detail.html?sp=" + encodeURIComponent(id);
+      row.querySelector("img").src = item.images[0];
+      row.querySelector(".related__name").textContent = item.name;
+      row.querySelector(".related__price").textContent = money(item.price);
+      row.querySelector(".related__meta").textContent = item.age;
+      return [row];
+    });
+    if (relatedItems.length) {
+      relatedList.replaceChildren(...relatedItems);
+      document.getElementById("related-title").textContent = product.categoryCode === "combo" ||
+        product.category === "Combo quà tặng" ? "Sản phẩm trong combo" : "Sản phẩm liên quan";
+    }
+  }
   setAll("[data-crumb]", product.name);
   document.title = product.name + " — WONDERLAB";
 
@@ -139,11 +160,9 @@ document.dispatchEvent(
 
     var totalItems = product.images.length + (product.video ? 1 : 0);
 
-    if (totalItems < 2) {
-      thumbs.hidden = true;
-    } else {
-      thumbs.hidden = false;
+    thumbs.hidden = totalItems < 2;
 
+    if (totalItems > 0) {
       // Add image thumbnails
       product.images.forEach(function (src, index) {
         var button = document.createElement("button");
@@ -203,10 +222,17 @@ document.dispatchEvent(
       var type = button.getAttribute("data-type");
       if (type === "video") {
         showGalleryVideo();
-      } else {
+      } else if (type === "image") {
         var index = Number(button.getAttribute("data-index"));
         showGalleryImage(index);
       }
+    });
+
+    // The viewer adds its thumbnail and may open 3D during module initialization.
+    import("../assets/vue-viewer/viewer.js").then(function () {
+      if (thumbs.querySelector('[data-type="360"]')) thumbs.hidden = false;
+    }).catch(function (error) {
+      console.error("Unable to load the product 3D viewer", error);
     });
   }
 

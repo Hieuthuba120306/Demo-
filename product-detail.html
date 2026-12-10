@@ -50,6 +50,7 @@
           <a class="site-nav__link" href="products.html" aria-current="page">Sản phẩm</a>
           <a class="site-nav__link" href="3d-experience.html">Trải nghiệm 3D <span class="site-nav__new">NEW</span></a>
           <a class="site-nav__link" href="about.html">Giới thiệu</a>
+          <a class="site-nav__link" href="blog.html">BLOG</a>
         </nav>
       </div>
     </div>
@@ -407,39 +408,75 @@
   </main>
 
   <footer class="site-foot">
-    <div class="container site-foot__grid">
+    <div class="container site-foot__top">
       <div class="site-foot__about">
-        <a class="brand brand--light" href="index.html" aria-label="WONDERLAB — trang chủ">
-          <span class="brand__plate">
-            <img class="brand__logo" src="assets/img/logo-wonderlab.png" alt="WONDERLAB — Bé Khám Phá" width="560" height="321" />
-          </span>
+        <a href="index.html" aria-label="WONDERLAB — trang chủ">
+          <img class="site-foot__logo" src="assets/img/logo-wonderlab.png" alt="WONDERLAB" width="560" height="321" loading="lazy">
         </a>
-        <p class="brand__tagline">Play • Learn • Grow</p>
         <p>Đồ chơi giáo dục giúp trẻ 4–12 tuổi lắp ráp, thử nghiệm và tự tìm ra cách chơi.</p>
+        <a class="c-btn c-btn--primary" href="products.html">Khám phá đồ chơi</a>
       </div>
-
-      <nav aria-labelledby="foot-links">
-        <h2 class="site-foot__title" id="foot-links">Liên kết nhanh</h2>
-        <ul class="site-foot__list">
-          <li><a href="index.html">Trang chủ</a></li>
-          <li><a href="products.html">Sản phẩm</a></li>
-          <li><a href="about.html">Giới thiệu</a></li>
+      <section aria-labelledby="foot-social">
+        <h2 class="site-foot__title" id="foot-social">Follow us</h2>
+        <ul class="site-foot__social">
+          <li><span class="site-foot__social-icon social-facebook" role="img" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 21v-8h2.7l.4-3H14V8.2c0-.9.3-1.4 1.5-1.4h1.7V4.1C16.4 4 15.6 4 14.8 4 12.4 4 11 5.5 11 8.1V10H8.5v3H11v8z"/></svg>
+          </span></li>
+          <li><span class="site-foot__social-icon social-instagram" role="img" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+          </span></li>
+          <li><span class="site-foot__social-icon social-youtube" role="img" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4.5 20 12 8 19.5z"/></svg>
+          </span></li>
+          <li><span class="site-foot__social-icon social-tiktok" role="img" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 3h3c.2 2 1.5 3.5 4 4v3a8 8 0 0 1-4-1.3V15a5.5 5.5 0 1 1-5.5-5.5h.5v3h-.5A2.5 2.5 0 1 0 14 15z"/></svg>
+          </span></li>
+          <li><span class="site-foot__social-icon social-zalo" role="img" aria-label="Zalo">Zalo</span></li>
         </ul>
-      </nav>
-
-      <div>
-        <h2 class="site-foot__title">Liên hệ</h2>
-        <div class="site-foot__contact">
-          <a href="mailto:tranquangkhai489@gmail.com">tranquangkhai489@gmail.com</a>
-          <a href="tel:+84898217332">0898 217 332</a>
-          <span>Thứ 2 – Thứ 7, 8:00 – 17:00</span>
+      </section>
+    </div>
+    <div class="site-foot__lower">
+      <div class="container site-foot__grid">
+        <div>
+          <h2 class="site-foot__title">Thông tin liên hệ</h2>
+          <ul class="site-foot__list site-foot__contact">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span>59C Nguyễn Đình Chiểu, phường Xuân Hòa, Thành phố Hồ Chí Minh</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 3H5A2 2 0 0 0 3 5c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2.3l-5-2-1.6 2a13 13 0 0 1-7.1-7.1l2-1.6z"/></svg>
+              <a href="tel:+84898217332">0898 217 332</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 7 5 7-5"/></svg>
+              <a href="mailto:tranquangkhai489@gmail.com">tranquangkhai489@gmail.com</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4m-13 3h17m-12 4h.1m3.9 0h.1m3.9 0h.1m-8.1 3h.1m3.9 0h.1"/></svg>
+              <span>Thứ 2 – Thứ 7, 8:00 – 17:00</span>
+            </li>
+            </ul>
+        </div>
+        <nav aria-labelledby="foot-links">
+          <h2 class="site-foot__title" id="foot-links">Hỗ trợ mua sắm</h2>
+          <ul class="site-foot__list">
+            <li><a href="orders.html">Tra cứu đơn hàng</a></li>
+            <li><a href="account.html">Tài khoản của bạn</a></li>
+            <li><a href="cart.html">Giỏ hàng</a></li>
+          </ul>
+        </nav>
+        <div class="site-foot__highlight">
+          <h2 class="site-foot__title">Trải nghiệm đồ chơi 3D</h2>
+          <a class="site-foot__feature" href="3d-experience.html">
+            <span>Khám phá mô hình 360° <span aria-hidden="true">→</span></span>
+            <img src="assets/img/products/product-marble-run.jpg" alt="" width="480" height="480" loading="lazy">
+          </a>
         </div>
       </div>
-    </div>
-    <div class="container site-foot__rule"></div>
-    <div class="container site-foot__bottom">
-      <span>© 2026 WONDERLAB. Dự án học tập, không phải cửa hàng thật.</span>
-      <span>Đặt hàng và theo dõi đơn trong tài khoản của bạn.</span>
+      <div class="site-foot__bottom">
+        <div class="container">© 2026 WONDERLAB</div>
+      </div>
     </div>
   </footer>
 
@@ -477,6 +514,5 @@
   <script src="js/api.js"></script>
 <script src="js/main.js"></script>
   <script src="js/product-detail.js"></script>
-<script type="module" src="assets/vue-viewer/viewer.js"></script>
 </body>
 </html>

@@ -216,6 +216,16 @@ renderProducts(window.products);
     return true;
   }
 
+  // Counts reflect the loaded catalogue, including stock changes to the listing.
+  form.querySelectorAll(".f-check__n").forEach(function (count) {
+    var input = count.closest("label").querySelector("input");
+    var state = Object.fromEntries(FACETS.map(function (facet) { return [facet, []]; }));
+    state[input.name] = [input.value];
+    count.textContent = items.filter(function (item) {
+      return matches(item, state);
+    }).length;
+  });
+
   function sortItems(sortKey) {
     var sorted = items.slice();
     sorted.sort(function (a, b) {
