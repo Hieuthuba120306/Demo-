@@ -4,6 +4,7 @@
   var cart = [],
     queue = Promise.resolve(),
     cataloguePromise;
+  var productPrices = new Map();
   var CART_KEY = "wonderlab_cart_v1";
   var channel =
     typeof BroadcastChannel === "function"
@@ -41,11 +42,12 @@
           return Object.assign({}, item, {
             name: String(item.name || item.id),
             qty: Number(item.qty),
-            price:
+            price: productPrices.get(item.id) ??
+              (!api.online ? window.WONDERLAB_PRODUCTS?.[item.id]?.price : undefined) ?? (
               Number.isSafeInteger(Number(item.price)) &&
               Number(item.price) >= 0
                 ? Number(item.price)
-                : 0,
+                : 0),
             url: "product-detail.html?sp=" + encodeURIComponent(item.id),
             img:
               /^(assets|img)\/[a-zA-Z0-9_./ -]+$/.test(item.img || "") &&
@@ -252,6 +254,7 @@
             all = all.concat(result.data);
           } while (all.length < result.meta.total);
           return all.map(function (p) {
+            productPrices.set(p.slug, p.price);
             return Object.assign({}, p.details, p, {
               dbId: p.id,
               id: p.slug,
@@ -272,6 +275,11 @@
           api.mergeError = error.message;
         }
         await api.refreshCart();
+      } else if (api.online && api.guestItems().length) {
+        await api.catalogue().catch(function () {
+          // Keep the stored cart available if the catalogue cannot be reached.
+          cataloguePromise = null;
+        });
       }
     } catch (error) {
       api.connectionError = error.message;

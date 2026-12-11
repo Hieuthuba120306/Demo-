@@ -121,6 +121,7 @@
               >TRANG CHỦ</a
             >
             <a class="site-nav__link" href="products.html">SẢN PHẨM</a>
+            <a class="site-nav__link site-nav__link--deal" href="hot-deal.html" aria-label="HOT DEAL"><span class="site-nav__deal-letters" aria-hidden="true"><span>H</span><span>O</span><span>T</span><span>D</span><span>E</span><span>A</span><span>L</span></span></a>
             <a class="site-nav__link" href="3d-experience.html"
               >TRẢI NGHIỆM 3D <span class="site-nav__new">NEW</span></a
             >
@@ -137,25 +138,25 @@
           <div class="promo__slider" data-promo-slider>
             <div class="promo__viewport">
               <div class="promo__track">
-                <a class="promo__slide" href="products.html">
+                <a class="promo__slide" href="hot-deal.html">
                   <img
                     src="assets/img/chuong-trinh-khuyen-mai/banner-khuyen-mai-giang-sinh.png"
-                    alt="Khuyến mãi Giáng sinh WONDERLAB – xem sản phẩm"
+                    alt="Khuyến mãi Giáng sinh WONDERLAB – xem HOT DEAL"
                     fetchpriority="high"
                   />
                 </a>
 
-                <a class="promo__slide" href="products.html">
+                <a class="promo__slide" href="hot-deal.html">
                   <img
                     src="assets/img/chuong-trinh-khuyen-mai/san-deal-xin-chot-gia-hoi.png"
-                    alt="Săn deal xịn, chốt giá hời — xem sản phẩm"
+                    alt="Săn deal xịn, chốt giá hời — xem HOT DEAL"
                   />
                 </a>
 
-                <a class="promo__slide" href="products.html">
+                <a class="promo__slide" href="hot-deal.html">
                   <img
                     src="assets/img/chuong-trinh-khuyen-mai/sieu-sale-wonderlab.png"
-                    alt="Siêu sale Wonderlab — xem sản phẩm"
+                    alt="Siêu sale Wonderlab — xem HOT DEAL"
                   />
                 </a>
 
@@ -253,11 +254,6 @@
       <section class="container section christmas-combos" aria-labelledby="christmas-combos-title" hidden>
         <div class="sec-head">
           <h2 class="sec-head__h" id="christmas-combos-title">Combo Ấm Áp - Giáng Sinh Êm Đềm</h2>
-          <a class="p-home__view-more" href="products.html?danh-muc=combo" aria-label="Xem Thêm: Tất cả combo">
-            <img class="p-home__view-more-mascot" src="assets/img/favicon.png" alt="" width="56" height="56" loading="lazy">
-            Xem Thêm
-            <span class="p-home__view-more-caret" aria-hidden="true"></span>
-          </a>
         </div>
         <ul class="christmas-combos__grid" data-christmas-combos></ul>
       </section>
@@ -503,7 +499,7 @@
         aria-labelledby="hot-products-title"
       >
         <div class="sec-head">
-          <h2 class="sec-head__h" id="hot-products-title">Sản phẩm HOT</h2>
+          <h2 class="sec-head__h" id="hot-products-title">Món Quà Bé Thích - Giảm đến 30%</h2>
           <a
             class="p-home__view-more"
             href="products.html"
@@ -568,7 +564,7 @@
                 <p class="hot-card__meta"></p>
                 <h3 class="p-card__title"><a></a></h3>
                 <p class="hot-card__summary"></p>
-                <p class="price"></p>
+                <div class="p-card__prices"><span class="price"></span></div>
                 <div class="hot-card__actions">
                   <button
                     class="c-btn c-btn--primary"
@@ -781,6 +777,7 @@
     <script src="js/catalogue-meta.js"></script>
     <script src="js/product-data.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/catalogue-card.js"></script>
     <script src="js/gift-draw.js"></script>
     <script src="js/hot-products.js"></script>
     <script src="js/christmas-combos.js"></script>

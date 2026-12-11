@@ -132,7 +132,6 @@
   var totalEl = document.querySelector("[data-cart-total]");
   var countEls = document.querySelectorAll("[data-cart-count]");
   var lastFocused = null;
-
   const cartButton = document.querySelector(".site-head [data-cart-open]");
   const preview = createCartPreview(cartButton);
   const previewItems = preview?.querySelector(".cart-preview__items");

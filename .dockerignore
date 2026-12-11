@@ -1,0 +1,34 @@
+# Allowlist: local secrets, dependencies, Git history and test output never enter the build.
+**
+!package.json
+!package-lock.json
+!*.html
+!server/
+!server/src/
+!server/src/**
+!server/scripts/
+!server/scripts/**
+!server/db/
+!server/db/**
+!js/
+!js/**
+!css/
+!css/**
+!assets/
+!assets/**
+!img/
+!img/**
+!ASSET 3D optimized/
+!ASSET 3D optimized/**
+!vue-demo/
+!vue-demo/src/
+!vue-demo/src/model-map.js
+# Keep these excluded even when an ancestor directory is included above.
+**/node_modules
+**/.git
+**/.env
+**/.env.*
+server/test
+vue-demo/dist
+vue-demo/dist-embed
+vue-demo/public

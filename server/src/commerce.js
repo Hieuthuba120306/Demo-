@@ -17,7 +17,6 @@ import {
 import { patchRow } from "./catalogue.js";
 import { lockCart, getCart, claimIntent, finishIntent } from "./cart.js";
 import { checkout, getOrder, cancelOrder, cancellableOrderStatuses } from "./orders.js";
-import { sandboxCheckout } from "./sepay-sandbox.js";
 import { validVoucher, voucherSchema } from "./vouchers.js";
 
 export const addressSchema = z
@@ -340,10 +339,6 @@ export function commerceRoutes(
   r.get("/orders/:id", async (req, res) =>
     ok(res, await getOrder(pool, uuid.parse(req.params.id), req.user.id)),
   );
-  r.post("/orders/:id/payment/sandbox", async (req, res) => {
-    const order = await getOrder(pool, uuid.parse(req.params.id), req.user.id);
-    ok(res, sandboxCheckout(config, order));
-  });
   r.get("/orders/:id/payment", async (req, res) =>
     ok(
       res,

@@ -249,7 +249,7 @@ test("a newly created database product renders its own detail rather than the st
     await expect(page.locator("[data-name]").first()).toHaveText(
       "Sản phẩm mới từ database",
     );
-    await expect(page.locator("[data-price]").first()).toContainText("123.000");
+    await expect(page.locator(".buy__prices .price")).toContainText("123.000");
     await expect(page.locator("#gallery-main")).toHaveAttribute(
       "src",
       "assets/img/logo-wonderlab.png",

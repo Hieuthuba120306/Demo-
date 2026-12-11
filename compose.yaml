@@ -1,7 +1,24 @@
 name: wonderlab-mysql
 services:
+  init:
+    image: node:24-bookworm-slim
+    user: "0:0"
+    command: ["node", "/bootstrap/docker-init.mjs"]
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-}
+      AUTH_RATE_SECRET: ${AUTH_RATE_SECRET:-}
+    volumes:
+      - ./server/scripts/docker-init.js:/bootstrap/docker-init.mjs:ro
+      - wonderlab-runtime:/run/wonderlab
+      - wonderlab-mysql-root:/run/mysql-root
+    restart: "no"
+
   db:
     image: mysql:8.4
+    depends_on:
+      init:
+        condition: service_completed_successfully
     command:
       [
         "--innodb-buffer-pool-size=64M",
@@ -11,22 +28,60 @@ services:
     environment:
       MYSQL_DATABASE: wonderlab
       MYSQL_USER: wonderlab
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_PASSWORD_FILE: /run/wonderlab/mysql-password
+      MYSQL_ROOT_PASSWORD_FILE: /run/mysql-root/mysql-root-password
     ports:
       - "127.0.0.1:${MYSQL_PORT:-53306}:3306"
     volumes:
       - wonderlab-mysql-data:/var/lib/mysql
+      - wonderlab-runtime:/run/wonderlab:ro
+      - wonderlab-mysql-root:/run/mysql-root:ro
       - ./server/db/init-mysql.sql:/docker-entrypoint-initdb.d/01-test-database.sql:ro
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uwonderlab -D wonderlab -e 'SELECT 1' >/dev/null",
+          'MYSQL_PWD="$$(cat /run/wonderlab/mysql-password)" mysql --protocol=TCP -h127.0.0.1 -uwonderlab -D wonderlab -e "SELECT 1" >/dev/null',
         ]
       interval: 3s
       timeout: 3s
-      retries: 30
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
     mem_limit: 512m
+
+  app:
+    build: .
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: "4180"
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${PORT:-4180}}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-4180}:4180"
+    volumes:
+      - wonderlab-runtime:/run/wonderlab:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4180/api/v1/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   wonderlab-mysql-data:
+  wonderlab-runtime:
+  wonderlab-mysql-root:

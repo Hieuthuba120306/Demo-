@@ -3,7 +3,6 @@ import { z } from "zod";
 import { transaction } from "./db.js";
 import { fail } from "./http.js";
 import { verifySePay } from "./security.js";
-import { sepaySandboxGateway } from "./orders.js";
 const eventSchema = z
   .object({
     id: z
@@ -59,7 +58,7 @@ export async function handleSePay(pool, config, raw, headers) {
     if (event.transferType !== "in") {
       reason = "OUTGOING_TRANSFER";
       status = "IGNORED";
-    } else if (!initial || initial.gateway === sepaySandboxGateway) reason = "UNKNOWN_PAYMENT_CODE";
+    } else if (!initial) reason = "UNKNOWN_PAYMENT_CODE";
     else {
       const order = (
         await client.query("SELECT * FROM orders WHERE id=? FOR UPDATE", [

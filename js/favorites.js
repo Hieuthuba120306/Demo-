@@ -172,7 +172,7 @@
 
       // Đặt ngoài liên kết để bấm trái tim
       // không mở trang chi tiết sản phẩm.
-      (article.querySelector(".hot-card__actions") || article).appendChild(button);
+      (article.querySelector(".p-card__actions, .hot-card__actions") || article).appendChild(button);
     });
   }
 

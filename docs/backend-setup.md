@@ -1,6 +1,75 @@
 # Chạy Express + MySQL
 
-## Môi trường
+## Chạy toàn bộ bằng Docker — khuyến nghị
+
+Cài Docker Desktop trên Windows/macOS hoặc Docker Engine kèm Compose trên Linux.
+Yêu cầu Compose từ 2.24 để hỗ trợ `.env` tùy chọn. Bật Docker, mở terminal trong thư
+mục dự án và chạy cùng một lệnh trên cả ba hệ điều hành:
+
+```bash
+docker compose up --build -d
+```
+
+Mở **http://localhost:4180**. Lần đầu cần tải image và khởi tạo MySQL; kiểm tra bằng
+`docker compose ps`: `init` kết thúc với mã 0 là bình thường, `db` và `app` chuyển sang
+`healthy` khi sẵn sàng. Không cần cài Node.js/MySQL riêng, tạo `.env` hay chạy npm.
+
+Luồng khởi động: `init` tạo mật khẩu MySQL, mật khẩu root và AUTH_RATE_SECRET ngẫu
+nhiên trong volume → MySQL kiểm tra healthy → app migrate, seed rồi phục vụ HTML,
+API và các tài nguyên 3D trên cùng origin. Backend kết nối `db:3306` trong mạng Docker.
+App chạy bằng user `node`; mật khẩu root nằm ở volume riêng, không mount vào app.
+Build chỉ sao chép source/tài nguyên cần thiết, không đưa `.env`, `node_modules` của
+máy chủ hay `.git` vào image.
+
+```bash
+docker compose logs --tail=100 app
+docker compose logs --tail=100 db
+docker compose logs --tail=100 init
+docker compose down
+docker compose up --build -d
+```
+
+`down` giữ nguyên database và các khóa đã tạo. Các lần chạy sau không ghi đè giá,
+tồn kho hoặc tài khoản. Không xóa volume mật khẩu riêng khỏi volume database; MySQL
+không tự đổi mật khẩu của database cũ khi đổi biến môi trường. Nếu có `.env` từ cách
+chạy cũ, giữ nguyên MYSQL_PASSWORD/MYSQL_ROOT_PASSWORD để tiếp tục dùng database cũ.
+Nếu giá trị đã lưu và cấu hình mới khác nhau, `init` dừng với thông báo thay vì đổi
+mật khẩu âm thầm. Không chạy `docker compose down -v` trừ khi chủ động muốn xóa toàn
+bộ database và cấu hình local.
+
+Tạo Admin trong terminal tương tác:
+
+```bash
+docker compose exec app node server/scripts/docker-start.js admin
+```
+
+Không có Admin mặc định. Khách có thể tự đăng ký trên website.
+
+### Cấu hình tùy chọn
+
+Máy mới nên chạy trực tiếp, không cần copy `.env.example`. Có thể tạo `.env` để đổi
+cấu hình, rồi chạy lại `docker compose up --build -d`. Ví dụ đổi cổng web:
+
+```dotenv
+PORT=4280
+APP_ORIGIN=http://localhost:4280
+```
+
+MYSQL_PORT mặc định 53306, chỉ bind loopback để dùng các công cụ phát triển trên máy.
+PORT chỉ đổi cổng host; app luôn nghe cổng 4180 trong container. Docker tự đặt
+DATABASE_URL/TEST_DATABASE_URL theo service `db`, bỏ qua URL localhost của cách chạy
+Node trực tiếp. Truy cập đúng APP_ORIGIN để cookie và kiểm tra CSRF hoạt động.
+
+SePay, Google OAuth và hãng vận chuyển giữ cấu hình hiện có, tắt khi chưa có credential.
+Không tự bật thanh toán giả: xem [SePay](sepay.md), [vận chuyển](shipping.md) và phần
+Google bên dưới để bật dịch vụ thật. Chế độ Docker mặc định phục vụ HTTP local;
+triển khai production vẫn cần HTTPS và cấu hình tương ứng.
+
+Thiết kế dựa trên tài liệu chính thức về [thứ tự khởi động Compose](https://docs.docker.com/compose/how-tos/startup-order/),
+[mật khẩu MySQL qua file](https://hub.docker.com/_/mysql) và
+[env_file tùy chọn](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/).
+
+## Chạy Node.js trực tiếp để phát triển
 
 Node.js 24+, npm, Docker Compose. Database phát triển riêng tên `wonderlab`, port
 host mặc định 53306 để không đụng MySQL khác trên máy. MySQL 8.4 LTS trong container.
@@ -28,7 +97,7 @@ Mở **http://localhost:4180**. Dùng đúng APP_ORIGIN; `localhost` và `127.0.
 origin khác nhau. Nếu đổi port/host thì đổi APP_ORIGIN tương ứng và khởi động lại server.
 CLI Admin yêu cầu terminal tương tác, hỏi mật khẩu ẩn; không có tài khoản/mật khẩu Admin mặc định.
 
-Seed nhập 60 sản phẩm nguồn; stock mặc định 20 là số lượng demo. Seed chạy lại không sửa
+Seed nhập danh mục sản phẩm từ source; stock mặc định 20 là số lượng demo. Seed chạy lại không sửa
 giá/tồn kho sản phẩm đã có. Cân nặng/kích thước để null đến khi Admin nhập thông số thật.
 Không seed khách hàng giả hay gán đánh giá mẫu thành đánh giá đã mua.
 

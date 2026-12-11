@@ -24,12 +24,6 @@
       liveReviews = (await api.request('/products/' + encodeURIComponent(productId) + '/reviews?pageSize=100')).data;
     } catch (error) { root.textContent = error.message; return; }
   }
-  var nf = new Intl.NumberFormat("vi-VN");
-
-  function money(value) {
-    return nf.format(value) + "đ";
-  }
-
   function setAll(selector, value) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
       el.textContent = value == null ? '' : value;
@@ -37,35 +31,14 @@
   }
 
   setAll("[data-name]", product.name);
-  setAll("[data-price]", money(product.price));
+  window.renderCatalogueCard(document.querySelector(".buy__prices").parentElement, product);
   setAll("[data-age]", product.age);
   setAll("[data-parts]", product.parts);
   setAll("[data-parts-label]", product.partsLabel || "Số chi tiết");
   setAll("[data-brand]", product.brand || "WONDERLAB");
   setAll("[data-material]", product.material);
   setAll("[data-category]", product.category);
-  setAll("[data-summary]", product.summary);
 
-  const relatedList = document.querySelector(".related__list");
-  if (relatedList && Array.isArray(product.related) && product.related.length) {
-    const example = relatedList.firstElementChild;
-    const relatedItems = product.related.flatMap(function (id) {
-      const item = catalogue[id];
-      if (!item) return [];
-      const row = example.cloneNode(true);
-      row.querySelector("a").href = "product-detail.html?sp=" + encodeURIComponent(id);
-      row.querySelector("img").src = item.images[0];
-      row.querySelector(".related__name").textContent = item.name;
-      row.querySelector(".related__price").textContent = money(item.price);
-      row.querySelector(".related__meta").textContent = item.age;
-      return [row];
-    });
-    if (relatedItems.length) {
-      relatedList.replaceChildren(...relatedItems);
-      document.getElementById("related-title").textContent = product.categoryCode === "combo" ||
-        product.category === "Combo quà tặng" ? "Sản phẩm trong combo" : "Sản phẩm liên quan";
-    }
-  }
   setAll("[data-crumb]", product.name);
   document.title = product.name + " — WONDERLAB";
   if (api?.user && /^[a-z0-9-]{1,120}$/.test(productId)) {
@@ -86,7 +59,6 @@
   var mainImage = document.getElementById("gallery-main");
   var galleryVideoBox = document.getElementById("gallery-video-box");
   var galleryVideo = document.getElementById("gallery-video");
-  var galleryVideoPill = document.querySelector("[data-play-main-video]");
   var thumbs = document.querySelector("[data-thumbs]");
 
   function loadVideo(player) {
@@ -108,12 +80,6 @@
     galleryVideo.setAttribute("data-src", product.video);
     galleryVideo.poster = product.images[0] || "";
     galleryVideo.setAttribute("aria-label", "Video sản phẩm: " + product.name);
-    if (galleryVideoPill) {
-      galleryVideoPill.hidden = false;
-      galleryVideoPill.setAttribute("aria-label", "Xem video " + product.name);
-    }
-  } else {
-    if (galleryVideoPill) galleryVideoPill.hidden = true;
   }
 
   function showGalleryVideo() {
@@ -123,7 +89,6 @@
 );
     mainImage.hidden = true;
     galleryVideoBox.hidden = false;
-    if (galleryVideoPill) galleryVideoPill.hidden = true;
     if (galleryVideo) {
       loadVideo(galleryVideo);
       galleryVideo.play().catch(function () {});
@@ -147,7 +112,6 @@ document.dispatchEvent(
     mainImage.hidden = false;
     mainImage.src = src;
     mainImage.alt = product.name + " — ảnh " + (index + 1);
-    if (galleryVideoPill && product.video) galleryVideoPill.hidden = false;
 
     if (thumbs) {
       Array.prototype.forEach.call(thumbs.querySelectorAll(".gallery__thumb"), function (thumb) {
@@ -163,10 +127,6 @@ document.dispatchEvent(
     showGalleryImage(event.detail.index || 0);
   }
 );
-
-  if (galleryVideoPill) {
-    galleryVideoPill.addEventListener("click", showGalleryVideo);
-  }
 
   if (thumbs) {
     thumbs.textContent = "";
@@ -241,28 +201,15 @@ document.dispatchEvent(
       }
     });
 
-    // The viewer adds its thumbnail and may open 3D during module initialization.
-    import("../assets/vue-viewer/viewer.js").then(function () {
+    import("../vue-demo/src/model-map.js").then(async function ({ modelBySlug }) {
+      if (!Object.hasOwn(modelBySlug, productId)) return;
+
+      // The viewer adds its thumbnail and may open 3D during module initialization.
+      await import("../assets/vue-viewer/viewer.js");
       if (thumbs.querySelector('[data-type="360"]')) thumbs.hidden = false;
     }).catch(function (error) {
       console.error("Unable to load the product 3D viewer", error);
     });
-  }
-
-  // Quick jump to video from rating badge
-  var jumpVideoBtn = document.querySelector("[data-jump-video]");
-  if (jumpVideoBtn) {
-    if (product.video) {
-      jumpVideoBtn.hidden = false;
-      jumpVideoBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        showGalleryVideo();
-        var galleryEl = document.querySelector(".gallery");
-        if (galleryEl) galleryEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
-    } else {
-      jumpVideoBtn.hidden = true;
-    }
   }
 
   /* tab panels ------------------------------------------------------------ */
@@ -320,10 +267,35 @@ document.dispatchEvent(
     });
   }
 
+  const descriptionToggle = document.querySelector("[data-description-toggle]");
+  if (bodyPanel && descriptionToggle) {
+    const description = document.getElementById(descriptionToggle.getAttribute("aria-controls"));
+    function syncDescription() {
+      if (!bodyPanel.getClientRects().length) return;
+      const limit = parseFloat(getComputedStyle(description).getPropertyValue("--description-preview-height"));
+      const height = Math.ceil(bodyPanel.getBoundingClientRect().height);
+      const isLong = height > limit + 1;
+      const expanded = isLong && descriptionToggle.getAttribute("aria-expanded") === "true";
+      description.style.setProperty("--description-content-height", `${height}px`);
+      descriptionToggle.hidden = !isLong;
+      descriptionToggle.setAttribute("aria-expanded", String(expanded));
+      descriptionToggle.textContent = expanded ? "Thu gọn" : "Xem thêm";
+      description.classList.toggle("is-collapsed", isLong && !expanded);
+    }
+
+    descriptionToggle.addEventListener("click", function () {
+      const expanded = descriptionToggle.getAttribute("aria-expanded") === "true";
+      description.classList.add("is-animated");
+      descriptionToggle.setAttribute("aria-expanded", String(!expanded));
+      syncDescription();
+    });
+    new ResizeObserver(syncDescription).observe(bodyPanel);
+    syncDescription();
+  }
+
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
 
   function selectTab(tab, focus) {
-    if (tab.id === "tab-video") loadVideo(tabVideoPlayer);
     tabs.forEach(function (item) {
       var selected = item === tab;
       item.setAttribute("aria-selected", selected ? "true" : "false");
@@ -361,49 +333,6 @@ document.dispatchEvent(
       }
     });
   });
-
-  /* video showcases & tabs ------------------------------------------------- */
-  var videoTab = document.querySelector("[data-tab-video]");
-  var tabVideoPlayer = document.getElementById("tab-video-player");
-  var overviewVideoCard = document.querySelector("[data-overview-video-card]");
-
-  if (product.video) {
-    if (videoTab) videoTab.hidden = false;
-    if (overviewVideoCard) {
-      overviewVideoCard.hidden = false;
-      setAll("[data-overview-video-title]", "Xem video thực tế: " + product.name);
-      var overviewThumb = document.querySelector("[data-overview-video-thumb]");
-      if (overviewThumb) overviewThumb.src = product.images[0] || "";
-    }
-    if (tabVideoPlayer) {
-      tabVideoPlayer.setAttribute("data-src", product.video);
-      tabVideoPlayer.poster = product.images[0] || "";
-      tabVideoPlayer.setAttribute("aria-label", "Video sản phẩm: " + product.name);
-      setAll("[data-tab-video-title]", "Video thực tế: " + product.name);
-    }
-
-    if (galleryVideo && tabVideoPlayer) {
-      galleryVideo.addEventListener("play", function () {
-        tabVideoPlayer.pause();
-      });
-      tabVideoPlayer.addEventListener("play", function () {
-        galleryVideo.pause();
-      });
-    }
-
-    Array.prototype.forEach.call(document.querySelectorAll("[data-switch-to-video-tab]"), function (el) {
-      el.addEventListener("click", function () {
-        if (videoTab) {
-          selectTab(videoTab, false);
-          videoTab.scrollIntoView({ behavior: "smooth", block: "center" });
-          if (tabVideoPlayer) tabVideoPlayer.play().catch(function () {});
-        }
-      });
-    });
-  } else {
-    if (videoTab) videoTab.hidden = true;
-    if (overviewVideoCard) overviewVideoCard.hidden = true;
-  }
 
   /* quantity -------------------------------------------------------------- */
   var qtyInput = document.getElementById("qty");
@@ -458,41 +387,6 @@ document.dispatchEvent(
   }
 
   /* customer reviews & ratings -------------------------------------------- */
-  var DEFAULT_REVIEWS = [
-    {
-      author: "Chị Minh Thư (Mẹ bé 5 tuổi)",
-      rating: 5,
-      date: "3 ngày trước",
-      title: "Chất liệu gỗ rất đẹp, bé chơi say mê!",
-      comment: "Sản phẩm đóng gói rất cẩn thận, mở hộp ra là ưng ngay vì gỗ nhẵn mịn, hoàn toàn không có dăm hay mùi sơn khó chịu. Bé nhà mình ngồi chơi mải miết cả buổi chiều mà không đòi xem tivi nữa. Rất đáng tiền!",
-      verified: true
-    },
-    {
-      author: "Anh Hoàng Nam (Hà Nội)",
-      rating: 5,
-      date: "1 tuần trước",
-      title: "Giúp con vừa chơi vừa học rất bổ ích",
-      comment: "Mình mua tặng sinh nhật con, bé thích lắm luôn. Chi tiết chắc chắn, màu sắc trang nhã đúng chuẩn giáo dục Montessori. Điểm cộng lớn là giao hàng nhanh và tư vấn nhiệt tình.",
-      verified: true
-    },
-    {
-      author: "Mẹ bé Bắp (Đà Nẵng)",
-      rating: 4,
-      date: "2 tuần trước",
-      title: "Chất lượng tốt, rèn tính kiên nhẫn rõ rệt",
-      comment: "Đồ chơi kích thích tư duy tốt, các chi tiết ăn khớp chuẩn xác. Ban đầu bé hơi lúng túng nhưng được bố mẹ hướng dẫn một chút là tự chơi được ngay. Sẽ ủng hộ WONDERLAB thêm các món khác!",
-      verified: true
-    },
-    {
-      author: "Cô Thanh Hằng (Giáo viên mầm non)",
-      rating: 5,
-      date: "3 tuần trước",
-      title: "Rất phù hợp cho hoạt động nhóm và góc học tập",
-      comment: "Mình mua cho lớp học ở trường, các bé thi nhau lắp ráp và tương tác rất hào hứng. Đồ chơi bằng vật liệu an toàn, bền bỉ qua nhiều lượt chơi của trẻ.",
-      verified: true
-    }
-  ];
-
   function getStoredReviews(pid) {
     try {
       var raw = localStorage.getItem("wonderlab_reviews_" + pid);
@@ -519,15 +413,15 @@ document.dispatchEvent(
 
   function initReviews() {
     var stored = liveReviews !== null ? [] : getStoredReviews(productId);
-    var baseReviews = liveReviews !== null ? liveReviews : (product && Array.isArray(product.reviews) && product.reviews.length > 0)
-      ? product.reviews
-      : DEFAULT_REVIEWS;
+    var baseReviews = liveReviews ?? (Array.isArray(product.reviews) ? product.reviews : []);
     var allReviews = stored.concat(baseReviews);
 
     var baseCount = (product && typeof product.reviewCount === "number") ? product.reviewCount : baseReviews.length;
     var totalReviews = baseCount + stored.length;
 
-    var baseScore = (product && typeof product.rating === "number") ? product.rating : 4.9;
+    var baseScore = typeof product.rating === "number"
+      ? product.rating
+      : baseReviews.reduce((sum, review) => sum + review.rating, 0) / (baseReviews.length || 1);
     var avg = baseScore;
     if (stored.length > 0) {
       var userSum = 0;
@@ -542,18 +436,10 @@ document.dispatchEvent(
       dist[starKey] = (dist[starKey] || 0) + 1;
     });
 
-    var p5 = Math.round((dist[5] / allReviews.length) * 100);
-    var p4 = Math.round((dist[4] / allReviews.length) * 100);
-    var p3 = Math.round((dist[3] / allReviews.length) * 100);
-    var p2 = Math.round((dist[2] / allReviews.length) * 100);
-    var p1 = Math.max(0, 100 - (p5 + p4 + p3 + p2));
-    var distMap = { 5: p5, 4: p4, 3: p3, 2: p2, 1: p1 };
-
     // Set numbers in UI
     setAll("[data-rating-score]", avgStr);
     setAll("[data-score-main]", avgStr);
     setAll("[data-review-count]", String(totalReviews));
-    setAll("[data-tab-review-count]", String(totalReviews));
     setAll("[data-review-count-bold]", String(totalReviews));
     setAll("[data-review-count-list]", String(allReviews.length));
 
@@ -563,7 +449,7 @@ document.dispatchEvent(
 
     // Update distribution bars
     for (var s = 1; s <= 5; s++) {
-      var pct = distMap[s] || 0;
+      var pct = Math.round(dist[s] * 100 / (allReviews.length || 1));
       var fillEl = document.querySelector("[data-dist-" + s + "]");
       var pctEl = document.querySelector("[data-dist-pct-" + s + "]");
       if (fillEl) fillEl.style.width = pct + "%";
@@ -573,7 +459,7 @@ document.dispatchEvent(
     // Render review cards list
     var listContainer = document.querySelector("[data-reviews-list]");
     if (listContainer) {
-      listContainer.textContent = "";
+      listContainer.textContent = allReviews.length ? "" : "Sản phẩm này chưa có đánh giá.";
       allReviews.forEach(function (rev) {
         var card = document.createElement("article");
         card.className = "review-card";
@@ -639,35 +525,15 @@ document.dispatchEvent(
 
   initReviews();
 
-  // Jump to reviews tab when clicking rating badge
-  var jumpLink = document.querySelector("[data-jump-reviews]");
-  if (jumpLink) {
-    jumpLink.addEventListener("click", function (event) {
-      event.preventDefault();
-      var reviewTab = document.getElementById("tab-danhgia");
-      if (reviewTab) {
-        selectTab(reviewTab, false);
-        var reviewPanel = document.getElementById("panel-danhgia");
-        if (reviewPanel) {
-          reviewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-    });
-  }
-
   // Toggle review form
   var formCard = document.querySelector("[data-review-form-card]");
   var toggleBtn = document.querySelector("[data-toggle-review-form]");
   var closeBtns = document.querySelectorAll("[data-close-review-form]");
 
   if (formCard && location.hash === "#review-form-card") {
-    var reviewTab = document.getElementById("tab-danhgia");
-    if (reviewTab) {
-      selectTab(reviewTab, false);
-      formCard.hidden = false;
-      formCard.querySelector("input[name='title']")?.focus();
-      formCard.scrollIntoView({ block: "center" });
-    }
+    formCard.hidden = false;
+    formCard.querySelector("input[name='title']")?.focus();
+    formCard.scrollIntoView({ block: "center" });
   }
 
   if (toggleBtn && formCard) {

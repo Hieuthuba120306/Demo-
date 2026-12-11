@@ -84,3 +84,23 @@ và fixture đã ký, không chứng minh đã nhận tiền hay tạo vận đ�
 Trước khi dùng dịch vụ thật cần nhập credential, thông tin nhận tiền/kho gửi, mã dịch vụ,
 thông số kiện thật và thực hiện các bước trong `sepay.md`/`shipping.md`. Tự động đối soát
 SePay bù webhook thất lạc, hoàn tiền và xử lý hoàn hàng chưa nằm trong V1.
+
+## Bổ sung Docker — 2026-12-11
+
+- Kiểm tra trên Linux với Docker Compose, Node.js 24 và MySQL 8.4.
+- Source `main` được xuất sang thư mục sạch, không có `.env`, `node_modules`, `.git`
+  hay các thay đổi chưa commit có sẵn của workspace. Chỉ thêm các file đóng gói Docker.
+- Chạy `docker compose up --build -d` bằng project test riêng; đổi hai cổng host sang
+  54180/55306 để không đụng database đang chạy trên máy. Không cấp credential cho lần
+  khởi tạo đầu: mật khẩu và AUTH_RATE_SECRET được tạo tự động trong volume.
+- Xác nhận readiness, 72 sản phẩm từ MySQL, các trang chính, ảnh, bundle/mapping 3D,
+  đăng ký, đăng nhập, thêm giỏ và tổng tiền. HTTP không đọc được `.env`, `.git` hay source backend.
+- `npm test`: 12/12 qua, gồm ba bài mới về sinh/giữ credential, từ chối đổi mật khẩu
+  âm thầm và URL database nội bộ có encode mật khẩu. `npm run check` qua.
+- Tắt bằng `down`, khởi động lại bằng `up --build -d`: tài khoản, phiên cookie và giỏ
+  hàng cũ còn nguyên. Tạo Admin bằng CLI tương tác trong container thành công.
+- Kiểm tra image: app dùng UID 1000, không có `.env`, `.git`, `server/test` hay Playwright.
+- Windows/macOS chưa được chạy trực tiếp trong lượt kiểm chứng này. Cấu hình dùng
+  image Node/MySQL chính thức, không ép kiến trúc CPU và không cần shell script trên host.
+- Các dịch vụ bên ngoài vẫn cần credential riêng; lượt Docker không tạo giao dịch ngân hàng
+  hoặc vận đơn thật. Phần kiểm chứng MySQL trước đó ở trên giữ nguyên để đối chiếu lịch sử.

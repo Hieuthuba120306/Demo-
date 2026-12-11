@@ -5,8 +5,6 @@ import { fail, notFound } from "./http.js";
 import { lockCart, claimIntent, finishIntent } from "./cart.js";
 import { validVoucher } from "./vouchers.js";
 
-export const sepaySandboxGateway = "SEPAY_SANDBOX";
-
 export function paymentDto(payment, order) {
   if (!payment) return null;
   const query = new URLSearchParams({
@@ -20,7 +18,6 @@ export function paymentDto(payment, order) {
   return {
     id: payment.id,
     status: payment.status,
-    sandbox: payment.gateway === sepaySandboxGateway,
     amount: payment.amount,
     paymentCode: payment.payment_code,
     bank: payment.bank,
@@ -30,7 +27,6 @@ export function paymentDto(payment, order) {
     expiresAt: order.expires_at,
     paidAt: payment.paid_at,
     qrUrl:
-      payment.gateway !== sepaySandboxGateway &&
       payment.status === "PENDING" &&
       order.status === "PENDING_PAYMENT" &&
       order.expires_at > new Date()
@@ -78,7 +74,7 @@ export async function checkout(
   key,
   resolveShipping,
 ) {
-  if (!config.sepayEnabled && !config.sepaySandboxEnabled)
+  if (!config.sepayEnabled)
     fail(503, "PAYMENT_NOT_CONFIGURED", "Thanh toán SePay chưa được cấu hình.");
   return transaction(pool, async (client) => {
     const prior = await claimIntent(client, userId, "CHECKOUT", key, body);
@@ -193,7 +189,7 @@ export async function checkout(
         code,
         total,
         config.sepayBank,
-        config.sepaySandboxEnabled ? sepaySandboxGateway : config.sepayGateway,
+        config.sepayGateway,
         config.sepayAccountNumber,
         config.sepayAccountName,
         [config.sepayMemoPrefix, code].filter(Boolean).join(" "),
