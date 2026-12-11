@@ -1,11 +1,10 @@
-import { insertUniqueReturning } from "./db.js";
 import { updateReturning, insertReturning } from "./db.js";
 import { Router } from "express";
 import { z } from "zod";
 import { transaction } from "./db.js";
 import { getCart } from "./cart.js";
 import { codGateway } from "./orders.js";
-import { digest, equalSecret } from "./security.js";
+import { digest } from "./security.js";
 import {
   ok,
   fail,
@@ -15,13 +14,12 @@ import {
   requireAuth,
   requireAdmin,
 } from "./http.js";
-export const carrierSchema = z.enum(["MANUAL", "GHN", "GHTK", "VIETTEL_POST"]);
-const externalCarrier = carrierSchema.exclude(["MANUAL"]);
+export const carrierSchema = z.literal("GHN");
+const externalCarrier = carrierSchema;
 function fingerprint(address, items) {
   return digest(
     JSON.stringify({
       address: {
-        id: address.id,
         name: address.recipient_name,
         phone: address.phone,
         line: address.address_line,
@@ -51,7 +49,7 @@ function parcelFor(items, padding) {
       fail(
         409,
         "PACKAGE_NOT_CONFIGURED",
-        "Sản phẩm chưa có cân nặng/kích thước vận chuyển. Vui lòng chọn giao thủ công.",
+        "Sản phẩm chưa có cân nặng/kích thước để tính phí GHN. Vui lòng liên hệ cửa hàng.",
       );
   const parcel = {
     weight: items.reduce((s, i) => s + i.weight * i.quantity, padding),
@@ -78,7 +76,7 @@ function parcelFor(items, padding) {
     fail(
       409,
       "PACKAGE_TOO_LARGE",
-      "Kiện hàng vượt giới hạn giao tự động; vui lòng chọn giao thủ công.",
+      "Kiện hàng vượt giới hạn GHN. Vui lòng liên hệ cửa hàng để được hỗ trợ.",
     );
   return parcel;
 }
@@ -117,18 +115,33 @@ export function createShipping(pool, config, carriers) {
         "UPDATE orders SET status='DELIVERED' WHERE id=? AND status IN ('CONFIRMED','PROCESSING','SHIPPED')",
         [shipment.order_id],
       );
+    if (status === "DELIVERED" && shipment.carrier === "GHN")
+      await client.query(
+        "UPDATE payments SET status='PAID',paid_at=coalesce(paid_at,now()) WHERE order_id=? AND gateway=? AND status='PENDING'",
+        [shipment.order_id, codGateway],
+      );
     return updated;
   }
   const service = {
-    async quote(userId, addressId, carrier) {
+    async quote(userId, addressId, carrier, inputAddress) {
       if (!carriers.enabled(carrier))
         fail(503, "CARRIER_NOT_CONFIGURED", "Hãng chưa được cấu hình.");
-      const address = (
-        await pool.query("SELECT * FROM addresses WHERE id=? AND user_id=?", [
-          addressId,
-          userId,
-        ])
-      ).rows[0];
+      const address = addressId
+        ? (
+            await pool.query("SELECT * FROM addresses WHERE id=? AND user_id=?", [
+              addressId,
+              userId,
+            ])
+          ).rows[0]
+        : {
+            recipient_name: inputAddress.recipientName,
+            phone: inputAddress.phone,
+            address_line: inputAddress.addressLine,
+            ward: inputAddress.ward,
+            province: inputAddress.province,
+            country_code: inputAddress.countryCode,
+            carrier_codes: inputAddress.carrierCodes,
+          };
       if (!address) notFound();
       if (address.country_code !== "VN") fail(422, "DESTINATION_NOT_SUPPORTED", "Hiện cửa hàng chỉ giao hàng tại Việt Nam. Địa chỉ quốc tế vẫn được lưu trong tài khoản.");
       const { items } = await getCart(pool, userId),
@@ -147,8 +160,8 @@ export function createShipping(pool, config, carriers) {
     },
     async resolveQuote(client, userId, body, address, items) {
       if (address.country_code !== "VN") fail(422, "DESTINATION_NOT_SUPPORTED", "Hiện cửa hàng chỉ giao hàng tại Việt Nam. Vui lòng chọn địa chỉ Việt Nam để đặt hàng.");
-      if (body.shippingMethod === "MANUAL")
-        return { carrier: "MANUAL", fee: config.manualShippingFee };
+      if (body.shippingMethod !== "GHN")
+        fail(422, "CARRIER_UNSUPPORTED", "Cửa hàng hiện chỉ giao hàng qua GHN.");
       if (!carriers.enabled(body.shippingMethod))
         fail(503, "CARRIER_NOT_CONFIGURED", "Hãng chưa được cấu hình.");
       if (!body.shippingQuoteId)
@@ -188,13 +201,13 @@ export function createShipping(pool, config, carriers) {
           await c.query("SELECT * FROM orders WHERE id=? FOR UPDATE", [orderId])
         ).rows[0];
         if (!order) notFound();
-        const paid = (
+        const payment = (
           await c.query(
-            "SELECT 1 FROM payments WHERE order_id=? AND (status='PAID' OR (gateway=? AND status='PENDING' AND ?='MANUAL'))",
+            "SELECT gateway,status FROM payments WHERE order_id=? AND (status='PAID' OR (gateway=? AND status='PENDING' AND ?='GHN')) ORDER BY created_at DESC LIMIT 1",
             [orderId, codGateway, body.carrier],
           )
-        ).rowCount;
-        if (!paid || !["CONFIRMED", "PROCESSING"].includes(order.status))
+        ).rows[0];
+        if (!payment || !["CONFIRMED", "PROCESSING"].includes(order.status))
           fail(
             409,
             "ORDER_NOT_PAID",
@@ -245,7 +258,11 @@ export function createShipping(pool, config, carriers) {
         await c.query("UPDATE orders SET status='PROCESSING' WHERE id=?", [
           orderId,
         ]);
-        return { order, shipment };
+        return {
+          order,
+          shipment,
+          codAmount: payment.gateway === codGateway ? Number(order.total) : 0,
+        };
       });
       if (intent.existing) return intent.existing;
       if (body.carrier === "MANUAL") return intent.shipment;
@@ -256,6 +273,7 @@ export function createShipping(pool, config, carriers) {
           intent.order.shipping_address,
           intent.order.shipping_quote.parcel,
           intent.order.order_code,
+          intent.codAmount,
         );
       } catch (error) {
         await pool.query(
@@ -364,97 +382,6 @@ export function createShipping(pool, config, carriers) {
         );
       });
     },
-    async viettelWebhook(headers, body) {
-      if (
-        !config.viettelPostEnabled ||
-        !config.viettelPostWebhookAuthorization ||
-        !equalSecret(
-          headers.authorization,
-          config.viettelPostWebhookAuthorization,
-        )
-      )
-        fail(401, "INVALID_SIGNATURE", "Webhook không hợp lệ.");
-      const b = z
-          .object({
-            DATA: z
-              .object({
-                ORDER_NUMBER: text(120),
-                ORDER_REFERENCE: z.string().max(120).optional(),
-                ORDER_STATUS: z.number().int(),
-                ORDER_STATUSDATE: z
-                  .string()
-                  .regex(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/),
-              })
-              .passthrough(),
-          })
-          .passthrough()
-          .parse(body),
-        d = b.DATA;
-      return transaction(pool, async (c) => {
-        const lookup = (
-          await c.query(
-            "SELECT s.*,o.order_code FROM shipments s JOIN orders o ON o.id=s.order_id WHERE s.carrier='VIETTEL_POST' AND (s.tracking_number=? OR s.request_key=?)",
-            [d.ORDER_NUMBER, d.ORDER_REFERENCE ?? ""],
-          )
-        ).rows[0];
-        if (!lookup) return;
-        await c.query("SELECT id FROM orders WHERE id=? FOR UPDATE", [
-          lookup.order_id,
-        ]);
-        const shipment = (
-          await c.query("SELECT * FROM shipments WHERE id=? FOR UPDATE", [
-            lookup.id,
-          ])
-        ).rows[0];
-        if (
-          (shipment.tracking_number &&
-            shipment.tracking_number !== d.ORDER_NUMBER) ||
-          (d.ORDER_REFERENCE && d.ORDER_REFERENCE !== lookup.order_code)
-        )
-          fail(409, "SHIPMENT_MISMATCH", "Vận đơn không khớp.");
-        const eventKey = digest(
-          JSON.stringify([d.ORDER_NUMBER, d.ORDER_STATUS, d.ORDER_STATUSDATE]),
-        );
-        const inserted = await insertUniqueReturning(
-          c,
-          "shipping_events",
-          "shipment_id,carrier,event_key,payload",
-          "?,'VIETTEL_POST',?,?",
-          [shipment.id, eventKey, body],
-        );
-        if (!inserted.rowCount) return;
-        await c.query(
-          "UPDATE shipments SET tracking_number=?,provider_reference=? WHERE id=?",
-          [d.ORDER_NUMBER, d.ORDER_NUMBER, shipment.id],
-        );
-        const status =
-          d.ORDER_STATUS === 501
-            ? "DELIVERED"
-            : [101, 107, 201, 502, 503, 504, 505, 506, 515].includes(
-                  d.ORDER_STATUS,
-                )
-              ? "FAILED"
-              : [105, 200, 202, 300, 400, 500, 507, 508, 509, 550].includes(
-                    d.ORDER_STATUS,
-                  )
-                ? "SHIPPED"
-                : "PENDING";
-        const [day, month, year, hour, minute, second] =
-          d.ORDER_STATUSDATE.split(/[\/ :]/);
-        const observedAt = new Date(
-          `${year}-${month}-${day}T${hour}:${minute}:${second}+07:00`,
-        );
-        if (!Number.isFinite(observedAt.getTime()))
-          fail(422, "INVALID_EVENT_TIME", "Thời gian vận đơn không hợp lệ.");
-        await applyState(
-          c,
-          shipment,
-          status,
-          String(d.ORDER_STATUS),
-          observedAt,
-        );
-      });
-    },
   };
   return service;
 }
@@ -465,17 +392,11 @@ export function shippingRoutes(pool, config, carriers, shipping) {
       user: req.user ?? null,
       csrfToken: req.csrfToken ?? null,
       sepayEnabled: config.sepayEnabled,
-      manualShippingFee: config.manualShippingFee,
-      shippingMethods: ["MANUAL", "GHN", "GHTK", "VIETTEL_POST"].map(
-        (code) => ({
-          code,
-          enabled: code === "MANUAL" || carriers.enabled(code),
-        }),
-      ),
+      shippingMethods: [{ code: "GHN", enabled: carriers.enabled("GHN") }],
     }),
   );
   r.get("/shipping/locations/:carrier", requireAuth, async (req, res) => {
-    const carrier = z.enum(["GHN", "VIETTEL_POST"]).parse(req.params.carrier),
+    const carrier = z.literal("GHN").parse(req.params.carrier),
       q = z
         .object({ provinceId: z.coerce.number().int().positive().optional() })
         .strict()
@@ -484,10 +405,35 @@ export function shippingRoutes(pool, config, carriers, shipping) {
   });
   r.post("/shipping/quotes", requireAuth, async (req, res) => {
     const b = z
-      .object({ addressId: uuid, carrier: externalCarrier })
+      .object({
+        addressId: uuid.optional(),
+        address: z
+          .object({
+            recipientName: text(100),
+            phone: z.string().regex(/^(?:0|\+84)[0-9]{9,10}$/),
+            addressLine: text(200),
+            ward: text(100),
+            province: text(100),
+            countryCode: z.literal("VN"),
+            carrierCodes: z
+              .record(
+                z.string(),
+                z.union([z.string().max(100), z.number().int().nonnegative()]),
+              )
+              .default({}),
+          })
+          .strict()
+          .optional(),
+        carrier: externalCarrier,
+      })
       .strict()
+      .refine((body) => Boolean(body.addressId) !== Boolean(body.address))
       .parse(req.body);
-    ok(res, await shipping.quote(req.user.id, b.addressId, b.carrier), 201);
+    ok(
+      res,
+      await shipping.quote(req.user.id, b.addressId, b.carrier, b.address),
+      201,
+    );
   });
   r.post("/admin/orders/:id/shipment", requireAdmin, async (req, res) => {
     const b = z

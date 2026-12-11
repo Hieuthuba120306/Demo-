@@ -288,7 +288,7 @@ khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_ra
 | vouchers | UNIQUE(code); code chuẩn hóa uppercase | PERCENT/FIXED, discount_value > 0; percent <= 100; giới hạn/hạn dùng, is_active |
 | voucher_redemptions | FK voucher_id, user_id, order_id; UNIQUE(order_id) | RESERVED/CONSUMED/RELEASED; lưu discount_amount; đếm RESERVED + CONSUMED khi kiểm tra hạn mức |
 | idempotency_keys | FK user_id, order_id nullable; UNIQUE(user_id, scope, key) | request_hash, result; scope CHECKOUT hoặc CART_MERGE; không hết hạn sớm làm tạo lại đơn |
-| shipping_quotes | FK user_id; carrier GHN/GHTK/VIETTEL_POST; fee 0–10000000 | fingerprint giỏ/địa chỉ, parcel snapshot và expires_at; không cần FK từ orders vì đơn đã chụp quote |
+| shipping_quotes | FK user_id; carrier GHN; fee 0–10000000 | fingerprint giỏ/địa chỉ, parcel snapshot và expires_at; không cần FK từ orders vì đơn đã chụp quote |
 | shipping_events | FK shipment_id nullable; UNIQUE(carrier, event_key) | lưu sự kiện giao hàng đã xác thực, chống callback lặp |
 | auth_rate_limits | PK(bucket_key); attempts >= 0 | upsert nguyên tử theo cửa sổ, TTL dọn dữ liệu; không liên hệ user_id để chống dò tài khoản chưa tồn tại |
 | user_favorites | PK(user_id, product_id); FK cả hai CASCADE | yêu thích theo tài khoản, tối đa 200/người (kiểm tra trong transaction có khóa users). Khách chưa đăng nhập lưu ở localStorage riêng và được nhập khi đăng nhập; danh sách cũ dùng chung chỉ nhập khi người dùng xác nhận (migration 010) |
@@ -353,9 +353,9 @@ SePay VietQR: provider_reference là ID giao dịch SePay đã đối chiếu; p
 payment_events. payments chụp ngân hàng, gateway, tài khoản nhận, tên chủ tài khoản và
 nội dung chuyển khoản. orders chụp shipping_method và shipping_quote gồm phí/parcel.
 
-Vận chuyển MANUAL/GHN/GHTK/VIETTEL_POST; shipments có request_key unique để ghi ý định
+Vận chuyển GHN; shipments có request_key unique để ghi ý định
 trước khi gọi hãng, provider_reference/tracking_number để đối soát, provider_updated_at
-để bỏ qua sự kiện cũ. shipping_events lưu callback Viettel Post có xác thực. shipping_quotes
+để bỏ qua trạng thái cũ. shipping_quotes
 là dữ liệu tạm có TTL 10 phút, FK user_id CASCADE; shipping_events giữ lịch sử bằng RESTRICT.
 
 products có cân nặng gram và dài/rộng/cao cm; trường này null khi nguồn catalogue chưa có

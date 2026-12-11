@@ -29,6 +29,8 @@
     voucherRequest = 0,
     appliedVoucher = null,
     checkingVoucher = false;
+  var quoteRequest = 0,
+    quoteTimer = null;
   var cart = await api.refreshCart(),
     discount = 0;
   var addressSelect = form.elements.savedAddress,
@@ -96,7 +98,7 @@
   }
 
   function availablePayment() {
-    return payment.value === "COD" ? method.value === "MANUAL" : Boolean(api.shop.sepayEnabled);
+    return payment.value === "COD" || Boolean(api.shop.sepayEnabled);
   }
 
   function lockPendingIntent() {
@@ -118,21 +120,16 @@
     button.textContent = submitting ? "Đang đặt hàng…" : "Đặt hàng";
     paymentNote.hidden = availablePayment();
     paymentNote.textContent = payment.value === "COD"
-      ? "COD áp dụng cho phương thức Cửa hàng giao hàng."
+      ? "Thanh toán khi nhận hàng (COD)."
       : "QR Banking chưa được cấu hình trên bản local. Bạn có thể chọn COD.";
   }
   function addressBody() {
-    var external = ["GHN", "VIETTEL_POST"].includes(method.value);
+    var external = method.value === "GHN";
     var codes = {};
     if (method.value === "GHN")
       codes = {
         ghnProvinceId: Number(provinceSelect.value),
         ghnWardId: Number(wardSelect.value),
-      };
-    if (method.value === "VIETTEL_POST")
-      codes = {
-        vtpProvinceId: Number(provinceSelect.value),
-        vtpWardId: Number(wardSelect.value),
       };
     return {
       recipientName: form.elements.recipientName.value.trim(),
@@ -152,8 +149,10 @@
     var body = addressBody(),
       signature = JSON.stringify(body);
     if (addressId && signature === savedSignature) return addressId;
-    var created = (await api.request("/addresses", "POST", body)).data;
-    addressId = created.id;
+    var saved = addressId
+      ? (await api.request("/addresses/" + addressId, "PATCH", body)).data
+      : (await api.request("/addresses", "POST", body)).data;
+    addressId = saved.id;
     savedSignature = signature;
     return addressId;
   }
@@ -195,10 +194,7 @@
     const discountLabel = appliedVoucher && voucherSelect.selectedOptions[0]?.dataset.label;
     saved.append(ui.el("strong", discountLabel || "Giảm giá"), ui.el("strong", discount ? "−" + ui.money(discount) : ui.money(0)));
     summary.append(saved);
-    var fee =
-      method.value === "MANUAL"
-        ? api.shop.manualShippingFee
-        : quote && quote.fee;
+    var fee = quote && quote.fee;
     summary.appendChild(
       ui.el(
         "p",
@@ -209,15 +205,79 @@
     summary.appendChild(
       ui.el(
         "strong",
-        "Tổng dự kiến: " + ui.money(cart.subtotal - discount + (fee || 0)),
+        "Tổng tiền: " + ui.money(cart.subtotal - discount + (fee || 0)),
         "checkout-total",
       ),
     );
     lockPendingIntent();
   }
   function invalidate() {
+    quoteRequest += 1;
+    if (quoteTimer) clearTimeout(quoteTimer);
+    quoteTimer = null;
     quote = null;
     paintSummary();
+  }
+  function shippingAddressReady() {
+    return Boolean(
+      cart.items.length &&
+        method.value === "GHN" &&
+        form.elements.recipientName.checkValidity() &&
+        form.elements.phone.checkValidity() &&
+        form.elements.addressLine.checkValidity() &&
+        provinceSelect.value &&
+        wardSelect.value,
+    );
+  }
+  function queueShippingQuote(delay) {
+    if (quoteTimer) clearTimeout(quoteTimer);
+    quoteTimer = setTimeout(function () {
+      quoteTimer = null;
+      updateShippingQuote();
+    }, delay === undefined ? 350 : delay);
+  }
+  async function updateShippingQuote() {
+    if (!shippingAddressReady()) return;
+    var request = ++quoteRequest,
+      signature = JSON.stringify(addressBody()),
+      carrier = method.value,
+      cartSignature = JSON.stringify(cart),
+      status = document.querySelector("[data-shipping-quote-status]");
+    status.textContent = "Đang tự động lấy phí GHN…";
+    try {
+      if (
+        request !== quoteRequest ||
+        signature !== JSON.stringify(addressBody()) ||
+        carrier !== method.value ||
+        cartSignature !== JSON.stringify(cart)
+      )
+        return;
+      var addressPayload =
+        addressId && signature === savedSignature
+          ? { addressId: addressId }
+          : { address: addressBody() };
+      var result = (
+        await api.request("/shipping/quotes", "POST", {
+          ...addressPayload,
+          carrier: carrier,
+        })
+      ).data;
+      if (
+        request !== quoteRequest ||
+        signature !== JSON.stringify(addressBody()) ||
+        carrier !== method.value ||
+        cartSignature !== JSON.stringify(cart)
+      )
+        return;
+      quote = result;
+      status.textContent = "";
+      paintSummary();
+    } catch (error) {
+      if (request === quoteRequest) {
+        status.textContent = "Chưa lấy được phí GHN. " + error.message;
+        ui.message(error.message, true);
+      }
+    }
   }
   function options(select, rows, placeholder) {
     select.textContent = "";
@@ -225,6 +285,15 @@
     rows.forEach(function (row) {
       select.appendChild(new Option(row.name, String(row.id)));
     });
+  }
+  function normalizeLocation(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/gi, "d")
+      .toLowerCase()
+      .replace(/^(thanh pho|tp|tinh|phuong|xa|thi tran|quan|huyen)\s+/, "")
+      .replace(/[^a-z0-9]/g, "");
   }
   async function loadWards(selected) {
     options(wardSelect, [], "Chọn phường/xã");
@@ -241,11 +310,18 @@
     ).data;
     if (carrier !== method.value || province !== provinceSelect.value) return;
     options(wardSelect, rows, "Chọn phường/xã");
-    if (selected) wardSelect.value = String(selected);
+    if (selected) {
+      var match = rows.find(function (row) {
+        return String(row.id) === String(selected);
+      }) || rows.find(function (row) {
+        return normalizeLocation(row.name) === normalizeLocation(selected);
+      });
+      if (match) wardSelect.value = String(match.id);
+    }
   }
   async function changeMethod() {
     invalidate();
-    var coded = ["GHN", "VIETTEL_POST"].includes(method.value);
+    var coded = method.value === "GHN";
     document.querySelector("[data-text-address]").hidden = coded;
     document.querySelector("[data-coded-address]").hidden = !coded;
     ["province", "ward"].forEach(function (key) {
@@ -256,8 +332,6 @@
     wardSelect.required = coded;
     provinceSelect.disabled = !coded;
     wardSelect.disabled = !coded;
-    document.querySelector("[data-shipping-quote]").hidden =
-      method.value === "MANUAL";
     if (coded) {
       var carrier = method.value;
       options(provinceSelect, [], "Đang tải tỉnh/thành");
@@ -271,14 +345,22 @@
         });
         if (saved) {
           var codes = saved.carrierCodes || {},
-            prefix = carrier === "GHN" ? "ghn" : "vtp";
-          provinceSelect.value = String(codes[prefix + "ProvinceId"] || "");
-          await loadWards(codes[prefix + "WardId"]);
+            provinceId = codes.ghnProvinceId;
+          if (provinceId) {
+            provinceSelect.value = String(provinceId);
+          } else {
+            var provinceMatch = rows.find(function (row) {
+              return normalizeLocation(row.name) === normalizeLocation(saved.province);
+            });
+            if (provinceMatch) provinceSelect.value = String(provinceMatch.id);
+          }
+          await loadWards(codes.ghnWardId || saved.ward);
         }
       } catch (error) {
         ui.message(error.message, true);
       }
     }
+    queueShippingQuote();
   }
   api.shop.shippingMethods.forEach(function (m) {
     var option = new Option(
@@ -289,13 +371,34 @@
     method.appendChild(option);
   });
   try {
+    var seenAddressKeys = new Set();
     addresses = (await api.request("/addresses")).data.filter(function (address) {
-      return address.addressType === "SHIPPING";
+      if (
+        address.addressType !== "SHIPPING" ||
+        (!address.isDefault && !address.usedInOrder)
+      )
+        return false;
+      var key = JSON.stringify([
+        address.recipientName,
+        address.phone,
+        address.addressLine,
+        address.ward,
+        address.province,
+        address.countryCode || "VN",
+      ].map(function (value) { return String(value || "").trim().toLowerCase(); }));
+      if (seenAddressKeys.has(key)) return false;
+      seenAddressKeys.add(key);
+      return true;
     });
     addresses.forEach(function (a) {
       var domestic = !a.countryCode || a.countryCode === "VN";
+      var locationParts = [a.addressLine, a.ward, a.province]
+        .map(function (part) { return String(part || "").trim(); })
+        .filter(Boolean);
       var option = new Option(
-        a.recipientName + " — " + a.addressLine + (domestic ? "" : " (chưa hỗ trợ giao quốc tế)"),
+        a.recipientName + " — " +
+          locationParts.join(", ") +
+          (domestic ? "" : " (chưa hỗ trợ giao quốc tế)"),
         a.id,
       );
       option.disabled = !domestic;
@@ -335,45 +438,16 @@
       ui.message(error.message, true);
     });
   });
-  form.addEventListener("input", invalidate);
-  document
-    .querySelector("[data-shipping-quote]")
-    .addEventListener("click", async function (event) {
-      if (!form.reportValidity()) return;
-      var button = event.currentTarget;
-      button.disabled = true;
-      try {
-        var signature = JSON.stringify(addressBody()),
-          carrier = method.value,
-          cartSignature = JSON.stringify(cart);
-        var id = await saveAddress();
-        if (
-          signature !== JSON.stringify(addressBody()) ||
-          carrier !== method.value ||
-          cartSignature !== JSON.stringify(cart)
-        )
-          return;
-        var result = (
-          await api.request("/shipping/quotes", "POST", {
-            addressId: id,
-            carrier: carrier,
-          })
-        ).data;
-        if (
-          signature !== JSON.stringify(addressBody()) ||
-          carrier !== method.value ||
-          cartSignature !== JSON.stringify(cart)
-        )
-          return;
-        quote = result;
-        paintSummary();
-        ui.message("Đã cập nhật phí giao hàng.");
-      } catch (error) {
-        ui.message(error.message, true);
-      } finally {
-        button.disabled = false;
-      }
-    });
+  wardSelect.addEventListener("change", function () {
+    invalidate();
+    queueShippingQuote();
+  });
+  form.addEventListener("input", function (event) {
+    if (["recipientName", "phone", "addressLine"].includes(event.target.name)) {
+      invalidate();
+      queueShippingQuote();
+    }
+  });
   voucherSelect.addEventListener("change", updateDiscount);
   window.addEventListener("wonderlab:customer", refreshVoucherOptions);
   form.querySelector(".checkout-payment-options").addEventListener("change", lockPendingIntent);
@@ -392,9 +466,9 @@
       var payload;
       if (pendingIntent) payload = pendingIntent.payload;
       else {
+        if (!quote)
+          throw new Error("Vui lòng điền đầy đủ địa chỉ để hệ thống tự lấy phí GHN.");
         var id = await saveAddress();
-        if (method.value !== "MANUAL" && !quote)
-          throw new Error("Vui lòng lấy phí giao hàng trước khi đặt hàng.");
         payload = {
           addressId: id,
           paymentMethod: payment.value,
@@ -465,8 +539,9 @@
     };
     quote = null;
     updateDiscount();
+    queueShippingQuote();
     ui.message(
-      "Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại tổng tiền và phí giao hàng.",
+      "Giỏ hàng đã thay đổi. Hệ thống sẽ tự cập nhật phí giao hàng.",
     );
   });
   const defaultAddress = addresses.find((address) => address.isDefault);

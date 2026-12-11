@@ -21,6 +21,9 @@ export async function seed(pool, stock = 20) {
   if (!Number.isInteger(stock) || stock < 0 || stock > 1000000)
     throw new Error("Invalid SEED_STOCK");
   const products = await readCatalogue();
+  const packaging = JSON.parse(
+    await readFile(new URL("../db/packaging-estimates.json", import.meta.url), "utf8"),
+  );
   await transaction(pool, async (client) => {
     for (const product of products) {
       await client.query(
@@ -71,6 +74,11 @@ export async function seed(pool, stock = 20) {
           [productId, path, name, position],
         );
     }
+    for (const item of packaging)
+      await client.query(
+        "UPDATE products SET weight=COALESCE(weight,?),length=COALESCE(length,?),width=COALESCE(width,?),height=COALESCE(height,?) WHERE slug=?",
+        [item.weight, item.length, item.width, item.height, item.slug],
+      );
   });
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

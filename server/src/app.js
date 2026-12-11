@@ -103,10 +103,6 @@ export function createApp(pool, config, options = {}) {
     },
   );
   app.use(express.json({ limit: "64kb" }));
-  app.post("/api/v1/webhooks/viettel-post", async (req, res) => {
-    await shipping.viettelWebhook(req.headers, req.body);
-    res.json({ status: 200, message: "OK" });
-  });
   app.use("/api", (_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     next();

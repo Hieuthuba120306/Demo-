@@ -60,7 +60,9 @@ PORT chỉ đổi cổng host; app luôn nghe cổng 4180 trong container. Docke
 DATABASE_URL/TEST_DATABASE_URL theo service `db`, bỏ qua URL localhost của cách chạy
 Node trực tiếp. Truy cập đúng APP_ORIGIN để cookie và kiểm tra CSRF hoạt động.
 
-SePay, Google OAuth và hãng vận chuyển giữ cấu hình hiện có, tắt khi chưa có credential.
+SePay, Google OAuth và GHN giữ cấu hình tắt khi chưa có credential. Để chạy báo giá GHN
+trên Docker local, tạo `.env` chỉ với các biến GHN ở [hướng dẫn vận chuyển](shipping.md);
+Docker tự sinh credential DB nếu chưa được khai báo.
 Không tự bật thanh toán giả: xem [SePay](sepay.md), [vận chuyển](shipping.md) và phần
 Google bên dưới để bật dịch vụ thật. Chế độ Docker mặc định phục vụ HTTP local;
 triển khai production vẫn cần HTTPS và cấu hình tương ứng.
@@ -98,7 +100,8 @@ origin khác nhau. Nếu đổi port/host thì đổi APP_ORIGIN tương ứng v
 CLI Admin yêu cầu terminal tương tác, hỏi mật khẩu ẩn; không có tài khoản/mật khẩu Admin mặc định.
 
 Seed nhập danh mục sản phẩm từ source; stock mặc định 20 là số lượng demo. Seed chạy lại không sửa
-giá/tồn kho sản phẩm đã có. Cân nặng/kích thước để null đến khi Admin nhập thông số thật.
+giá/tồn kho sản phẩm đã có. Seed điền số cân nặng/kích thước đóng gói ước tính cho GHN vào các ô
+trống; admin cần cập nhật số đo thực tế trước khi dùng cước live.
 Không seed khách hàng giả hay gán đánh giá mẫu thành đánh giá đã mua.
 
 SePay và từng hãng vận chuyển **tắt theo mặc định**. Đặt hàng bị chặn rõ ràng nếu SePay

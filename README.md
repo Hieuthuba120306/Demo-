@@ -2,7 +2,7 @@
 
 Website TMĐT của dự án học tập **PTUD_N1**. Frontend HTML/CSS/JavaScript, trình xem 3D
 Vue; backend Express 5 và MySQL 8.4 LTS. Có API sản phẩm, giỏ hàng, đơn hàng, voucher,
-đăng nhập Customer/Admin, SePay VietQR và adapter GHN/GHTK/Viettel Post.
+đăng nhập Customer/Admin, SePay VietQR và vận chuyển qua Giao Hàng Nhanh (GHN).
 
 ## Pages
 
@@ -37,10 +37,10 @@ Tạo Admin bằng `docker compose exec app node server/scripts/docker-start.js 
 trong terminal tương tác; không có tài khoản Admin mặc định.
 
 Xem [hướng dẫn Docker, cấu hình tùy chọn và chạy Node trực tiếp](docs/backend-setup.md).
-`.env.example` mô tả cấu hình tùy chọn; không commit `.env`.
-
-SePay và từng hãng vận chuyển mặc định tắt đến khi điền credential hợp lệ. Xem
-[SePay](docs/sepay.md), [vận chuyển](docs/shipping.md) và [API](docs/api.md).
+`.env.example` mô tả cấu hình; không commit `.env`. Chạy local không cần `.env`, nhưng
+muốn nhận phí GHN thì mỗi máy cần tự cấu hình token/Shop ID trong `.env` theo
+[hướng dẫn vận chuyển](docs/shipping.md). SePay và GHN đều tắt theo mặc định. Xem thêm
+[SePay](docs/sepay.md) và [API](docs/api.md).
 
 ## Tài liệu database và báo cáo
 

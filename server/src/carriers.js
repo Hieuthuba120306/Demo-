@@ -249,7 +249,7 @@ export function createCarriers(config, fetcher = fetch) {
         );
       return { carrier, fee };
     },
-    async create(carrier, address, parcel, orderCode) {
+    async create(carrier, address, parcel, orderCode, codAmount = 0) {
       check(carrier);
       let trackingNumber;
       if (carrier === "GHN") {
@@ -264,7 +264,7 @@ export function createCarriers(config, fetcher = fetch) {
           from_name: config.senderName,
           from_phone: config.senderPhone,
           // Pickup address comes from ShopId, matching the quote's pickup route.
-          cod_amount: 0,
+          cod_amount: codAmount,
           payment_type_id: 1,
           required_note: "CHOXEMHANGKHONGTHU",
         };

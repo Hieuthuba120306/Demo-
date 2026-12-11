@@ -28,7 +28,7 @@ Mọi POST/PATCH/PUT/DELETE từ browser gửi `Origin` đúng APP_ORIGIN; khi �
 thêm `X-CSRF-Token`. Với curl/Postman cũng phải gửi hai header tương ứng. Cookie có hạn
 7 ngày tuyệt đối; logout xóa bản ghi phiên. Đăng ký không tự đăng nhập.
 
-Webhook SePay/Viettel Post dùng xác thực riêng và response riêng của nhà cung cấp.
+Webhook SePay dùng xác thực riêng và response riêng của nhà cung cấp.
 
 ## Catalogue và tài khoản
 
@@ -36,7 +36,7 @@ Webhook SePay/Viettel Post dùng xác thực riêng và response riêng của nh
 |---|---|---|---|
 | GET | /health | Public | process còn chạy |
 | GET | /ready | Public | DB sẵn sàng |
-| GET | /shop | Public | phiên hiện tại, SePay enabled, phí thủ công, danh sách hãng đã bật |
+| GET | /shop | Public | phiên hiện tại, SePay enabled, hãng GHN và trạng thái cấu hình |
 | POST | /auth/register | Public + Origin | lastName, firstName, email, phone (0/+84 + 9–10 số), password (12–128 ký tự), billingAddress {addressLine, ward, province, country (VN, US, GB, JP, KR, SG, TH, AU, FR, DE, CN, CA)}, acceptTerms: true; tạo user + địa chỉ BILLING trong một transaction; 201, chỉ CUSTOMER; 409 nếu email đã đăng ký |
 | POST | /auth/login | Public + Origin | email, password; 200, đặt cookie |
 | GET | /auth/me | Đã đăng nhập | user công khai và csrfToken |
@@ -70,8 +70,8 @@ Hạn mức API chung 3000 lần/IP/15 phút. Bộ đếm chia sẻ qua MySQL.
 | PATCH | /addresses/:id | chỉ trường cung cấp; không cho đổi userId |
 | DELETE | /addresses/:id | 204; đơn cũ giữ bản chụp địa chỉ |
 | POST | /vouchers/preview | `{code}`; discount/subtotal hiện tại, chưa giữ lượt voucher |
-| GET | /shipping/locations/:carrier | GHN hoặc VIETTEL_POST; thêm ?provinceId=... lấy phường/xã |
-| POST | /shipping/quotes | `{addressId,carrier}`; GHN/GHTK/VIETTEL_POST; 201, quote có hạn 10 phút |
+| GET | /shipping/locations/GHN | Danh mục tỉnh; thêm ?provinceId=... để lấy phường/xã |
+| POST | /shipping/quotes | `{addressId,carrier:"GHN"}`; quote có hạn 10 phút |
 | POST | /orders | tạo đơn theo hợp đồng bên dưới; 201 lần đầu, 200 khi replay |
 | GET | /orders | page, pageSize; lịch sử của người gọi |
 | GET | /orders/:id | dòng hàng, snapshot địa chỉ, payment, shipment |
@@ -84,23 +84,20 @@ Input tạo đơn:
 {
   "addressId":"<uuid-cua-khach>",
   "paymentMethod":"SEPAY",
-  "shippingMethod":"MANUAL",
+  "shippingMethod":"GHN",
   "voucherCode":"SALE10"
 }
 ```
 
-voucherCode tùy chọn. Với hãng tự động: shippingMethod là GHN/GHTK/VIETTEL_POST và
-shippingQuoteId bắt buộc. Với MANUAL không cần shippingQuoteId.
-Quote gắn người mua, hãng, địa chỉ, giá/số lượng/thông số kiện hàng; thay đổi bất kỳ dữ liệu
-liên quan thì lấy quote mới. `carrierCodes` dùng `{ghnProvinceId,ghnWardId}` hoặc
-`{vtpProvinceId,vtpWardId}` từ API danh mục hãng. Frontend hiển thị dropdown, không yêu cầu
-người mua biết ID nội bộ.
+voucherCode tùy chọn. GHN là hãng vận chuyển duy nhất; shippingQuoteId bắt buộc.
+Quote gắn người mua, địa chỉ, giá/số lượng/thông số kiện hàng; thay đổi dữ liệu liên quan
+thì lấy quote mới. `carrierCodes` dùng `{ghnProvinceId,ghnWardId}` từ API danh mục GHN.
 
 `POST /orders` và `/cart/merge` bắt buộc header **Idempotency-Key** 16–120 ký tự ASCII
 chữ/số/gạch ngang/gạch dưới. Client tạo UUID một lần cho mỗi ý định, giữ lại khi timeout.
 Gửi lại cùng key/body trả kết quả cũ; cùng key/body khác trả 409. Không tạo key mới mỗi lần retry.
 Tối đa 100 loại sản phẩm/giỏ, số lượng mỗi loại 1–99. Giá/tổng tiền/kho/voucher đều tính
-tại server trong transaction. Phí thủ công lấy từ MANUAL_SHIPPING_FEE.
+tại server trong transaction. Phí vận chuyển lấy từ báo giá GHN.
 
 Trạng thái đơn: PENDING_PAYMENT → CONFIRMED → PROCESSING → SHIPPED → DELIVERED.
 Đơn chưa thanh toán có thể CANCELLED hoặc EXPIRED. QR không còn trả sau khi đơn hết hạn/đã
@@ -127,8 +124,7 @@ thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không
 | PATCH | /admin/vouchers/:id | `{isActive}` để bật/tắt; các tham số giảm giá của voucher đã tạo là bất biến qua API V1 |
 | GET | /admin/payment-events | page, pageSize; trạng thái/reason/số tiền phục vụ đối soát, không trả raw payload |
 | POST | /admin/orders/:id/shipment | `{carrier,trackingNumber?}`; chỉ đơn đã trả tiền, chưa gửi |
-| PATCH | /admin/orders/:id/shipment | MANUAL: `{status:"SHIPPED"}` rồi `DELIVERED` |
-| POST | /admin/orders/:id/shipment/sync | GHN/GHTK: `{}`; cần đối soát UNKNOWN thì `{trackingNumber}` thật của hãng |
+| POST | /admin/orders/:id/shipment/sync | Đồng bộ GHN; cần đối soát UNKNOWN thì `{trackingNumber}` thật của hãng |
 
 Sản phẩm tùy chọn: summary, details, images (đường dẫn nội bộ), isActive,
 weight (gram), length/width/height (cm). `details` hỗ trợ age, material, parts, partsLabel,
@@ -140,17 +136,14 @@ minOrderAmount mặc định 0; maxDiscountAmount, usageLimit, perUserLimit có 
 isActive mặc định true. Percent tối đa 100, làm tròn xuống rồi áp trần. Một voucher/đơn;
 đếm cả lượt RESERVED và CONSUMED, trả lượt khi hủy/hết hạn. Order snapshot giữ discount cũ.
 
-Tạo vận đơn bằng hãng chỉ dùng hãng đã chọn trong quote lúc mua. Có thể thực hiện
-MANUAL khi cần xử lý giao thủ công; không tự thay đổi phí đã thu. Tạo đơn vận chuyển
+Tạo vận đơn chỉ dùng GHN, theo quote đã chọn lúc mua. Tạo đơn vận chuyển
 được ghi intent trước khi gọi API. Lỗi mạng giữ UNKNOWN, không gửi lại lệnh tạo mù.
-Viettel Post nhận trạng thái từ webhook; GHN/GHTK có endpoint sync. Các hãng không được
-tự ghi PAID hay thay đổi tổng tiền order.
+Trạng thái được đồng bộ từ GHN; đơn COD được ghi nhận đã thanh toán khi GHN xác nhận giao
+thành công. GHN không thay đổi tổng tiền đơn hàng.
 
 ## Endpoint nhà cung cấp
 
 - `POST /api/v1/webhooks/sepay`: JSON raw body, HMAC hoặc Apikey; response `{success:true}`
   sau khi transaction đã commit. Xem [sepay.md](sepay.md).
-- `POST /api/v1/webhooks/viettel-post`: Authorization riêng; DATA theo tài liệu hãng;
-  response `{status:200,message:"OK"}`. Xem [shipping.md](shipping.md).
 
 Các trang callback/URL query phía browser không được quyền xác nhận thanh toán hay giao hàng.

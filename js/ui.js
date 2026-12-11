@@ -140,10 +140,7 @@
     carrier: function (code) {
       return (
         {
-          MANUAL: "Cửa hàng giao hàng",
           GHN: "Giao Hàng Nhanh",
-          GHTK: "Giao Hàng Tiết Kiệm",
-          VIETTEL_POST: "Viettel Post",
         }[code] || code
       );
     },

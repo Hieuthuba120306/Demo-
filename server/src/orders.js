@@ -79,8 +79,6 @@ export async function checkout(
   resolveShipping,
 ) {
   const cod = body.paymentMethod === "COD";
-  if (cod && body.shippingMethod !== "MANUAL")
-    fail(422, "COD_SHIPPING_UNSUPPORTED", "COD áp dụng cho phương thức Cửa hàng giao hàng.");
   if (!cod && !config.sepayEnabled)
     fail(503, "PAYMENT_NOT_CONFIGURED", "Thanh toán SePay chưa được cấu hình.");
   return transaction(pool, async (client) => {

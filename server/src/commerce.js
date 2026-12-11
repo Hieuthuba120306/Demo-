@@ -43,9 +43,7 @@ const checkoutSchema = z
       .transform((v) => v.toUpperCase())
       .optional(),
     paymentMethod: z.enum(["COD", "SEPAY"]),
-    shippingMethod: z
-      .enum(["MANUAL", "GHN", "GHTK", "VIETTEL_POST"])
-      .default("MANUAL"),
+    shippingMethod: z.literal("GHN").default("GHN"),
     shippingQuoteId: uuid.optional(),
   })
   .strict();
@@ -60,13 +58,13 @@ export function commerceRoutes(
   pool,
   config,
   resolveShipping = async (_client, _userId, body) => {
-    if (body.shippingMethod !== "MANUAL")
+    if (body.shippingMethod !== "GHN")
       fail(
-        503,
-        "CARRIER_NOT_CONFIGURED",
-        "Hãng vận chuyển chưa được cấu hình.",
+        422,
+        "CARRIER_UNSUPPORTED",
+        "Cửa hàng hiện chỉ giao hàng qua GHN.",
       );
-    return { fee: config.manualShippingFee, carrier: "MANUAL" };
+    fail(503, "CARRIER_NOT_CONFIGURED", "GHN chưa được cấu hình.");
   },
 ) {
   const r = Router();
@@ -180,19 +178,42 @@ export function commerceRoutes(
     });
     ok(res, await getCart(pool, req.user.id));
   });
-  r.get("/addresses", async (req, res) =>
-    ok(
-      res,
-      (
-        await pool.query(
-          `SELECT id,user_id,address_type,recipient_name,phone,address_line,ward,province,
-                  country_code,carrier_codes,is_default,created_at,updated_at
-           FROM addresses WHERE user_id=? ORDER BY is_default DESC,created_at DESC`,
+  r.get("/addresses", async (req, res) => {
+    const rows = (
+      await pool.query(
+          `SELECT a.id,a.user_id,a.address_type,a.recipient_name,a.phone,a.address_line,a.ward,a.province,
+                  a.country_code,a.carrier_codes,a.is_default,a.created_at,a.updated_at,
+                  EXISTS(SELECT 1 FROM orders o WHERE o.user_id=a.user_id
+                    AND JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.recipient_name'))=a.recipient_name
+                    AND JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.phone'))=a.phone
+                    AND JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.address_line'))=a.address_line
+                    AND JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.ward'))=a.ward
+                    AND JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.province'))=a.province) AS used_in_order
+           FROM addresses a WHERE a.user_id=? ORDER BY a.is_default DESC,a.created_at DESC`,
           [req.user.id],
-        )
-      ).rows,
-    ),
-  );
+      )
+    ).rows;
+    // Old checkout versions could save the same address repeatedly. Keep the
+    // default/newest copy in the response so every address screen stays tidy.
+    const seen = new Set();
+    const unique = rows.filter((address) => {
+      const key = [
+        address.address_type,
+        address.recipient_name,
+        address.phone,
+        address.address_line,
+        address.ward,
+        address.province,
+        address.country_code,
+      ]
+        .map((value) => String(value || "").trim().toLocaleLowerCase())
+        .join("\u0000");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    ok(res, unique);
+  });
   r.post("/addresses", async (req, res) => {
     const b = addressSchema.parse(req.body);
     const created = await transaction(pool, async (client) => {
@@ -201,6 +222,24 @@ export function commerceRoutes(
         "SELECT id FROM addresses WHERE default_shipping_owner=?",
         [req.user.id],
       );
+      const duplicate = await client.query(
+        `SELECT * FROM addresses WHERE user_id=? AND address_type='SHIPPING'
+          AND LOWER(TRIM(recipient_name))=LOWER(TRIM(?))
+          AND phone=? AND LOWER(TRIM(address_line))=LOWER(TRIM(?))
+          AND LOWER(TRIM(ward))=LOWER(TRIM(?))
+          AND LOWER(TRIM(province))=LOWER(TRIM(?))
+          AND country_code=? ORDER BY is_default DESC,created_at DESC LIMIT 1`,
+        [
+          req.user.id,
+          b.recipientName,
+          b.phone,
+          b.addressLine,
+          b.ward,
+          b.province,
+          b.countryCode,
+        ],
+      );
+      if (duplicate.rowCount) return duplicate.rows[0];
       return (
         await insertReturning(
           client,

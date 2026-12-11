@@ -1,0 +1,506 @@
+[
+  {
+    "slug": "animal-memory",
+    "weight": 450,
+    "length": 24,
+    "width": 18,
+    "height": 5
+  },
+  {
+    "slug": "art-set",
+    "weight": 900,
+    "length": 33,
+    "width": 25,
+    "height": 8
+  },
+  {
+    "slug": "aurora-color-slider",
+    "weight": 900,
+    "length": 30,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "aurora-station-combo",
+    "weight": 2200,
+    "length": 40,
+    "width": 30,
+    "height": 18
+  },
+  {
+    "slug": "balance-tower",
+    "weight": 1000,
+    "length": 30,
+    "width": 10,
+    "height": 8
+  },
+  {
+    "slug": "bead-jewelry",
+    "weight": 300,
+    "length": 20,
+    "width": 15,
+    "height": 4
+  },
+  {
+    "slug": "board-game",
+    "weight": 700,
+    "length": 28,
+    "width": 22,
+    "height": 6
+  },
+  {
+    "slug": "christmas-gift-delivery",
+    "weight": 700,
+    "length": 28,
+    "width": 22,
+    "height": 6
+  },
+  {
+    "slug": "christmas-village-craft",
+    "weight": 600,
+    "length": 30,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "classic-wooden-abacus",
+    "weight": 1000,
+    "length": 32,
+    "width": 25,
+    "height": 10
+  },
+  {
+    "slug": "clay-set",
+    "weight": 900,
+    "length": 25,
+    "width": 20,
+    "height": 7
+  },
+  {
+    "slug": "cloth-doctor-kit",
+    "weight": 800,
+    "length": 30,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "cutting-veggies-set",
+    "weight": 800,
+    "length": 30,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "doctor-kit",
+    "weight": 800,
+    "length": 28,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "forest-animals-set",
+    "weight": 1400,
+    "length": 30,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "geometric-mosaic-puzzle",
+    "weight": 1200,
+    "length": 30,
+    "width": 25,
+    "height": 8
+  },
+  {
+    "slug": "geometric-pyramid-tower",
+    "weight": 1400,
+    "length": 35,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "geometric-solids",
+    "weight": 650,
+    "length": 24,
+    "width": 18,
+    "height": 8
+  },
+  {
+    "slug": "gingerbread-cookie-craft",
+    "weight": 500,
+    "length": 25,
+    "width": 20,
+    "height": 5
+  },
+  {
+    "slug": "gingerbread-kitchen-scale",
+    "weight": 1000,
+    "length": 28,
+    "width": 22,
+    "height": 10
+  },
+  {
+    "slug": "gingerbread-order-game",
+    "weight": 650,
+    "length": 28,
+    "width": 22,
+    "height": 6
+  },
+  {
+    "slug": "gingerbread-workshop-combo",
+    "weight": 2500,
+    "length": 40,
+    "width": 30,
+    "height": 20
+  },
+  {
+    "slug": "grocery-store",
+    "weight": 2200,
+    "length": 40,
+    "width": 30,
+    "height": 18
+  },
+  {
+    "slug": "junior-workbench-set",
+    "weight": 2500,
+    "length": 45,
+    "width": 30,
+    "height": 18
+  },
+  {
+    "slug": "letter-logic",
+    "weight": 500,
+    "length": 25,
+    "width": 20,
+    "height": 5
+  },
+  {
+    "slug": "ludo-game",
+    "weight": 600,
+    "length": 28,
+    "width": 22,
+    "height": 6
+  },
+  {
+    "slug": "magnetic-tiles",
+    "weight": 1200,
+    "length": 30,
+    "width": 25,
+    "height": 8
+  },
+  {
+    "slug": "marble-run",
+    "weight": 1800,
+    "length": 40,
+    "width": 30,
+    "height": 15
+  },
+  {
+    "slug": "math-market",
+    "weight": 700,
+    "length": 28,
+    "width": 22,
+    "height": 6
+  },
+  {
+    "slug": "nesting-cubes-set",
+    "weight": 1300,
+    "length": 25,
+    "width": 20,
+    "height": 12
+  },
+  {
+    "slug": "nesting-matryoshka-dolls",
+    "weight": 900,
+    "length": 25,
+    "width": 18,
+    "height": 12
+  },
+  {
+    "slug": "north-pole-post-combo",
+    "weight": 2500,
+    "length": 40,
+    "width": 30,
+    "height": 20
+  },
+  {
+    "slug": "organic-teddy-bear",
+    "weight": 700,
+    "length": 30,
+    "width": 20,
+    "height": 15
+  },
+  {
+    "slug": "origami-set",
+    "weight": 350,
+    "length": 25,
+    "width": 18,
+    "height": 4
+  },
+  {
+    "slug": "picture-domino",
+    "weight": 650,
+    "length": 25,
+    "width": 20,
+    "height": 6
+  },
+  {
+    "slug": "play-kitchen",
+    "weight": 3000,
+    "length": 45,
+    "width": 30,
+    "height": 18
+  },
+  {
+    "slug": "pull-along-puppy",
+    "weight": 800,
+    "length": 25,
+    "width": 18,
+    "height": 12
+  },
+  {
+    "slug": "rainbow-stacker",
+    "weight": 1600,
+    "length": 32,
+    "width": 22,
+    "height": 10
+  },
+  {
+    "slug": "rc-car",
+    "weight": 1100,
+    "length": 35,
+    "width": 25,
+    "height": 10
+  },
+  {
+    "slug": "robot-stem",
+    "weight": 1200,
+    "length": 35,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "santa-gift-cableway",
+    "weight": 1500,
+    "length": 38,
+    "width": 28,
+    "height": 12
+  },
+  {
+    "slug": "science-kit",
+    "weight": 1000,
+    "length": 30,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "sensory-busy-board",
+    "weight": 1300,
+    "length": 35,
+    "width": 25,
+    "height": 6
+  },
+  {
+    "slug": "shape-sorter-cube",
+    "weight": 1000,
+    "length": 22,
+    "width": 22,
+    "height": 22
+  },
+  {
+    "slug": "soft-cloth-book",
+    "weight": 350,
+    "length": 25,
+    "width": 20,
+    "height": 5
+  },
+  {
+    "slug": "solar-rover",
+    "weight": 900,
+    "length": 30,
+    "width": 22,
+    "height": 8
+  },
+  {
+    "slug": "space-puzzle",
+    "weight": 500,
+    "length": 30,
+    "width": 22,
+    "height": 5
+  },
+  {
+    "slug": "star-shadow-lantern",
+    "weight": 800,
+    "length": 25,
+    "width": 20,
+    "height": 8
+  },
+  {
+    "slug": "stencil-art",
+    "weight": 400,
+    "length": 30,
+    "width": 22,
+    "height": 4
+  },
+  {
+    "slug": "tangram",
+    "weight": 500,
+    "length": 25,
+    "width": 20,
+    "height": 5
+  },
+  {
+    "slug": "tea-party",
+    "weight": 1400,
+    "length": 32,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "tool-workbench",
+    "weight": 3500,
+    "length": 50,
+    "width": 35,
+    "height": 18
+  },
+  {
+    "slug": "vet-clinic",
+    "weight": 1000,
+    "length": 32,
+    "width": 22,
+    "height": 12
+  },
+  {
+    "slug": "volcano-kit",
+    "weight": 1200,
+    "length": 30,
+    "width": 22,
+    "height": 10
+  },
+  {
+    "slug": "weaving-loom",
+    "weight": 900,
+    "length": 30,
+    "width": 25,
+    "height": 8
+  },
+  {
+    "slug": "winter-constellation-board",
+    "weight": 600,
+    "length": 30,
+    "width": 22,
+    "height": 5
+  },
+  {
+    "slug": "wire-bead-maze",
+    "weight": 1400,
+    "length": 30,
+    "width": 25,
+    "height": 20
+  },
+  {
+    "slug": "wooden-activity-cube",
+    "weight": 1800,
+    "length": 30,
+    "width": 30,
+    "height": 30
+  },
+  {
+    "slug": "wooden-balance-scale",
+    "weight": 1000,
+    "length": 28,
+    "width": 22,
+    "height": 12
+  },
+  {
+    "slug": "wooden-ball-run",
+    "weight": 2500,
+    "length": 42,
+    "width": 32,
+    "height": 16
+  },
+  {
+    "slug": "wooden-blocks",
+    "weight": 2000,
+    "length": 35,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "wooden-bowling-set",
+    "weight": 1500,
+    "length": 35,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "wooden-car-set",
+    "weight": 800,
+    "length": 28,
+    "width": 20,
+    "height": 8
+  },
+  {
+    "slug": "wooden-dollhouse-set",
+    "weight": 3500,
+    "length": 45,
+    "width": 35,
+    "height": 20
+  },
+  {
+    "slug": "wooden-lacing-beads",
+    "weight": 400,
+    "length": 22,
+    "width": 18,
+    "height": 5
+  },
+  {
+    "slug": "wooden-learning-clock",
+    "weight": 800,
+    "length": 28,
+    "width": 25,
+    "height": 8
+  },
+  {
+    "slug": "wooden-music-band",
+    "weight": 1200,
+    "length": 32,
+    "width": 25,
+    "height": 10
+  },
+  {
+    "slug": "wooden-pounding-bench",
+    "weight": 1600,
+    "length": 32,
+    "width": 25,
+    "height": 12
+  },
+  {
+    "slug": "wooden-toaster-playset",
+    "weight": 900,
+    "length": 28,
+    "width": 22,
+    "height": 10
+  },
+  {
+    "slug": "wooden-toy-camera",
+    "weight": 450,
+    "length": 20,
+    "width": 18,
+    "height": 8
+  },
+  {
+    "slug": "wooden-train-set",
+    "weight": 1400,
+    "length": 35,
+    "width": 25,
+    "height": 10
+  },
+  {
+    "slug": "wooden-xylophone",
+    "weight": 900,
+    "length": 32,
+    "width": 22,
+    "height": 8
+  }
+]

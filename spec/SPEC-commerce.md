@@ -76,5 +76,5 @@ Kiểm tra quyền sở hữu ở tất cả endpoint Customer, kể cả paymen
 
 ## Ranh giới và câu hỏi
 
-Đã chốt SePay VietQR, MANUAL + GHN + GHTK + Viettel Post. Adapter đã có; chưa có credential
-để kiểm thử với nhà cung cấp. Chi tiết API/config hiện hành ở docs/api.md, sepay.md, shipping.md.
+Đã chốt SePay VietQR và GHN là đơn vị vận chuyển duy nhất. Cần credential GHN để kiểm thử
+với nhà cung cấp. Chi tiết API/config hiện hành ở docs/api.md, sepay.md, shipping.md.

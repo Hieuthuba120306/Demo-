@@ -2,8 +2,8 @@
 
 Trạng thái: Người dùng đã duyệt phạm vi và thứ tự module ngày 2026-12-09.
 
-Công nghệ đã chốt: Express, MySQL. Tích hợp SePay VietQR; vận chuyển MANUAL + GHN + GHTK + VIETTEL_POST.
-Mã nguồn đã triển khai; chưa nghiệm thu trên tài khoản nhà cung cấp thật.
+Công nghệ đã chốt: Express, MySQL. Tích hợp SePay VietQR; vận chuyển qua GHN.
+Mã nguồn đã triển khai; GHN cần credential trước khi nghiệm thu với nhà cung cấp thật.
 Đặc tả module: `SPEC-data-model.md`, `SPEC-api-core.md`, `SPEC-identity.md`,
 `SPEC-catalogue.md`, `SPEC-commerce.md`, `SPEC-frontend-integration.md`.
 Quy ước chung: `common.md`. Thiết kế dữ liệu: `../docs/database-design.md`.
@@ -53,7 +53,7 @@ Thứ tự xây dựng: data-model → api-core → identity → catalogue → c
 
 1. Express + MySQL; `mysql2/promise` và SQL migration. Node.js 24, MySQL 8.4 LTS trong Docker.
 2. SePay VietQR; webhook HMAC-SHA256 hoặc API key có cấu hình. Chưa có credential/URL live.
-3. Giao hàng thủ công và ba adapter GHN/GHTK/Viettel Post; tắt riêng từng hãng đến khi cấu hình.
+3. Chỉ dùng GHN; báo giá, phí giao hàng và đồng bộ trạng thái vận đơn qua GHN.
 4. Bao gồm UI Customer tối thiểu và API Admin; dashboard Admin đầy đủ chưa nằm trong V1.
 
 ## Đầu ra
