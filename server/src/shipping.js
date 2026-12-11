@@ -451,7 +451,8 @@ export function shippingRoutes(pool, config, carriers, shipping) {
     ok(res, {
       user: req.user ?? null,
       csrfToken: req.csrfToken ?? null,
-      sepayEnabled: config.sepayEnabled,
+      sepayEnabled: config.sepayEnabled || Boolean(config.sepaySandboxEnabled),
+      sepaySandboxEnabled: Boolean(config.sepaySandboxEnabled),
       manualShippingFee: config.manualShippingFee,
       shippingMethods: ["MANUAL", "GHN", "GHTK", "VIETTEL_POST"].map(
         (code) => ({

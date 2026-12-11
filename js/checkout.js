@@ -56,7 +56,9 @@
     form.querySelector("[data-order-fields]").disabled = Boolean(pendingIntent);
     form.querySelector("[type=submit]").textContent = pendingIntent
       ? "Kiểm tra đơn đã gửi"
-      : "Đặt hàng và thanh toán VietQR";
+      : api.shop.sepaySandboxEnabled
+        ? "Đặt hàng và thanh toán Sandbox"
+        : "Đặt hàng và thanh toán VietQR";
   }
   function addressBody() {
     var external = ["GHN", "VIETTEL_POST"].includes(method.value);
