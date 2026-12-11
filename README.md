@@ -15,18 +15,29 @@ Vue; backend Express 5 và MySQL 8.4 LTS. Có API sản phẩm, giỏ hàng, đ�
 
 ## Chạy website đầy đủ
 
-Xem [hướng dẫn môi trường và chạy backend](docs/backend-setup.md). Trên máy đã có `.env`:
+Chỉ cần cài và mở Docker Desktop (Windows/macOS) hoặc Docker Engine kèm Compose
+(Linux), Docker Compose từ 2.24 trở lên. Trong thư mục source chạy:
 
 ```bash
-npm ci
-docker compose up -d db
-npm run db:migrate
-npm run db:seed
-npm run dev
+docker compose up --build -d
 ```
 
-Mở **http://localhost:4180**. Tạo Admin qua `npm run admin:create` trong terminal tương tác.
-Không có mật khẩu Admin mặc định. `.env.example` mô tả cấu hình; không commit `.env`.
+Mở **http://localhost:4180** sau khi khởi tạo xong. Không cần `.env`, Node.js hay MySQL
+trên máy. Docker tự tạo mật khẩu ngẫu nhiên, tạo database, migrate và seed danh mục;
+các lần chạy sau giữ nguyên dữ liệu và tồn kho.
+
+```bash
+docker compose ps
+docker compose logs --tail=100 app
+docker compose down
+```
+
+`down` giữ dữ liệu trong volume. Không thêm `-v` nếu muốn giữ database và mật khẩu.
+Tạo Admin bằng `docker compose exec app node server/scripts/docker-start.js admin`
+trong terminal tương tác; không có tài khoản Admin mặc định.
+
+Xem [hướng dẫn Docker, cấu hình tùy chọn và chạy Node trực tiếp](docs/backend-setup.md).
+`.env.example` mô tả cấu hình tùy chọn; không commit `.env`.
 
 SePay và từng hãng vận chuyển mặc định tắt đến khi điền credential hợp lệ. Xem
 [SePay](docs/sepay.md), [vận chuyển](docs/shipping.md) và [API](docs/api.md).
