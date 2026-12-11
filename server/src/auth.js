@@ -9,6 +9,7 @@ import {
   randomToken,
   digest,
   equalSecret,
+  validRequestOrigin,
 } from "./security.js";
 import {
   fail,
@@ -124,7 +125,7 @@ export function sessionMiddleware(pool, config) {
       }
     }
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
-      if (req.headers.origin !== config.appOrigin)
+      if (!validRequestOrigin(req.headers.origin, config))
         fail(403, "INVALID_ORIGIN", "Nguồn yêu cầu không hợp lệ.");
       if (req.user && !equalSecret(req.headers["x-csrf-token"], req.csrfToken))
         fail(
@@ -164,6 +165,22 @@ export async function rateLimit(pool, config, scope, identity, limit) {
       "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau 15 phút.",
     );
 }
+async function initialShippingAddress(client, userId, name, phone, address) {
+  const existing = await client.query(
+    "SELECT id FROM addresses WHERE user_id=? AND address_type='SHIPPING' LIMIT 1",
+    [userId],
+  );
+  if (existing.rowCount) return;
+  await insertReturning(
+    client,
+    "addresses",
+    "user_id,address_type,recipient_name,phone,address_line,ward,province,country_code,is_default",
+    "?,'SHIPPING',?,?,?,?,?,?,TRUE",
+    [userId, name, phone, address.addressLine, address.ward, address.province, address.country],
+    "id",
+  );
+}
+
 export function authRoutes(pool, config) {
   const router = Router();
   // Dummy valid hash keeps the expensive verification path for unknown emails too.
@@ -213,6 +230,7 @@ export function authRoutes(pool, config) {
         ],
         "id",
       );
+      await initialShippingAddress(client, created.id, name, body.phone, address);
       return publicUser(created);
     });
     ok(res, user, 201);
@@ -300,6 +318,7 @@ export function authRoutes(pool, config) {
           [req.user.id, ...values],
           "id",
         );
+      await initialShippingAddress(client, req.user.id, name, body.phone, address);
       return (
         await client.query("SELECT * FROM users WHERE id=?", [req.user.id])
       ).rows[0];

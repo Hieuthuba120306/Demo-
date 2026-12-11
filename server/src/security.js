@@ -11,6 +11,24 @@ const scryptOptions = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 export const randomToken = () => randomBytes(32).toString("hex");
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
+export function validRequestOrigin(origin, config) {
+  if (origin === config.appOrigin) return true;
+  if (config.nodeEnv !== "development") return false;
+  try {
+    const incoming = new URL(origin);
+    const configured = new URL(config.appOrigin);
+    const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
+    return (
+      incoming.origin === origin &&
+      loopback.has(incoming.hostname) &&
+      loopback.has(configured.hostname) &&
+      incoming.protocol === configured.protocol &&
+      incoming.port === configured.port
+    );
+  } catch {
+    return false;
+  }
+}
 export function equalSecret(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;
   const x = Buffer.from(a),
