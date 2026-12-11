@@ -53,10 +53,14 @@ test("an offline gift receives a server voucher on reconnect and is usable at ch
     await page.getByRole("button", { name: "Thêm vào giỏ hàng", exact: true }).click();
     await expect(page.locator("[data-cart-count]").first()).toHaveText("1");
     await page.goto("/checkout.html");
-    await expect(page.locator("[name=voucherCode]")).toHaveValue(state.result.code);
+    const voucherSelect = page.getByLabel("Thêm mã giảm giá");
+    await expect(voucherSelect.locator("option", { hasText: "Giảm " + state.result.percent + "%" })).toHaveCount(1);
+    await voucherSelect.selectOption(state.result.code);
     const product = (await (await page.request.get("/api/v1/products/marble-run")).json()).data;
     const discount = Math.floor(product.price * state.result.percent / 100);
-    await expect(page.locator("[data-checkout-summary]")).toContainText("Giảm giá: " + new Intl.NumberFormat("vi-VN").format(discount) + "đ");
+    const savings = page.locator(".checkout-savings");
+    await expect(savings).toContainText("Giảm " + state.result.percent + "%");
+    await expect(savings).toContainText("−" + new Intl.NumberFormat("vi-VN").format(discount) + "đ");
   } finally {
     await pool.end();
   }

@@ -77,7 +77,8 @@
     }
     lastSnapshot = snapshot;
     root.textContent = "";
-    document.querySelector("h1").textContent = "Chi tiết đơn hàng";
+    const qrPage = new URLSearchParams(location.search).get("payment") === "qr" && order.payment.method !== "COD";
+    document.querySelector("h1").textContent = qrPage ? "Thanh toán QR Banking" : "Chi tiết đơn hàng";
     var panel = ui.el("section", undefined, "commerce-card");
     const canReview = order.status === "DELIVERED" && order.items.length > 0;
     const singleReview = canReview && order.items.length === 1;
@@ -88,7 +89,8 @@
     panel.append(header);
     panel.append(
       field("Trạng thái đơn hàng", ui.orderStatus(order.status)),
-      field("Thanh toán", ui.status(order.payment.status)),
+      field("Thanh toán", order.payment.method === "COD" && order.payment.status === "PENDING"
+        ? "Thanh toán khi nhận hàng (COD)" : ui.status(order.payment.status)),
       field("Giao hàng", ui.carrier(order.shippingMethod)),
     );
     var address = order.shippingAddress;
@@ -121,6 +123,7 @@
       if (canReview && !singleReview) row.append(reviewLink(item));
       orderProducts.appendChild(row);
     });
+    if (qrPage && !canReview) orderProducts.prepend(ui.el("h3", "Sản phẩm trong đơn"));
     panel.appendChild(orderProducts);
     panel.append(
       field("Giảm giá", ui.money(order.discountAmount)),
@@ -137,7 +140,11 @@
               : ""),
         ),
       );
-    root.appendChild(panel);
+    const content = qrPage && order.payment.qrUrl
+      ? ui.el("div", undefined, "commerce-grid qr-payment-layout")
+      : root;
+    if (content !== root) root.append(content);
+    content.append(panel);
     if (order.payment.qrUrl) {
       var payment = ui.el("section", undefined, "commerce-card payment-panel");
       payment.appendChild(ui.el("h2", "Quét VietQR để thanh toán"));
@@ -159,7 +166,7 @@
           "Vui lòng chuyển đúng số tiền và nội dung. Trạng thái tự cập nhật sau khi ngân hàng xác nhận.",
         ),
       );
-      root.appendChild(payment);
+      content.append(payment);
     }
     if (orderProducts.id && location.hash === "#order-review") {
       orderProducts.focus();

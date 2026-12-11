@@ -4,6 +4,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { transaction } from "./db.js";
 import { getCart } from "./cart.js";
+import { codGateway } from "./orders.js";
 import { digest, equalSecret } from "./security.js";
 import {
   ok,
@@ -189,8 +190,8 @@ export function createShipping(pool, config, carriers) {
         if (!order) notFound();
         const paid = (
           await c.query(
-            "SELECT 1 FROM payments WHERE order_id=? AND status='PAID'",
-            [orderId],
+            "SELECT 1 FROM payments WHERE order_id=? AND (status='PAID' OR (gateway=? AND status='PENDING' AND ?='MANUAL'))",
+            [orderId, codGateway, body.carrier],
           )
         ).rowCount;
         if (!paid || !["CONFIRMED", "PROCESSING"].includes(order.status))
@@ -311,6 +312,16 @@ export function createShipping(pool, config, carriers) {
           !allowed[s.status]?.includes(body.status)
         )
           fail(409, "INVALID_TRANSITION", "Trạng thái giao hàng không hợp lệ.");
+        if (body.status === "DELIVERED") {
+          const { rows: [payment] } = await c.query(
+            "SELECT id FROM payments WHERE order_id=? AND gateway=? AND status='PENDING' FOR UPDATE",
+            [orderId, codGateway],
+          );
+          if (payment) {
+            if (!body.codCollected) fail(409, "COD_NOT_COLLECTED", "Xác nhận đã thu tiền cho đơn COD.");
+            await c.query("UPDATE payments SET status='PAID',paid_at=NOW(3) WHERE id=?", [payment.id]);
+          }
+        }
         return applyState(c, s, body.status, "MANUAL");
       });
     },
@@ -487,7 +498,7 @@ export function shippingRoutes(pool, config, carriers, shipping) {
   });
   r.patch("/admin/orders/:id/shipment", requireAdmin, async (req, res) => {
     const b = z
-      .object({ status: z.enum(["SHIPPED", "DELIVERED"]) })
+      .object({ status: z.enum(["SHIPPED", "DELIVERED"]), codCollected: z.boolean().optional() })
       .strict()
       .parse(req.body);
     ok(res, await shipping.manualUpdate(uuid.parse(req.params.id), b));

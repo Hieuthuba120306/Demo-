@@ -15,13 +15,20 @@
   });
   var form = document.querySelector("[data-checkout-form]"),
     method = form.elements.shippingMethod;
-  var summary = document.querySelector("[data-checkout-summary]"),
+  const payment = form.elements.paymentMethod;
+  const voucherSelect = form.elements.voucherCode;
+  const voucherStatus = document.getElementById("checkout-voucher-status");
+  const paymentNote = document.querySelector("[data-payment-note]");
+  var summary = document.querySelector("[data-checkout-totals]"),
+    summaryItems = document.querySelector("[data-checkout-items]"),
     addressId = null,
     savedSignature = null,
     quote = null,
     addresses = [],
     submitting = false,
-    voucherRequest = 0;
+    voucherRequest = 0,
+    appliedVoucher = null,
+    checkingVoucher = false;
   var cart = await api.refreshCart(),
     discount = 0;
   var addressSelect = form.elements.savedAddress,
@@ -40,34 +47,67 @@
     return result.data.discount;
   }
 
-  if (cart.items.length && !pendingIntent) {
-    try {
-      const voucherInput = form.elements.voucherCode;
-      // Ưu tiên mã người dùng chọn trong tài khoản, rồi mã vừa bốc, rồi mã còn hạn mới nhất.
-      const giftCode = api.customer?.selectedGift() ||
-        sessionStorage.getItem("wonderlab.christmas.voucher") ||
-        api.customer?.gifts.find((gift) => gift.available)?.code;
-      if (!voucherInput.value && /^XMAS-[A-F0-9]{32}$/.test(giftCode || "")) {
-        const giftDiscount = await previewVoucher(giftCode);
-        if (!voucherInput.value) {
-          voucherInput.value = giftCode;
-          discount = giftDiscount;
-        }
-      }
-    } catch {
-      // Expired or reserved gifts must not block checkout.
+  function voucherLabel(gift) {
+    return "Giảm " + (gift.discountType === "PERCENT"
+      ? gift.discountValue + "%"
+      : ui.money(gift.discountValue));
+  }
+
+  function refreshVoucherOptions() {
+    const selected = voucherSelect.value;
+    const gifts = (api.customer?.gifts || []).filter((gift) => gift.available);
+    voucherSelect.replaceChildren(new Option(
+      gifts.length ? "Không áp dụng mã" : "Bạn chưa có mã giảm giá khả dụng",
+      "",
+    ));
+    for (const gift of gifts) {
+      const option = new Option(voucherLabel(gift) + " · …" + gift.code.slice(-4), gift.code);
+      option.dataset.label = voucherLabel(gift);
+      voucherSelect.add(option);
     }
+    if (gifts.some((gift) => gift.code === selected)) voucherSelect.value = selected;
+    else if (selected && !pendingIntent && !submitting) updateDiscount();
+    lockPendingIntent();
+  }
+
+  async function updateDiscount() {
+    const request = ++voucherRequest;
+    const code = voucherSelect.value;
+    appliedVoucher = null;
+    discount = 0;
+    checkingVoucher = Boolean(code && cart.items.length);
+    voucherStatus.textContent = checkingVoucher ? "Đang kiểm tra ưu đãi…" : "";
+    paintSummary();
+    if (!checkingVoucher) return;
+    try {
+      const amount = await previewVoucher(code);
+      if (request !== voucherRequest) return;
+      appliedVoucher = code;
+      discount = amount;
+      voucherStatus.textContent = "";
+    } catch (error) {
+      if (request === voucherRequest) voucherStatus.textContent = error.message;
+    } finally {
+      if (request === voucherRequest) {
+        checkingVoucher = false;
+        paintSummary();
+      }
+    }
+  }
+
+  function availablePayment() {
+    return payment.value === "COD" ? method.value === "MANUAL" : Boolean(api.shop.sepayEnabled);
   }
 
   function lockPendingIntent() {
     form.querySelector("[data-order-fields]").disabled =
       Boolean(pendingIntent) || submitting;
+    voucherSelect.disabled = submitting || Boolean(pendingIntent) || voucherSelect.options.length <= 1;
     var button = form.querySelector("[type=submit]");
     button.disabled =
       submitting ||
-      !api.shop.sepayEnabled ||
       (!pendingIntent &&
-        (!cart.items.length ||
+        (checkingVoucher || (voucherSelect.value && !appliedVoucher) || !availablePayment() || !cart.items.length ||
           cart.items.some(function (item) {
             return (
               item.isActive === false ||
@@ -75,9 +115,11 @@
               item.stock < item.quantity
             );
           })));
-    button.textContent = pendingIntent
-      ? "Kiểm tra đơn đã gửi"
-      : "Đặt hàng và thanh toán VietQR";
+    button.textContent = submitting ? "Đang đặt hàng…" : "Đặt hàng";
+    paymentNote.hidden = availablePayment();
+    paymentNote.textContent = payment.value === "COD"
+      ? "COD áp dụng cho phương thức Cửa hàng giao hàng."
+      : "QR Banking chưa được cấu hình trên bản local. Bạn có thể chọn COD.";
   }
   function addressBody() {
     var external = ["GHN", "VIETTEL_POST"].includes(method.value);
@@ -118,30 +160,29 @@
   function paintSummary() {
     form.hidden = !cart.items.length && !pendingIntent;
     summary.textContent = "";
+    summaryItems.textContent = "";
     if (!cart.items.length)
-      summary.appendChild(
+      summaryItems.appendChild(
         ui.el(
           "p",
           "Giỏ hàng đang trống. Hãy chọn sản phẩm trước khi đặt hàng.",
         ),
       );
     cart.items.forEach(function (item) {
-      summary.appendChild(
-        ui.el(
-          "p",
-          item.name +
-            " × " +
-            item.quantity +
-            " — " +
-            ui.money(item.price * item.quantity),
-        ),
+      const row = ui.el("div", undefined, "checkout-product");
+      const information = ui.el("div");
+      information.append(
+        ui.el("strong", item.name),
+        ui.el("p", "Số lượng: " + item.quantity + " · " + ui.money(item.price * item.quantity)),
       );
+      row.append(ui.orderImage(item.image), information);
+      summaryItems.append(row);
       if (
         item.isActive === false ||
         item.categoryActive === false ||
         item.stock < item.quantity
       )
-        summary.appendChild(
+        summaryItems.appendChild(
           ui.el(
             "p",
             "Sản phẩm ngừng bán hoặc không đủ tồn kho. Vui lòng chỉnh sửa giỏ hàng.",
@@ -150,7 +191,10 @@
         );
     });
     summary.appendChild(ui.el("p", "Tạm tính: " + ui.money(cart.subtotal)));
-    summary.appendChild(ui.el("p", "Giảm giá: " + ui.money(discount)));
+    const saved = ui.el("p", undefined, "checkout-savings");
+    const discountLabel = appliedVoucher && voucherSelect.selectedOptions[0]?.dataset.label;
+    saved.append(ui.el("strong", discountLabel || "Giảm giá"), ui.el("strong", discount ? "−" + ui.money(discount) : ui.money(0)));
+    summary.append(saved);
     var fee =
       method.value === "MANUAL"
         ? api.shop.manualShippingFee
@@ -330,39 +374,14 @@
         button.disabled = false;
       }
     });
-  document
-    .querySelector("[data-preview-voucher]")
-    .addEventListener("click", async function (event) {
-      var button = event.currentTarget;
-      var requestId = ++voucherRequest;
-      var code = form.elements.voucherCode.value.trim();
-      button.disabled = true;
-      discount = 0;
-      try {
-        var amount = await previewVoucher(code);
-        if (
-          requestId !== voucherRequest ||
-          code !== form.elements.voucherCode.value.trim()
-        )
-          return;
-        discount = amount;
-        ui.message("Voucher hợp lệ.");
-      } catch (error) {
-        if (requestId === voucherRequest) ui.message(error.message, true);
-      } finally {
-        paintSummary();
-        button.disabled = false;
-      }
-    });
-  form.elements.voucherCode.addEventListener("input", function () {
-    voucherRequest++;
-    discount = 0;
-    paintSummary();
-  });
+  voucherSelect.addEventListener("change", updateDiscount);
+  window.addEventListener("wonderlab:customer", refreshVoucherOptions);
+  form.querySelector(".checkout-payment-options").addEventListener("change", lockPendingIntent);
+  method.addEventListener("change", lockPendingIntent);
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (submitting || (!pendingIntent && !form.reportValidity())) return;
-    if (!pendingIntent && (!cart.items.length || !api.shop.sepayEnabled))
+    if (!pendingIntent && (!cart.items.length || !availablePayment() || checkingVoucher || (voucherSelect.value && !appliedVoucher)))
       return;
     submitting = true;
     lockPendingIntent();
@@ -378,11 +397,10 @@
           throw new Error("Vui lòng lấy phí giao hàng trước khi đặt hàng.");
         payload = {
           addressId: id,
-          paymentMethod: "SEPAY",
+          paymentMethod: payment.value,
           shippingMethod: method.value,
         };
-        if (form.elements.voucherCode.value.trim())
-          payload.voucherCode = form.elements.voucherCode.value.trim();
+        if (appliedVoucher) payload.voucherCode = appliedVoucher;
         if (quote) payload.shippingQuoteId = quote.id;
         pendingIntent = { key: crypto.randomUUID(), payload: payload };
         sessionStorage.setItem(intentStorageKey, JSON.stringify(pendingIntent));
@@ -398,13 +416,16 @@
       } catch (_) {}
       sessionStorage.removeItem(intentStorageKey);
       pendingIntent = null;
-      location.href = "orders.html?id=" + encodeURIComponent(order.id);
+      location.href = "orders.html?id=" + encodeURIComponent(order.id) +
+        (payload.paymentMethod === "SEPAY" ? "&payment=qr" : "");
     } catch (error) {
       // A network/5xx failure has an unknown outcome; keep its intent for a safe retry.
       if (error.status && error.status < 500) {
         sessionStorage.removeItem(intentStorageKey);
         pendingIntent = null;
         discount = 0;
+        appliedVoucher = null;
+        voucherSelect.value = "";
         quote = null;
         try {
           cart = await api.refreshCart();
@@ -428,6 +449,7 @@
     var items = api.cartItems().map(function (item) {
       return {
         name: item.name,
+        image: item.img,
         quantity: item.qty,
         price: item.price,
         stock: item.stock,
@@ -441,12 +463,10 @@
         return sum + item.price * item.quantity;
       }, 0),
     };
-    discount = 0;
-    voucherRequest++;
     quote = null;
-    paintSummary();
+    updateDiscount();
     ui.message(
-      "Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại tổng tiền, mã giảm giá và phí giao hàng.",
+      "Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại tổng tiền và phí giao hàng.",
     );
   });
   const defaultAddress = addresses.find((address) => address.isDefault);
@@ -466,10 +486,7 @@
     ui.message(
       "Có yêu cầu đặt hàng chưa rõ kết quả. Nhấn đặt hàng để kiểm tra lại an toàn.",
     );
-  if (!api.shop.sepayEnabled) {
-    form.querySelector("[type=submit]").disabled = true;
-    ui.message("Thanh toán đang được chuẩn bị. Vui lòng quay lại sau.");
-  }
+  refreshVoucherOptions();
 })().catch(function (error) {
   const ui = window.WonderlabUI;
   ui.message("Không thể tải thông tin đặt hàng: " + error.message, true);
