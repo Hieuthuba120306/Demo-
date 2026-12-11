@@ -7,7 +7,7 @@ await window.WonderlabAPI?.ready;
 const catalogue = window.WonderlabAPI?.online
   ? await window.WonderlabAPI.catalogue()
   : window.products || [];
-const products = catalogue.filter((product) => modelBySlug[product.id]);
+const products = catalogue.filter((product) => Object.hasOwn(modelBySlug, product.id));
 
 function createCard(product) {
   const detailUrl = `product-detail.html?sp=${encodeURIComponent(product.id)}&view=3d`;

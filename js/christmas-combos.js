@@ -8,7 +8,6 @@
     "gingerbread-workshop-combo",
     "aurora-station-combo",
   ];
-  const money = new Intl.NumberFormat("vi-VN");
   const api = window.WonderlabAPI;
   await api?.ready;
   let catalogue;
@@ -42,7 +41,7 @@
       [product.age, product.parts].filter(Boolean).join(" · ");
     card.querySelector(".p-card__title a").textContent = product.name;
     card.querySelector(".hot-card__summary").textContent = product.description;
-    card.querySelector(".price").textContent = money.format(product.price) + "đ";
+    window.renderCatalogueCard(card, product);
     card.querySelector("[data-add-to-cart]").setAttribute(
       "aria-label", "Thêm vào giỏ hàng: " + product.name
     );

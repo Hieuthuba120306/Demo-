@@ -1,387 +1,1209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tài khoản — WONDERLAB</title>
-<meta name="description" content="Tài khoản tại WONDERLAB.">
-<link rel="icon" href="assets/img/favicon.png" type="image/png">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/commerce.css">
-</head>
-<body>
-<a class="skip-link" href="#main">Bỏ qua điều hướng</a>
-<header class="site-head">
-<div class="container site-head__top">
-<a aria-label="WONDERLAB — trang chủ" class="brand" href="index.html">
-<video aria-label="WONDERLAB — Bé Khám Phá" autoplay="" class="brand__logo" loop="" muted="" playsinline="" poster="assets/img/logo-wonderlab.png" role="img">
-<source src="assets/img/video-logo.mp4" type="video/mp4"/>
-<img alt="WONDERLAB — Bé Khám Phá" src="assets/img/logo-wonderlab.png"/>
-</video>
-</a>
-<form action="products.html" class="search" data-search-form="" method="get" role="search">
-<label class="sr-only" for="q">Tìm sản phẩm</label>
-<input autocomplete="off" class="search__input" id="q" name="q" placeholder="Tìm bộ lắp ráp, xếp hình, thí nghiệm…" type="search"/>
-<button aria-label="Tìm sản phẩm" class="search__btn" type="submit">
-<svg aria-hidden="true" class="icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
-<circle cx="11" cy="11" r="7"></circle>
-<path d="m20 20-3.4-3.4"></path>
-</svg>
-</button>
-</form>
-<button aria-label="Mở giỏ hàng" class="cart-btn" data-cart-open="" type="button">
-<svg aria-hidden="true" class="icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24">
-<circle cx="9" cy="20" r="1.4"></circle>
-<circle cx="18" cy="20" r="1.4"></circle>
-<path d="M2.5 3.5h2.2l2.5 11.6a1.8 1.8 0 0 0 1.8 1.4h8.6a1.8 1.8 0 0 0 1.8-1.4L21 7H6"></path>
-</svg>
-<span class="cart-btn__count" data-cart-count="" hidden="">0</span>
-</button>
-</div>
-<div class="site-head__bar" data-nav-bar="">
-<div class="container site-head__nav-row">
-<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" data-nav-toggle="" type="button">
-<svg aria-hidden="true" class="icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24">
-<path d="M4 6h16M4 12h16M4 18h16"></path>
-</svg>
-<span>Menu</span>
-</button>
-<nav aria-label="Điều hướng chính" class="site-nav" id="site-nav">
-<a class="site-nav__link" href="index.html">Trang chủ</a>
-<a aria-current="page" class="site-nav__link" href="products.html">Sản phẩm</a>
-<a class="site-nav__link" href="3d-experience.html">Trải nghiệm 3D <span class="site-nav__new">NEW</span></a>
-<a class="site-nav__link" href="about.html">Giới thiệu</a>
-<a class="site-nav__link" href="blog.html">BLOG</a>
-</nav>
-</div>
-</div>
-</header>
-<main id="main" class="commerce-page"><div class="container"><h1>Tài khoản</h1><div data-page-message role="status" aria-live="polite" hidden></div>
-<div class="auth-shell" data-auth-forms>
-<div class="auth-tabs" role="tablist" aria-label="Đăng nhập hoặc đăng ký">
-<button class="auth-tab" id="tab-login" type="button" role="tab" aria-controls="panel-login" aria-selected="true" data-auth-tab="login">Đăng nhập</button>
-<button class="auth-tab" id="tab-register" type="button" role="tab" aria-controls="panel-register" aria-selected="false" tabindex="-1" data-auth-tab="register">Đăng ký</button>
-</div>
-<section class="commerce-card auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" data-auth-panel="login"><h2>Đăng nhập</h2>
-<button class="google-btn" type="button" data-google-auth><svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Đăng nhập với Google</span></button>
-<p class="auth-divider"><span>hoặc dùng email</span></p>
-<form class="commerce-form" method="post" data-login-form><fieldset class="commerce-form" data-auth-fields disabled>
-<div class="commerce-field"><label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
-<div class="commerce-field"><label for="login-password">Mật khẩu</label><input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128"></div>
-<button class="c-btn c-btn--primary" type="submit">Đăng nhập</button></fieldset></form>
-<p class="auth-switch">Chưa có tài khoản? <a href="#register" data-auth-switch="register">Đăng ký ngay</a></p></section>
-<section class="commerce-card auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" data-auth-panel="register" hidden><h2 data-register-title>Tạo tài khoản mới</h2>
-<p class="auth-intro" data-complete-intro hidden>Tài khoản của bạn còn thiếu thông tin. Vui lòng bổ sung số điện thoại, địa chỉ thanh toán và đồng ý với điều khoản để bắt đầu mua sắm.</p>
-<button class="google-btn" type="button" data-google-auth data-register-social><svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Đăng ký với Google</span></button>
-<p class="auth-divider" data-register-social><span>hoặc điền thông tin</span></p>
-<form class="commerce-form" method="post" data-register-form><fieldset class="commerce-form" data-auth-fields disabled>
-<h3 class="auth-section-title">Thông tin cá nhân</h3>
-<div class="auth-row">
-<div class="commerce-field"><label for="register-last-name">Họ và tên lót</label><input id="register-last-name" name="lastName" autocomplete="family-name" required maxlength="100" placeholder="Nguyễn Văn"></div>
-<div class="commerce-field"><label for="register-first-name">Tên</label><input id="register-first-name" name="firstName" autocomplete="given-name" required maxlength="50" placeholder="An"></div>
-</div>
-<div class="auth-row">
-<div class="commerce-field"><label for="register-email">Email</label><input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="ban@example.com"></div>
-<div class="commerce-field"><label for="register-phone">Số điện thoại</label><input id="register-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="13" pattern="(0|\+84)[0-9]{9,10}" placeholder="0912 345 678"><small class="auth-hint">Bắt đầu bằng 0 hoặc +84.</small></div>
-</div>
-<h3 class="auth-section-title">Địa chỉ thanh toán</h3>
-<div class="commerce-field"><label for="register-street">Địa chỉ đường</label><input id="register-street" name="addressLine" autocomplete="billing address-line1" required maxlength="200" placeholder="Số nhà, tên đường"></div>
-<div class="auth-row" data-vn-address>
-<div class="commerce-field"><label for="register-ward">Phường/Xã</label><div class="combo" data-combo="ward"><input id="register-ward" name="wardSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-ward-list" autocomplete="off" spellcheck="false" required placeholder="Chọn tỉnh/thành trước" disabled><svg aria-hidden="true" class="combo__icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></svg><ul class="combo__list" id="register-ward-list" role="listbox" aria-label="Phường/Xã" hidden></ul></div></div>
-<div class="commerce-field"><label for="register-province">Tỉnh/Thành phố</label><div class="combo" data-combo="province"><input id="register-province" name="provinceSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-province-list" autocomplete="off" spellcheck="false" required placeholder="Đang tải danh sách…"><svg aria-hidden="true" class="combo__icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></svg><ul class="combo__list" id="register-province-list" role="listbox" aria-label="Tỉnh/Thành phố" hidden></ul></div></div>
-</div>
-<div class="auth-row" data-intl-address hidden>
-<div class="commerce-field"><label for="register-ward-text">Phường/Xã (Quận/Huyện)</label><input id="register-ward-text" name="wardText" autocomplete="billing address-level2" maxlength="100" disabled></div>
-<div class="commerce-field"><label for="register-province-text">Tỉnh/Thành phố (Bang)</label><input id="register-province-text" name="provinceText" autocomplete="billing address-level1" maxlength="100" disabled></div>
-</div>
-<div class="commerce-field"><label for="register-country">Quốc gia</label><select id="register-country" name="country" autocomplete="billing country" required>
-<option value="VN" selected>Việt Nam</option>
-<option value="US">Hoa Kỳ</option>
-<option value="GB">Vương quốc Anh</option>
-<option value="JP">Nhật Bản</option>
-<option value="KR">Hàn Quốc</option>
-<option value="SG">Singapore</option>
-<option value="TH">Thái Lan</option>
-<option value="AU">Úc</option>
-<option value="FR">Pháp</option>
-<option value="DE">Đức</option>
-<option value="CN">Trung Quốc</option>
-<option value="CA">Canada</option>
-</select></div>
-<div class="commerce-form" data-password-section>
-<h3 class="auth-section-title">Mật khẩu</h3>
-<div class="commerce-field"><div class="auth-label-row"><label for="register-password">Mật khẩu</label><button class="auth-link-btn" type="button" data-suggest-password>Gợi ý mật khẩu mạnh</button></div>
-<div class="password-input"><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" aria-describedby="password-strength-text password-rules"><button class="password-toggle" type="button" data-toggle-password aria-controls="register-password register-password-confirm" aria-pressed="false">Hiện</button></div>
-<div class="password-meter" data-strength="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-<p class="password-strength-text" id="password-strength-text" data-strength-text aria-live="polite">Độ mạnh: chưa nhập</p>
-<ul class="password-rules" id="password-rules">
-<li data-rule="length">Ít nhất 12 ký tự</li>
-<li data-rule="case">Có chữ hoa và chữ thường</li>
-<li data-rule="digit">Có chữ số</li>
-<li data-rule="symbol">Có ký tự đặc biệt (!@#$…)</li>
-</ul>
-<p class="password-suggestion" data-password-suggestion hidden>Đã điền mật khẩu gợi ý: <code data-suggested-value></code>. Hãy lưu lại ở nơi an toàn.</p></div>
-<div class="commerce-field"><label for="register-password-confirm">Nhập lại mật khẩu</label><input id="register-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" required maxlength="128"><small class="auth-hint" data-confirm-hint aria-live="polite"></small></div>
-</div>
-<label class="auth-check"><input type="checkbox" name="acceptTerms" required> <span>Tôi đồng ý với các <button class="auth-terms-link" type="button" aria-haspopup="dialog" aria-controls="terms-dialog" data-open-terms>Điều khoản của WonderLab</button>.</span></label>
-<button class="c-btn c-btn--primary" type="submit" data-register-submit>Tạo tài khoản</button></fieldset></form>
-<p class="auth-switch" data-register-switch>Đã có tài khoản? <a href="#login" data-auth-switch="login">Đăng nhập</a></p></section></div>
-<div class="account-dashboard" data-profile hidden>
-<aside class="commerce-card account-sidebar">
-  <h2><span data-account-name></span></h2>
-  <p data-account-email></p>
-  <nav aria-label="Menu tài khoản">
-    <a href="#personal" data-account-tab="personal" aria-current="page">Thông tin cá nhân</a>
-    <a href="#orders" data-account-tab="orders">Đơn hàng</a>
-    <a href="#wishlist" data-account-tab="wishlist">Danh sách yêu thích</a>
-  </nav>
-</aside>
-<section class="commerce-card account-panel" data-account-panel="personal">
-<h2>Thông tin cá nhân</h2>
-<form data-personal-form class="account-section">
-  <div class="auth-row">
-    <label class="commerce-field">Họ và tên lót<input name="lastName" autocomplete="family-name" maxlength="100" required></label>
-    <label class="commerce-field">Tên<input name="firstName" autocomplete="given-name" maxlength="50" required></label>
-  </div>
-  <label class="commerce-field">Số điện thoại<input name="phone" type="tel" autocomplete="tel" required></label>
-  <button class="c-btn c-btn--primary" type="submit">Lưu thông tin</button>
-</form>
-<section class="account-section">
-  <h3>Địa chỉ giao hàng</h3>
-  <div data-address-list></div>
-  <div data-address-add-home>
-    <button class="c-btn c-btn--ghost" type="button" data-address-add>Thêm địa chỉ</button>
-  </div>
-  <form data-address-form hidden>
-    <div class="auth-row">
-      <label class="commerce-field">Người nhận<input name="recipientName" maxlength="100" required></label>
-      <label class="commerce-field">Số điện thoại<input name="phone" type="tel" autocomplete="shipping tel" required></label>
-    </div>
-    <label class="commerce-field">Số nhà và tên đường<input name="addressLine" autocomplete="shipping address-line1" maxlength="200" required></label>
-    <div class="auth-row">
-      <label class="commerce-field">Phường/Xã<input name="ward" autocomplete="shipping address-level2" maxlength="100" required></label>
-      <label class="commerce-field">Tỉnh/Thành phố<input name="province" autocomplete="shipping address-level1" maxlength="100" required></label>
-    </div>
-    <div class="commerce-actions">
-      <button class="c-btn c-btn--primary" type="submit">Lưu địa chỉ</button>
-      <button class="c-btn c-btn--ghost" type="button" data-address-cancel>Hủy</button>
-    </div>
-  </form>
-</section>
-<section class="account-section">
-  <h3>Sản phẩm đã xem</h3>
-  <div data-recent-products></div>
-</section>
-</section>
-<section class="commerce-card account-panel" data-account-panel="orders" hidden>
-  <h2>Đơn hàng của tôi</h2>
-  <div data-account-orders aria-live="polite"></div>
-</section>
-<section class="commerce-card account-panel" data-account-panel="wishlist" hidden>
-  <h2>Danh sách yêu thích</h2>
-  <div data-wishlist></div>
-</section>
-</div></div></main>
-<dialog class="terms-dialog" id="terms-dialog" aria-labelledby="terms-title" data-terms-dialog>
-<div class="terms-dialog__head">
-<h2 id="terms-title">Điều khoản sử dụng WonderLab</h2>
-<button class="icon-btn" type="button" aria-label="Đóng điều khoản" data-close-terms><svg aria-hidden="true" class="icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
-</div>
-<div class="terms-dialog__body" tabindex="0">
-<p class="terms-meta">Có hiệu lực từ ngày 09/12/2026</p>
-
-<h3>1. Chấp nhận điều khoản</h3>
-<p>Khi tạo tài khoản hoặc đặt hàng tại WonderLab, bạn xác nhận đã đọc, hiểu và đồng ý với các điều khoản dưới đây. Nếu không đồng ý, vui lòng không đăng ký hoặc sử dụng các tính năng mua hàng.</p>
-
-<h3>2. Tài khoản</h3>
-<ul>
-<li>Người đăng ký phải từ đủ 18 tuổi. Trẻ em sử dụng sản phẩm dưới sự quản lý của cha mẹ hoặc người giám hộ, người đứng tên tài khoản.</li>
-<li>Bạn cung cấp họ tên, email, số điện thoại và địa chỉ thanh toán chính xác, và tự cập nhật khi có thay đổi.</li>
-<li>Mỗi email chỉ đăng ký một tài khoản. Bạn tự bảo mật mật khẩu (tối thiểu 12 ký tự) và chịu trách nhiệm cho mọi hoạt động trong tài khoản của mình.</li>
-<li>Phiên đăng nhập tự hết hạn sau 7 ngày. Để bảo vệ tài khoản, hệ thống tạm khóa thao tác khi có quá nhiều lần đăng nhập hoặc đăng ký sai trong 15 phút.</li>
-<li>WonderLab có thể tạm ngừng hoặc khóa tài khoản vi phạm điều khoản, gian lận thanh toán hoặc lạm dụng mã giảm giá.</li>
-</ul>
-
-<h3>3. Sản phẩm và giá</h3>
-<ul>
-<li>Sản phẩm là đồ chơi giáo dục (STEM, lắp ráp, xếp hình, thí nghiệm, nhập vai…) cho trẻ từ 4 đến 12 tuổi. Độ tuổi khuyến nghị được ghi trên từng sản phẩm.</li>
-<li>Hình ảnh, video và mô hình 3D chỉ để minh họa; màu sắc thực tế có thể khác đôi chút.</li>
-<li>Giá niêm yết bằng Việt Nam đồng (VND). Giá, tồn kho và khuyến mãi có thể thay đổi; giá áp dụng là giá tại thời điểm bạn đặt hàng.</li>
-</ul>
-
-<h3>4. Đặt hàng và thanh toán</h3>
-<ul>
-<li>Bạn cần đăng nhập để đặt hàng. Giỏ mua trước khi đăng nhập sẽ được nhập vào tài khoản.</li>
-<li>Thanh toán bằng chuyển khoản ngân hàng qua mã QR (SePay), đúng số tiền và nội dung chuyển khoản được hiển thị.</li>
-<li>Đơn hàng được giữ hàng trong 30 phút. Quá thời gian này mà chưa nhận được thanh toán, đơn tự hết hạn và hàng được trả lại kho.</li>
-<li>Đơn chỉ được xác nhận khi hệ thống ghi nhận đủ tiền. Khoản chuyển sai số tiền hoặc sai nội dung sẽ được đối soát thủ công.</li>
-<li>Mỗi mã giảm giá có điều kiện, hạn dùng và số lượt riêng; không quy đổi thành tiền mặt.</li>
-</ul>
-
-<h3>5. Giao hàng</h3>
-<ul>
-<li>WonderLab giao hàng qua đội ngũ cửa hàng hoặc đối tác vận chuyển (Giao Hàng Nhanh, Giao Hàng Tiết Kiệm, Viettel Post). Phí vận chuyển hiển thị trước khi bạn thanh toán.</li>
-<li>Thời gian giao phụ thuộc khu vực và đơn vị vận chuyển. Bạn có thể theo dõi trạng thái trong mục "Đơn hàng của tôi".</li>
-<li>Vui lòng kiểm tra tình trạng kiện hàng khi nhận và liên hệ chúng tôi trong 48 giờ nếu hàng bị hư hỏng hoặc thiếu.</li>
-</ul>
-
-<h3>6. Đổi trả và hoàn tiền</h3>
-<ul>
-<li>Bạn có thể yêu cầu đổi hoặc trả trong 7 ngày kể từ khi nhận hàng nếu sản phẩm lỗi do nhà sản xuất, giao sai mẫu hoặc thiếu chi tiết.</li>
-<li>Sản phẩm đổi trả cần còn đủ phụ kiện, hướng dẫn và bao bì. Không áp dụng cho hàng đã qua sử dụng, bị hư hỏng do sử dụng sai cách hoặc bộ vật liệu tiêu hao đã mở (đất nặn, hóa chất thí nghiệm…).</li>
-<li>Tiền hoàn được chuyển khoản về tài khoản ngân hàng bạn cung cấp sau khi WonderLab xác nhận yêu cầu.</li>
-</ul>
-
-<h3>7. An toàn khi sử dụng</h3>
-<ul>
-<li>Đọc kỹ hướng dẫn và cảnh báo đi kèm. Một số sản phẩm có chi tiết nhỏ, không phù hợp với trẻ dưới 3 tuổi.</li>
-<li>Bộ thí nghiệm khoa học, mạch điện, robot và xe điều khiển cần có người lớn giám sát.</li>
-<li>WonderLab không chịu trách nhiệm cho thiệt hại phát sinh do sử dụng sản phẩm sai hướng dẫn hoặc sai độ tuổi khuyến nghị.</li>
-</ul>
-
-<h3>8. Đánh giá sản phẩm</h3>
-<ul>
-<li>Bạn chỉ đánh giá được sản phẩm có trong đơn hàng đã giao thành công, mỗi sản phẩm một đánh giá.</li>
-<li>Nội dung đánh giá phải trung thực và không chứa thông tin cá nhân của trẻ, ngôn từ xúc phạm, quảng cáo hoặc nội dung vi phạm pháp luật. WonderLab có quyền ẩn hoặc xóa đánh giá vi phạm.</li>
-</ul>
-
-<h3>9. Quyền riêng tư và dữ liệu cá nhân</h3>
-<ul>
-<li>Chúng tôi thu thập họ tên, email, số điện thoại, địa chỉ và lịch sử đơn hàng chỉ để quản lý tài khoản, xử lý đơn, giao hàng và chăm sóc khách hàng.</li>
-<li>Thông tin giao hàng chỉ được chia sẻ với đơn vị vận chuyển và thanh toán cần thiết để hoàn tất đơn. WonderLab không bán dữ liệu cá nhân cho bên thứ ba.</li>
-<li>Mật khẩu được mã hóa một chiều; nhân viên WonderLab không xem được mật khẩu của bạn.</li>
-<li>Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu cá nhân bằng cách liên hệ với chúng tôi, theo quy định về bảo vệ dữ liệu cá nhân của Việt Nam.</li>
-</ul>
-
-<h3>10. Sở hữu trí tuệ</h3>
-<p>Logo, tên thương hiệu, hình ảnh, video, mô hình 3D và nội dung trên website thuộc về WonderLab hoặc đối tác cấp phép. Không sao chép hoặc sử dụng cho mục đích thương mại khi chưa có sự đồng ý bằng văn bản.</p>
-
-<h3>11. Giới hạn trách nhiệm</h3>
-<p>WonderLab nỗ lực duy trì website hoạt động ổn định và thông tin chính xác, nhưng không bảo đảm website không bao giờ gián đoạn hoặc không có lỗi. Trách nhiệm của WonderLab đối với một đơn hàng không vượt quá giá trị bạn đã thanh toán cho đơn hàng đó.</p>
-
-<h3>12. Thay đổi điều khoản</h3>
-<p>Điều khoản có thể được cập nhật khi chính sách hoặc tính năng thay đổi. Phiên bản mới có hiệu lực kể từ ngày đăng trên website; việc bạn tiếp tục sử dụng dịch vụ đồng nghĩa với việc chấp nhận điều khoản mới.</p>
-
-<h3>13. Liên hệ</h3>
-<p>Email: <a href="mailto:tranquangkhai489@gmail.com">tranquangkhai489@gmail.com</a> · Điện thoại: <a href="tel:+84898217332">0898 217 332</a> (Thứ 2 – Thứ 7, 8:00 – 17:00).</p>
-</div>
-<div class="terms-dialog__foot">
-<button class="c-btn c-btn--ghost" type="button" data-close-terms>Đóng</button>
-<button class="c-btn c-btn--primary" type="button" data-accept-terms>Tôi đã đọc và đồng ý</button>
-</div>
-</dialog>
-
-<footer class="site-foot">
-  <div class="container site-foot__top">
-    <div class="site-foot__about">
-      <a href="index.html" aria-label="WONDERLAB — trang chủ">
-        <img class="site-foot__logo" src="assets/img/logo-wonderlab.png" alt="WONDERLAB" width="560" height="321" loading="lazy">
-      </a>
-      <p>Đồ chơi giáo dục giúp trẻ 4–12 tuổi lắp ráp, thử nghiệm và tự tìm ra cách chơi.</p>
-      <a class="c-btn c-btn--primary" href="products.html">Khám phá đồ chơi</a>
-    </div>
-    <section aria-labelledby="foot-social">
-      <h2 class="site-foot__title" id="foot-social">Follow us</h2>
-      <ul class="site-foot__social">
-        <li><span class="site-foot__social-icon social-facebook" role="img" aria-label="Facebook">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 21v-8h2.7l.4-3H14V8.2c0-.9.3-1.4 1.5-1.4h1.7V4.1C16.4 4 15.6 4 14.8 4 12.4 4 11 5.5 11 8.1V10H8.5v3H11v8z"/></svg>
-        </span></li>
-        <li><span class="site-foot__social-icon social-instagram" role="img" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
-        </span></li>
-        <li><span class="site-foot__social-icon social-youtube" role="img" aria-label="YouTube">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4.5 20 12 8 19.5z"/></svg>
-        </span></li>
-        <li><span class="site-foot__social-icon social-tiktok" role="img" aria-label="TikTok">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 3h3c.2 2 1.5 3.5 4 4v3a8 8 0 0 1-4-1.3V15a5.5 5.5 0 1 1-5.5-5.5h.5v3h-.5A2.5 2.5 0 1 0 14 15z"/></svg>
-        </span></li>
-        <li><span class="site-foot__social-icon social-zalo" role="img" aria-label="Zalo">Zalo</span></li>
-      </ul>
-    </section>
-  </div>
-  <div class="site-foot__lower">
-    <div class="container site-foot__grid">
-      <div>
-        <h2 class="site-foot__title">Thông tin liên hệ</h2>
-        <ul class="site-foot__list site-foot__contact">
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span>59C Nguyễn Đình Chiểu, phường Xuân Hòa, Thành phố Hồ Chí Minh</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 3H5A2 2 0 0 0 3 5c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2.3l-5-2-1.6 2a13 13 0 0 1-7.1-7.1l2-1.6z"/></svg>
-            <a href="tel:+84898217332">0898 217 332</a>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 7 5 7-5"/></svg>
-            <a href="mailto:tranquangkhai489@gmail.com">tranquangkhai489@gmail.com</a>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4m-13 3h17m-12 4h.1m3.9 0h.1m3.9 0h.1m-8.1 3h.1m3.9 0h.1"/></svg>
-            <span>Thứ 2 – Thứ 7, 8:00 – 17:00</span>
-          </li>
-          </ul>
-      </div>
-      <nav aria-labelledby="foot-links">
-        <h2 class="site-foot__title" id="foot-links">Hỗ trợ mua sắm</h2>
-        <ul class="site-foot__list">
-          <li><a href="orders.html">Tra cứu đơn hàng</a></li>
-          <li><a href="account.html">Tài khoản của bạn</a></li>
-          <li><a href="cart.html">Giỏ hàng</a></li>
-        </ul>
-      </nav>
-      <div class="site-foot__highlight">
-        <h2 class="site-foot__title">Trải nghiệm đồ chơi 3D</h2>
-        <a class="site-foot__feature" href="3d-experience.html">
-          <span>Khám phá mô hình 360° <span aria-hidden="true">→</span></span>
-          <img src="assets/img/products/product-marble-run.jpg" alt="" width="480" height="480" loading="lazy">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tài khoản — WONDERLAB</title>
+    <meta name="description" content="Tài khoản tại WONDERLAB." />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/commerce.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+    <header class="site-head">
+      <div class="container site-head__top">
+        <a aria-label="WONDERLAB — trang chủ" class="brand" href="index.html">
+          <video
+            aria-label="WONDERLAB — Bé Khám Phá"
+            autoplay=""
+            class="brand__logo"
+            loop=""
+            muted=""
+            playsinline=""
+            poster="assets/img/logo-wonderlab.png"
+            role="img"
+          >
+            <source src="assets/img/video-logo.mp4" type="video/mp4" />
+            <img
+              alt="WONDERLAB — Bé Khám Phá"
+              src="assets/img/logo-wonderlab.png"
+            />
+          </video>
         </a>
+        <form
+          action="products.html"
+          class="search"
+          data-search-form=""
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="q">Tìm sản phẩm</label>
+          <input
+            autocomplete="off"
+            class="search__input"
+            id="q"
+            name="q"
+            placeholder="Tìm bộ lắp ráp, xếp hình, thí nghiệm…"
+            type="search"
+          />
+          <button aria-label="Tìm sản phẩm" class="search__btn" type="submit">
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewbox="0 0 24 24"
+            >
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.4-3.4"></path>
+            </svg>
+          </button>
+        </form>
+        <button
+          aria-label="Mở giỏ hàng"
+          class="cart-btn"
+          data-cart-open=""
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="icon"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.7"
+            viewbox="0 0 24 24"
+          >
+            <circle cx="9" cy="20" r="1.4"></circle>
+            <circle cx="18" cy="20" r="1.4"></circle>
+            <path
+              d="M2.5 3.5h2.2l2.5 11.6a1.8 1.8 0 0 0 1.8 1.4h8.6a1.8 1.8 0 0 0 1.8-1.4L21 7H6"
+            ></path>
+          </svg>
+          <span class="cart-btn__count" data-cart-count="" hidden="">0</span>
+        </button>
       </div>
-    </div>
-    <div class="site-foot__bottom">
-      <div class="container">© 2026 WONDERLAB</div>
-    </div>
-  </div>
-</footer>
-<div aria-labelledby="cart-title" aria-modal="true" class="cart-drawer" data-cart-drawer="" hidden="" role="dialog">
-<button aria-label="Đóng giỏ hàng" class="cart-drawer__scrim" data-cart-close="" type="button"></button>
-<div class="cart-drawer__panel">
-<div class="cart-drawer__head">
-<h2 class="cart-drawer__title" id="cart-title">Giỏ hàng của bạn</h2>
-<button aria-label="Đóng giỏ hàng" class="icon-btn" data-cart-close="" type="button">
-<svg aria-hidden="true" class="icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24">
-<path d="M18 6 6 18M6 6l12 12"></path>
-</svg>
-</button>
-</div>
-<div class="cart-drawer__items" data-cart-items=""></div>
-<div class="cart-drawer__foot">
-<div class="cart-drawer__total">
-<span>Tạm tính</span><strong data-cart-total="">0đ</strong>
-</div>
-<a class="c-btn c-btn--ghost c-btn--wide" href="products.html">Tiếp tục xem sản phẩm</a>
-<a class="c-btn c-btn--primary c-btn--wide" href="cart.html">Xem giỏ hàng</a>
-<p class="cart-drawer__note">
+      <div class="site-head__bar" data-nav-bar="">
+        <div class="container site-head__nav-row">
+          <button
+            aria-controls="site-nav"
+            aria-expanded="false"
+            class="nav-toggle"
+            data-nav-toggle=""
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="1.8"
+              viewbox="0 0 24 24"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+            <span>Menu</span>
+          </button>
+          <nav aria-label="Điều hướng chính" class="site-nav" id="site-nav">
+            <a class="site-nav__link" href="index.html">Trang chủ</a>
+            <a aria-current="page" class="site-nav__link" href="products.html"
+              >Sản phẩm</a
+            >
+            <a class="site-nav__link site-nav__link--deal" href="hot-deal.html" aria-label="HOT DEAL"><span class="site-nav__deal-letters" aria-hidden="true"><span>H</span><span>O</span><span>T</span><span>D</span><span>E</span><span>A</span><span>L</span></span></a>
+            <a class="site-nav__link" href="3d-experience.html"
+              >Trải nghiệm 3D <span class="site-nav__new">NEW</span></a
+            >
+            <a class="site-nav__link" href="about.html">Giới thiệu</a>
+            <a class="site-nav__link" href="blog.html">BLOG</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="commerce-page">
+      <div class="container">
+        <h1>Tài khoản</h1>
+        <div data-page-message role="status" aria-live="polite" hidden></div>
+        <div class="auth-shell" data-auth-forms>
+          <div
+            class="auth-tabs"
+            role="tablist"
+            aria-label="Đăng nhập hoặc đăng ký"
+          >
+            <button
+              class="auth-tab"
+              id="tab-login"
+              type="button"
+              role="tab"
+              aria-controls="panel-login"
+              aria-selected="true"
+              data-auth-tab="login"
+            >
+              Đăng nhập
+            </button>
+            <button
+              class="auth-tab"
+              id="tab-register"
+              type="button"
+              role="tab"
+              aria-controls="panel-register"
+              aria-selected="false"
+              tabindex="-1"
+              data-auth-tab="register"
+            >
+              Đăng ký
+            </button>
+          </div>
+          <section
+            class="commerce-card auth-panel"
+            id="panel-login"
+            role="tabpanel"
+            aria-labelledby="tab-login"
+            data-auth-panel="login"
+          >
+            <h2>Đăng nhập</h2>
+            <button class="google-btn" type="button" data-google-auth>
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 48 48"
+                width="20"
+                height="20"
+              >
+                <path
+                  fill="#FFC107"
+                  d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+                />
+                <path
+                  fill="#FF3D00"
+                  d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+                />
+                <path
+                  fill="#4CAF50"
+                  d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"
+                />
+                <path
+                  fill="#1976D2"
+                  d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
+                /></svg
+              ><span>Đăng nhập với Google</span>
+            </button>
+            <p class="auth-divider"><span>hoặc dùng email</span></p>
+            <form class="commerce-form" method="post" data-login-form>
+              <fieldset class="commerce-form" data-auth-fields disabled>
+                <div class="commerce-field">
+                  <label for="login-email">Email</label
+                  ><input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    required
+                    maxlength="254"
+                  />
+                </div>
+                <div class="commerce-field">
+                  <label for="login-password">Mật khẩu</label
+                  ><input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    maxlength="128"
+                  />
+                </div>
+                <button class="c-btn c-btn--primary" type="submit">
+                  Đăng nhập
+                </button>
+              </fieldset>
+            </form>
+            <p class="auth-switch">
+              Chưa có tài khoản?
+              <a href="#register" data-auth-switch="register">Đăng ký ngay</a>
+            </p>
+          </section>
+          <section
+            class="commerce-card auth-panel"
+            id="panel-register"
+            role="tabpanel"
+            aria-labelledby="tab-register"
+            data-auth-panel="register"
+            hidden
+          >
+            <h2 data-register-title>Tạo tài khoản mới</h2>
+            <p class="auth-intro" data-complete-intro hidden>
+              Tài khoản của bạn còn thiếu thông tin. Vui lòng bổ sung số điện
+              thoại, địa chỉ thanh toán và đồng ý với điều khoản để bắt đầu mua
+              sắm.
+            </p>
+            <button
+              class="google-btn"
+              type="button"
+              data-google-auth
+              data-register-social
+            >
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 48 48"
+                width="20"
+                height="20"
+              >
+                <path
+                  fill="#FFC107"
+                  d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+                />
+                <path
+                  fill="#FF3D00"
+                  d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+                />
+                <path
+                  fill="#4CAF50"
+                  d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"
+                />
+                <path
+                  fill="#1976D2"
+                  d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
+                /></svg
+              ><span>Đăng ký với Google</span>
+            </button>
+            <p class="auth-divider" data-register-social>
+              <span>hoặc điền thông tin</span>
+            </p>
+            <form class="commerce-form" method="post" data-register-form>
+              <fieldset class="commerce-form" data-auth-fields disabled>
+                <h3 class="auth-section-title">Thông tin cá nhân</h3>
+                <div class="auth-row">
+                  <div class="commerce-field">
+                    <label for="register-last-name">Họ và tên lót</label
+                    ><input
+                      id="register-last-name"
+                      name="lastName"
+                      autocomplete="family-name"
+                      required
+                      maxlength="100"
+                      placeholder="Nguyễn Văn"
+                    />
+                  </div>
+                  <div class="commerce-field">
+                    <label for="register-first-name">Tên</label
+                    ><input
+                      id="register-first-name"
+                      name="firstName"
+                      autocomplete="given-name"
+                      required
+                      maxlength="50"
+                      placeholder="An"
+                    />
+                  </div>
+                </div>
+                <div class="auth-row">
+                  <div class="commerce-field">
+                    <label for="register-email">Email</label
+                    ><input
+                      id="register-email"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      required
+                      maxlength="254"
+                      placeholder="ban@example.com"
+                    />
+                  </div>
+                  <div class="commerce-field">
+                    <label for="register-phone">Số điện thoại</label
+                    ><input
+                      id="register-phone"
+                      name="phone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      required
+                      maxlength="13"
+                      pattern="(0|\+84)[0-9]{9,10}"
+                      placeholder="0912 345 678"
+                    /><small class="auth-hint">Bắt đầu bằng 0 hoặc +84.</small>
+                  </div>
+                </div>
+                <h3 class="auth-section-title">Địa chỉ thanh toán</h3>
+                <div class="commerce-field">
+                  <label for="register-street">Địa chỉ đường</label
+                  ><input
+                    id="register-street"
+                    name="addressLine"
+                    autocomplete="billing address-line1"
+                    required
+                    maxlength="200"
+                    placeholder="Số nhà, tên đường"
+                  />
+                </div>
+                <div class="auth-row" data-vn-address>
+                  <div class="commerce-field">
+                    <label for="register-ward">Phường/Xã</label>
+                    <div class="combo" data-combo="ward">
+                      <input
+                        id="register-ward"
+                        name="wardSearch"
+                        type="text"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="register-ward-list"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                        placeholder="Chọn tỉnh/thành trước"
+                        disabled
+                      /><svg
+                        aria-hidden="true"
+                        class="combo__icon"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-width="1.8"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.4-3.4"></path>
+                      </svg>
+                      <ul
+                        class="combo__list"
+                        id="register-ward-list"
+                        role="listbox"
+                        aria-label="Phường/Xã"
+                        hidden
+                      ></ul>
+                    </div>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="register-province">Tỉnh/Thành phố</label>
+                    <div class="combo" data-combo="province">
+                      <input
+                        id="register-province"
+                        name="provinceSearch"
+                        type="text"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="register-province-list"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                        placeholder="Đang tải danh sách…"
+                      /><svg
+                        aria-hidden="true"
+                        class="combo__icon"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-width="1.8"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.4-3.4"></path>
+                      </svg>
+                      <ul
+                        class="combo__list"
+                        id="register-province-list"
+                        role="listbox"
+                        aria-label="Tỉnh/Thành phố"
+                        hidden
+                      ></ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="auth-row" data-intl-address hidden>
+                  <div class="commerce-field">
+                    <label for="register-ward-text"
+                      >Phường/Xã (Quận/Huyện)</label
+                    ><input
+                      id="register-ward-text"
+                      name="wardText"
+                      autocomplete="billing address-level2"
+                      maxlength="100"
+                      disabled
+                    />
+                  </div>
+                  <div class="commerce-field">
+                    <label for="register-province-text"
+                      >Tỉnh/Thành phố (Bang)</label
+                    ><input
+                      id="register-province-text"
+                      name="provinceText"
+                      autocomplete="billing address-level1"
+                      maxlength="100"
+                      disabled
+                    />
+                  </div>
+                </div>
+                <div class="commerce-field">
+                  <label for="register-country">Quốc gia</label
+                  ><select
+                    id="register-country"
+                    name="country"
+                    autocomplete="billing country"
+                    required
+                  >
+                    <option value="VN" selected>Việt Nam</option>
+                    <option value="US">Hoa Kỳ</option>
+                    <option value="GB">Vương quốc Anh</option>
+                    <option value="JP">Nhật Bản</option>
+                    <option value="KR">Hàn Quốc</option>
+                    <option value="SG">Singapore</option>
+                    <option value="TH">Thái Lan</option>
+                    <option value="AU">Úc</option>
+                    <option value="FR">Pháp</option>
+                    <option value="DE">Đức</option>
+                    <option value="CN">Trung Quốc</option>
+                    <option value="CA">Canada</option>
+                  </select>
+                </div>
+                <div class="commerce-form" data-password-section>
+                  <h3 class="auth-section-title">Mật khẩu</h3>
+                  <div class="commerce-field">
+                    <div class="auth-label-row">
+                      <label for="register-password">Mật khẩu</label
+                      ><button
+                        class="auth-link-btn"
+                        type="button"
+                        data-suggest-password
+                      >
+                        Gợi ý mật khẩu mạnh
+                      </button>
+                    </div>
+                    <div class="password-input">
+                      <input
+                        id="register-password"
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        minlength="12"
+                        maxlength="128"
+                        aria-describedby="password-strength-text password-rules"
+                      /><button
+                        class="password-toggle"
+                        type="button"
+                        data-toggle-password
+                        aria-controls="register-password register-password-confirm"
+                        aria-pressed="false"
+                      >
+                        Hiện
+                      </button>
+                    </div>
+                    <div
+                      class="password-meter"
+                      data-strength="0"
+                      aria-hidden="true"
+                    >
+                      <span></span><span></span><span></span><span></span>
+                    </div>
+                    <p
+                      class="password-strength-text"
+                      id="password-strength-text"
+                      data-strength-text
+                      aria-live="polite"
+                    >
+                      Độ mạnh: chưa nhập
+                    </p>
+                    <ul class="password-rules" id="password-rules">
+                      <li data-rule="length">Ít nhất 12 ký tự</li>
+                      <li data-rule="case">Có chữ hoa và chữ thường</li>
+                      <li data-rule="digit">Có chữ số</li>
+                      <li data-rule="symbol">Có ký tự đặc biệt (!@#$…)</li>
+                    </ul>
+                    <p
+                      class="password-suggestion"
+                      data-password-suggestion
+                      hidden
+                    >
+                      Đã điền mật khẩu gợi ý:
+                      <code data-suggested-value></code>. Hãy lưu lại ở nơi an
+                      toàn.
+                    </p>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="register-password-confirm"
+                      >Nhập lại mật khẩu</label
+                    ><input
+                      id="register-password-confirm"
+                      name="passwordConfirm"
+                      type="password"
+                      autocomplete="new-password"
+                      required
+                      maxlength="128"
+                    /><small
+                      class="auth-hint"
+                      data-confirm-hint
+                      aria-live="polite"
+                    ></small>
+                  </div>
+                </div>
+                <label class="auth-check"
+                  ><input type="checkbox" name="acceptTerms" required />
+                  <span
+                    >Tôi đồng ý với các
+                    <button
+                      class="auth-terms-link"
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-controls="terms-dialog"
+                      data-open-terms
+                    >
+                      Điều khoản của WonderLab</button
+                    >.</span
+                  ></label
+                >
+                <button
+                  class="c-btn c-btn--primary"
+                  type="submit"
+                  data-register-submit
+                >
+                  Tạo tài khoản
+                </button>
+              </fieldset>
+            </form>
+            <p class="auth-switch" data-register-switch>
+              Đã có tài khoản?
+              <a href="#login" data-auth-switch="login">Đăng nhập</a>
+            </p>
+          </section>
+        </div>
+        <div class="account-dashboard" data-profile hidden>
+          <aside class="commerce-card account-sidebar">
+            <h2><span data-account-name></span></h2>
+            <p data-account-email></p>
+            <nav aria-label="Menu tài khoản">
+              <a
+                href="#personal"
+                data-account-tab="personal"
+                aria-current="page"
+                >Thông tin cá nhân</a
+              >
+              <a href="#orders" data-account-tab="orders">Đơn hàng</a>
+              <a href="#wishlist" data-account-tab="wishlist"
+                >Danh sách yêu thích</a
+              >
+            </nav>
+          </aside>
+          <section
+            class="commerce-card account-panel"
+            data-account-panel="personal"
+          >
+            <h2>Thông tin cá nhân</h2>
+            <form data-personal-form class="account-section">
+              <div class="auth-row">
+                <label class="commerce-field"
+                  >Họ và tên lót<input
+                    name="lastName"
+                    autocomplete="family-name"
+                    maxlength="100"
+                    required
+                /></label>
+                <label class="commerce-field"
+                  >Tên<input
+                    name="firstName"
+                    autocomplete="given-name"
+                    maxlength="50"
+                    required
+                /></label>
+              </div>
+              <label class="commerce-field"
+                >Số điện thoại<input
+                  name="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  required
+              /></label>
+              <button class="c-btn c-btn--primary" type="submit">
+                Lưu thông tin
+              </button>
+            </form>
+            <section class="account-section">
+              <h3>Địa chỉ giao hàng</h3>
+              <div data-address-list></div>
+              <div data-address-add-home>
+                <button
+                  class="c-btn c-btn--ghost"
+                  type="button"
+                  data-address-add
+                >
+                  Thêm địa chỉ
+                </button>
+              </div>
+              <form data-address-form hidden>
+                <div class="auth-row">
+                  <label class="commerce-field"
+                    >Người nhận<input
+                      name="recipientName"
+                      maxlength="100"
+                      required
+                  /></label>
+                  <label class="commerce-field"
+                    >Số điện thoại<input
+                      name="phone"
+                      type="tel"
+                      autocomplete="shipping tel"
+                      required
+                  /></label>
+                </div>
+                <label class="commerce-field"
+                  >Số nhà và tên đường<input
+                    name="addressLine"
+                    autocomplete="shipping address-line1"
+                    maxlength="200"
+                    required
+                /></label>
+                <div class="auth-row">
+                  <label class="commerce-field"
+                    >Phường/Xã<input
+                      name="ward"
+                      autocomplete="shipping address-level2"
+                      maxlength="100"
+                      required
+                  /></label>
+                  <label class="commerce-field"
+                    >Tỉnh/Thành phố<input
+                      name="province"
+                      autocomplete="shipping address-level1"
+                      maxlength="100"
+                      required
+                  /></label>
+                </div>
+                <div class="commerce-actions">
+                  <button class="c-btn c-btn--primary" type="submit">
+                    Lưu địa chỉ
+                  </button>
+                  <button
+                    class="c-btn c-btn--ghost"
+                    type="button"
+                    data-address-cancel
+                  >
+                    Hủy
+                  </button>
+                </div>
+              </form>
+            </section>
+            <section class="account-section">
+              <h3>Sản phẩm đã xem</h3>
+              <div data-recent-products></div>
+            </section>
+          </section>
+          <section
+            class="commerce-card account-panel"
+            data-account-panel="orders"
+            hidden
+          >
+            <h2>Đơn hàng của tôi</h2>
+            <div data-account-orders aria-live="polite"></div>
+          </section>
+          <section
+            class="commerce-card account-panel"
+            data-account-panel="wishlist"
+            hidden
+          >
+            <h2>Danh sách yêu thích</h2>
+            <div data-wishlist></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog
+      class="terms-dialog"
+      id="terms-dialog"
+      aria-labelledby="terms-title"
+      data-terms-dialog
+    >
+      <div class="terms-dialog__head">
+        <h2 id="terms-title">Điều khoản sử dụng WonderLab</h2>
+        <button
+          class="icon-btn"
+          type="button"
+          aria-label="Đóng điều khoản"
+          data-close-terms
+        >
+          <svg
+            aria-hidden="true"
+            class="icon"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+          >
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="terms-dialog__body" tabindex="0">
+        <p class="terms-meta">Có hiệu lực từ ngày 09/12/2026</p>
+
+        <h3>1. Chấp nhận điều khoản</h3>
+        <p>
+          Khi tạo tài khoản hoặc đặt hàng tại WonderLab, bạn xác nhận đã đọc,
+          hiểu và đồng ý với các điều khoản dưới đây. Nếu không đồng ý, vui lòng
+          không đăng ký hoặc sử dụng các tính năng mua hàng.
+        </p>
+
+        <h3>2. Tài khoản</h3>
+        <ul>
+          <li>
+            Người đăng ký phải từ đủ 18 tuổi. Trẻ em sử dụng sản phẩm dưới sự
+            quản lý của cha mẹ hoặc người giám hộ, người đứng tên tài khoản.
+          </li>
+          <li>
+            Bạn cung cấp họ tên, email, số điện thoại và địa chỉ thanh toán
+            chính xác, và tự cập nhật khi có thay đổi.
+          </li>
+          <li>
+            Mỗi email chỉ đăng ký một tài khoản. Bạn tự bảo mật mật khẩu (tối
+            thiểu 12 ký tự) và chịu trách nhiệm cho mọi hoạt động trong tài
+            khoản của mình.
+          </li>
+          <li>
+            Phiên đăng nhập tự hết hạn sau 7 ngày. Để bảo vệ tài khoản, hệ thống
+            tạm khóa thao tác khi có quá nhiều lần đăng nhập hoặc đăng ký sai
+            trong 15 phút.
+          </li>
+          <li>
+            WonderLab có thể tạm ngừng hoặc khóa tài khoản vi phạm điều khoản,
+            gian lận thanh toán hoặc lạm dụng mã giảm giá.
+          </li>
+        </ul>
+
+        <h3>3. Sản phẩm và giá</h3>
+        <ul>
+          <li>
+            Sản phẩm là đồ chơi giáo dục (STEM, lắp ráp, xếp hình, thí nghiệm,
+            nhập vai…) cho trẻ từ 4 đến 12 tuổi. Độ tuổi khuyến nghị được ghi
+            trên từng sản phẩm.
+          </li>
+          <li>
+            Hình ảnh, video và mô hình 3D chỉ để minh họa; màu sắc thực tế có
+            thể khác đôi chút.
+          </li>
+          <li>
+            Giá niêm yết bằng Việt Nam đồng (VND). Giá, tồn kho và khuyến mãi có
+            thể thay đổi; giá áp dụng là giá tại thời điểm bạn đặt hàng.
+          </li>
+        </ul>
+
+        <h3>4. Đặt hàng và thanh toán</h3>
+        <ul>
+          <li>
+            Bạn cần đăng nhập để đặt hàng. Giỏ mua trước khi đăng nhập sẽ được
+            nhập vào tài khoản.
+          </li>
+          <li>
+            Thanh toán bằng chuyển khoản ngân hàng qua mã QR (SePay), đúng số
+            tiền và nội dung chuyển khoản được hiển thị.
+          </li>
+          <li>
+            Đơn hàng được giữ hàng trong 30 phút. Quá thời gian này mà chưa nhận
+            được thanh toán, đơn tự hết hạn và hàng được trả lại kho.
+          </li>
+          <li>
+            Đơn chỉ được xác nhận khi hệ thống ghi nhận đủ tiền. Khoản chuyển
+            sai số tiền hoặc sai nội dung sẽ được đối soát thủ công.
+          </li>
+          <li>
+            Mỗi mã giảm giá có điều kiện, hạn dùng và số lượt riêng; không quy
+            đổi thành tiền mặt.
+          </li>
+        </ul>
+
+        <h3>5. Giao hàng</h3>
+        <ul>
+          <li>
+            WonderLab giao hàng qua đội ngũ cửa hàng hoặc đối tác vận chuyển
+            (Giao Hàng Nhanh, Giao Hàng Tiết Kiệm, Viettel Post). Phí vận chuyển
+            hiển thị trước khi bạn thanh toán.
+          </li>
+          <li>
+            Thời gian giao phụ thuộc khu vực và đơn vị vận chuyển. Bạn có thể
+            theo dõi trạng thái trong mục "Đơn hàng của tôi".
+          </li>
+          <li>
+            Vui lòng kiểm tra tình trạng kiện hàng khi nhận và liên hệ chúng tôi
+            trong 48 giờ nếu hàng bị hư hỏng hoặc thiếu.
+          </li>
+        </ul>
+
+        <h3>6. Đổi trả và hoàn tiền</h3>
+        <ul>
+          <li>
+            Bạn có thể yêu cầu đổi hoặc trả trong 7 ngày kể từ khi nhận hàng nếu
+            sản phẩm lỗi do nhà sản xuất, giao sai mẫu hoặc thiếu chi tiết.
+          </li>
+          <li>
+            Sản phẩm đổi trả cần còn đủ phụ kiện, hướng dẫn và bao bì. Không áp
+            dụng cho hàng đã qua sử dụng, bị hư hỏng do sử dụng sai cách hoặc bộ
+            vật liệu tiêu hao đã mở (đất nặn, hóa chất thí nghiệm…).
+          </li>
+          <li>
+            Tiền hoàn được chuyển khoản về tài khoản ngân hàng bạn cung cấp sau
+            khi WonderLab xác nhận yêu cầu.
+          </li>
+        </ul>
+
+        <h3>7. An toàn khi sử dụng</h3>
+        <ul>
+          <li>
+            Đọc kỹ hướng dẫn và cảnh báo đi kèm. Một số sản phẩm có chi tiết
+            nhỏ, không phù hợp với trẻ dưới 3 tuổi.
+          </li>
+          <li>
+            Bộ thí nghiệm khoa học, mạch điện, robot và xe điều khiển cần có
+            người lớn giám sát.
+          </li>
+          <li>
+            WonderLab không chịu trách nhiệm cho thiệt hại phát sinh do sử dụng
+            sản phẩm sai hướng dẫn hoặc sai độ tuổi khuyến nghị.
+          </li>
+        </ul>
+
+        <h3>8. Đánh giá sản phẩm</h3>
+        <ul>
+          <li>
+            Bạn chỉ đánh giá được sản phẩm có trong đơn hàng đã giao thành công,
+            mỗi sản phẩm một đánh giá.
+          </li>
+          <li>
+            Nội dung đánh giá phải trung thực và không chứa thông tin cá nhân
+            của trẻ, ngôn từ xúc phạm, quảng cáo hoặc nội dung vi phạm pháp
+            luật. WonderLab có quyền ẩn hoặc xóa đánh giá vi phạm.
+          </li>
+        </ul>
+
+        <h3>9. Quyền riêng tư và dữ liệu cá nhân</h3>
+        <ul>
+          <li>
+            Chúng tôi thu thập họ tên, email, số điện thoại, địa chỉ và lịch sử
+            đơn hàng chỉ để quản lý tài khoản, xử lý đơn, giao hàng và chăm sóc
+            khách hàng.
+          </li>
+          <li>
+            Thông tin giao hàng chỉ được chia sẻ với đơn vị vận chuyển và thanh
+            toán cần thiết để hoàn tất đơn. WonderLab không bán dữ liệu cá nhân
+            cho bên thứ ba.
+          </li>
+          <li>
+            Mật khẩu được mã hóa một chiều; nhân viên WonderLab không xem được
+            mật khẩu của bạn.
+          </li>
+          <li>
+            Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu cá nhân bằng cách liên
+            hệ với chúng tôi, theo quy định về bảo vệ dữ liệu cá nhân của Việt
+            Nam.
+          </li>
+        </ul>
+
+        <h3>10. Sở hữu trí tuệ</h3>
+        <p>
+          Logo, tên thương hiệu, hình ảnh, video, mô hình 3D và nội dung trên
+          website thuộc về WonderLab hoặc đối tác cấp phép. Không sao chép hoặc
+          sử dụng cho mục đích thương mại khi chưa có sự đồng ý bằng văn bản.
+        </p>
+
+        <h3>11. Giới hạn trách nhiệm</h3>
+        <p>
+          WonderLab nỗ lực duy trì website hoạt động ổn định và thông tin chính
+          xác, nhưng không bảo đảm website không bao giờ gián đoạn hoặc không có
+          lỗi. Trách nhiệm của WonderLab đối với một đơn hàng không vượt quá giá
+          trị bạn đã thanh toán cho đơn hàng đó.
+        </p>
+
+        <h3>12. Thay đổi điều khoản</h3>
+        <p>
+          Điều khoản có thể được cập nhật khi chính sách hoặc tính năng thay
+          đổi. Phiên bản mới có hiệu lực kể từ ngày đăng trên website; việc bạn
+          tiếp tục sử dụng dịch vụ đồng nghĩa với việc chấp nhận điều khoản mới.
+        </p>
+
+        <h3>13. Liên hệ</h3>
+        <p>
+          Email:
+          <a href="mailto:tranquangkhai489@gmail.com"
+            >tranquangkhai489@gmail.com</a
+          >
+          · Điện thoại: <a href="tel:+84898217332">0898 217 332</a> (Thứ 2 – Thứ
+          7, 8:00 – 17:00).
+        </p>
+      </div>
+      <div class="terms-dialog__foot">
+        <button class="c-btn c-btn--ghost" type="button" data-close-terms>
+          Đóng
+        </button>
+        <button class="c-btn c-btn--primary" type="button" data-accept-terms>
+          Tôi đã đọc và đồng ý
+        </button>
+      </div>
+    </dialog>
+
+    <footer class="site-foot">
+      <div class="container site-foot__top">
+        <div class="site-foot__about">
+          <a href="index.html" aria-label="WONDERLAB — trang chủ">
+            <img
+              class="site-foot__logo"
+              src="assets/img/logo-wonderlab.png"
+              alt="WONDERLAB"
+              width="560"
+              height="321"
+              loading="lazy"
+            />
+          </a>
+          <p>
+            Đồ chơi giáo dục giúp trẻ 4–12 tuổi lắp ráp, thử nghiệm và tự tìm ra
+            cách chơi.
+          </p>
+          <a class="c-btn c-btn--primary" href="products.html"
+            >Khám phá đồ chơi</a
+          >
+        </div>
+        <section aria-labelledby="foot-social">
+          <h2 class="site-foot__title" id="foot-social">Follow us</h2>
+          <ul class="site-foot__social">
+            <li>
+              <span
+                class="site-foot__social-icon social-facebook"
+                role="img"
+                aria-label="Facebook"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M14 21v-8h2.7l.4-3H14V8.2c0-.9.3-1.4 1.5-1.4h1.7V4.1C16.4 4 15.6 4 14.8 4 12.4 4 11 5.5 11 8.1V10H8.5v3H11v8z"
+                  />
+                </svg>
+              </span>
+            </li>
+            <li>
+              <span
+                class="site-foot__social-icon social-instagram"
+                role="img"
+                aria-label="Instagram"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle
+                    cx="17.2"
+                    cy="6.8"
+                    r="1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
+              </span>
+            </li>
+            <li>
+              <span
+                class="site-foot__social-icon social-youtube"
+                role="img"
+                aria-label="YouTube"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M8 4.5 20 12 8 19.5z" />
+                </svg>
+              </span>
+            </li>
+            <li>
+              <span
+                class="site-foot__social-icon social-tiktok"
+                role="img"
+                aria-label="TikTok"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M14 3h3c.2 2 1.5 3.5 4 4v3a8 8 0 0 1-4-1.3V15a5.5 5.5 0 1 1-5.5-5.5h.5v3h-.5A2.5 2.5 0 1 0 14 15z"
+                  />
+                </svg>
+              </span>
+            </li>
+            <li>
+              <span
+                class="site-foot__social-icon social-zalo"
+                role="img"
+                aria-label="Zalo"
+                >Zalo</span
+              >
+            </li>
+          </ul>
+        </section>
+      </div>
+      <div class="site-foot__lower">
+        <div class="container site-foot__grid">
+          <div>
+            <h2 class="site-foot__title">Thông tin liên hệ</h2>
+            <ul class="site-foot__list site-foot__contact">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                <span
+                  >59C Nguyễn Đình Chiểu, phường Xuân Hòa, Thành phố Hồ Chí
+                  Minh</span
+                >
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M7.3 3H5A2 2 0 0 0 3 5c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2.3l-5-2-1.6 2a13 13 0 0 1-7.1-7.1l2-1.6z"
+                  />
+                </svg>
+                <a href="tel:+84898217332">0898 217 332</a>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <path d="m5 8 7 5 7-5" />
+                </svg>
+                <a href="mailto:tranquangkhai489@gmail.com"
+                  >tranquangkhai489@gmail.com</a
+                >
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="16" rx="3" />
+                  <path
+                    d="M7.5 3v4m9-4v4m-13 3h17m-12 4h.1m3.9 0h.1m3.9 0h.1m-8.1 3h.1m3.9 0h.1"
+                  />
+                </svg>
+                <span>Thứ 2 – Thứ 7, 8:00 – 17:00</span>
+              </li>
+            </ul>
+          </div>
+          <nav aria-labelledby="foot-links">
+            <h2 class="site-foot__title" id="foot-links">Hỗ trợ mua sắm</h2>
+            <ul class="site-foot__list">
+              <li><a href="orders.html">Tra cứu đơn hàng</a></li>
+              <li><a href="account.html">Tài khoản của bạn</a></li>
+              <li><a href="cart.html">Giỏ hàng</a></li>
+            </ul>
+          </nav>
+          <div class="site-foot__highlight">
+            <h2 class="site-foot__title">Trải nghiệm đồ chơi 3D</h2>
+            <a class="site-foot__feature" href="3d-experience.html">
+              <span
+                >Khám phá mô hình 360° <span aria-hidden="true">→</span></span
+              >
+              <img
+                src="assets/img/products/product-marble-run.jpg"
+                alt=""
+                width="480"
+                height="480"
+                loading="lazy"
+              />
+            </a>
+          </div>
+        </div>
+        <div class="site-foot__bottom">
+          <div class="container">© 2026 WONDERLAB</div>
+        </div>
+      </div>
+    </footer>
+    <div
+      aria-labelledby="cart-title"
+      aria-modal="true"
+      class="cart-drawer"
+      data-cart-drawer=""
+      hidden=""
+      role="dialog"
+    >
+      <button
+        aria-label="Đóng giỏ hàng"
+        class="cart-drawer__scrim"
+        data-cart-close=""
+        type="button"
+      ></button>
+      <div class="cart-drawer__panel">
+        <div class="cart-drawer__head">
+          <h2 class="cart-drawer__title" id="cart-title">Giỏ hàng của bạn</h2>
+          <button
+            aria-label="Đóng giỏ hàng"
+            class="icon-btn"
+            data-cart-close=""
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="1.8"
+              viewbox="0 0 24 24"
+            >
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="cart-drawer__items" data-cart-items=""></div>
+        <div class="cart-drawer__foot">
+          <div class="cart-drawer__total">
+            <span>Tạm tính</span><strong data-cart-total="">0đ</strong>
+          </div>
+          <a class="c-btn c-btn--ghost c-btn--wide" href="products.html"
+            >Tiếp tục xem sản phẩm</a
+          >
+          <a class="c-btn c-btn--primary c-btn--wide" href="cart.html"
+            >Xem giỏ hàng</a
+          >
+          <p class="cart-drawer__note">
             Đăng nhập để lưu giỏ hàng, đặt hàng và theo dõi thanh toán.
           </p>
-</div>
-</div>
-</div>
-<div aria-live="polite" class="toast" data-toast="" hidden="" role="status">
-<span data-toast-text="">Đã thêm vào giỏ hàng.</span>
-<button aria-label="Đóng thông báo" class="toast__close" data-toast-close="" type="button">
-<svg aria-hidden="true" class="icon" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24">
-<path d="M18 6 6 18M6 6l12 12"></path>
-</svg>
-</button>
-</div>
-<script src="js/api.js"></script>
-<script src="js/main.js"></script>
+        </div>
+      </div>
+    </div>
+    <div aria-live="polite" class="toast" data-toast="" hidden="" role="status">
+      <span data-toast-text="">Đã thêm vào giỏ hàng.</span>
+      <button
+        aria-label="Đóng thông báo"
+        class="toast__close"
+        data-toast-close=""
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="icon"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewbox="0 0 24 24"
+        >
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
 
-<script src="js/ui.js"></script>
-<script src="js/account.js"></script>
-<script src="js/catalogue-meta.js"></script>
-<script src="js/product-data.js"></script>
-<script src="js/account-details.js"></script>
-</body>
+    <script src="js/ui.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/catalogue-meta.js"></script>
+    <script src="js/product-data.js"></script>
+    <script src="js/account-details.js"></script>
+  </body>
 </html>

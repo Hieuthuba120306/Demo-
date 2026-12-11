@@ -118,6 +118,7 @@
             <a aria-current="page" class="site-nav__link" href="products.html"
               >Sản phẩm</a
             >
+            <a class="site-nav__link site-nav__link--deal" href="hot-deal.html" aria-label="HOT DEAL"><span class="site-nav__deal-letters" aria-hidden="true"><span>H</span><span>O</span><span>T</span><span>D</span><span>E</span><span>A</span><span>L</span></span></a>
             <a class="site-nav__link" href="3d-experience.html"
               >Trải nghiệm 3D <span class="site-nav__new">NEW</span></a
             >
@@ -147,6 +148,34 @@
           >
         </div>
         <div id="cartPageContent" aria-live="polite"></div>
+
+        <section class="hot-products related-products" aria-labelledby="related-title" data-cart-carousel hidden>
+          <h2 class="detail-section-title" id="related-title">Sản phẩm liên quan</h2>
+          <div class="hot-products__carousel">
+            <ul class="hot-products__track" id="related-products-track" aria-label="Sản phẩm liên quan"></ul>
+            <button class="hot-products__arrow hot-products__arrow--prev" type="button" aria-label="Xem sản phẩm trước" aria-controls="related-products-track" hidden>‹</button>
+            <button class="hot-products__arrow hot-products__arrow--next" type="button" aria-label="Xem sản phẩm tiếp theo" aria-controls="related-products-track" hidden>›</button>
+          </div>
+          <input class="hot-products__range" type="range" min="0" max="100" step="0.1" value="0" aria-label="Cuộn danh sách sản phẩm liên quan" aria-controls="related-products-track" hidden>
+          <div class="sr-only" id="favorite-status" role="status"></div>
+          <template id="hot-product-card">
+            <li data-product>
+              <article class="p-card hot-card">
+                <a class="p-card__media" tabindex="-1" aria-hidden="true">
+                  <img alt="" width="480" height="480" loading="lazy">
+                </a>
+                <div class="hot-card__body">
+                  <p class="hot-card__meta"></p>
+                  <h3 class="p-card__title"><a></a></h3>
+                  <div class="p-card__prices"><span class="price"></span></div>
+                  <div class="hot-card__actions">
+                    <button class="c-btn c-btn--primary" type="button" data-add-to-cart>Thêm vào giỏ hàng</button>
+                  </div>
+                </div>
+              </article>
+            </li>
+          </template>
+        </section>
       </div>
     </main>
     <footer class="site-foot">
@@ -297,8 +326,13 @@
         </svg>
       </button>
     </div>
+    <script src="js/catalogue-meta.js"></script>
+    <script src="js/product-data.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/catalogue-card.js"></script>
     <script src="js/main.js"></script>
     <script src="js/cart-page.js"></script>
+    <script src="js/hot-products.js"></script>
+    <script src="js/favorites.js"></script>
   </body>
 </html>

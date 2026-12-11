@@ -16,6 +16,15 @@
   var grid = document.querySelector("[data-grid]");
 
   if (!form || !grid) return;
+
+  form.querySelectorAll(".f-group__toggle").forEach(function (toggle) {
+    var panel = document.getElementById(toggle.getAttribute("aria-controls"));
+    toggle.addEventListener("click", function () {
+      var expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+      panel.inert = expanded;
+    });
+  });
   // Tạo danh sách sản phẩm từ dữ liệu JavaScript.
 function renderProducts(list) {
   grid.textContent = "";
@@ -28,6 +37,9 @@ function renderProducts(list) {
     card.dataset.slug = product.id;
     card.dataset.name = product.name;
     card.dataset.price = product.price;
+    card.dataset.discount = product.originalPrice > product.price
+      ? Math.round((1 - product.price / product.originalPrice) * 100)
+      : 0;
     card.dataset.cat = product.categoryCode;
     card.dataset.age = product.ages || "";
     card.dataset.skills = product.skills || "";
@@ -44,41 +56,22 @@ function renderProducts(list) {
         </a>
 
         <div class="p-card__body">
-          <p class="p-card__age"></p>
+          <p class="p-card__category"></p>
 
           <h3 class="p-card__title">
             <a></a>
           </h3>
 
-          <p class="p-card__act"></p>
-
           <div class="p-card__foot">
-            <span class="price"></span>
+            <div class="p-card__prices">
+              <span class="price"></span>
+            </div>
 
-            <a class="p-card__link">
-              Xem chi tiết
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14"></path>
-                <path d="m13 6 6 6-6 6"></path>
-              </svg>
-            </a>
-
-            <button
-              class="p-card__add"
-              data-add-to-cart
-              type="button"
-            >
-              ＋ Thêm vào giỏ
-            </button>
+            <div class="p-card__actions">
+              <button class="p-card__add" data-add-to-cart type="button">
+                Thêm vào giỏ hàng
+              </button>
+            </div>
           </div>
         </div>
       </article>
@@ -91,22 +84,13 @@ function renderProducts(list) {
 
     card.querySelector("img").src = product.image;
 
-    card.querySelector(".p-card__age").textContent =
-      product.age || "";
+    card.querySelector(".p-card__category").textContent =
+      product.category || "";
 
     card.querySelector(".p-card__title a").textContent =
       product.name;
 
-    card.querySelector(".p-card__act").textContent =
-      product.description;
-
-    card.querySelector(".price").textContent =
-      new Intl.NumberFormat("vi-VN").format(product.price) + "đ";
-
-    card.querySelector(".p-card__link").setAttribute(
-      "aria-label",
-      "Xem chi tiết " + product.name
-    );
+    window.renderCatalogueCard(card, product);
 
     card.querySelector("[data-add-to-cart]").disabled = product.stock === 0;
     card.querySelector("[data-add-to-cart]").setAttribute(
@@ -247,6 +231,10 @@ renderProducts(window.products);
           "vi",
         );
       }
+      if (sortKey === "discount-desc") {
+        var discountDifference = Number(b.dataset.discount) - Number(a.dataset.discount);
+        if (discountDifference) return discountDifference;
+      }
       return (
         Number(a.getAttribute("data-order")) -
         Number(b.getAttribute("data-order"))
@@ -349,15 +337,7 @@ renderProducts(window.products);
     });
 
     Array.prototype.forEach.call(countEls, function (el) {
-      el.textContent = total
-        ? "Hiển thị " +
-          (start + 1) +
-          "-" +
-          Math.min(start + PAGE_SIZE, total) +
-          " trên " +
-          total +
-          " sản phẩm"
-        : "Hiển thị 0 sản phẩm";
+      el.textContent = total + " sản phẩm";
     });
     if (applyBtn) applyBtn.textContent = "Xem " + total + " sản phẩm";
     if (emptyEl) emptyEl.hidden = total !== 0;

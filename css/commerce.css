@@ -381,7 +381,7 @@ button.account-link:disabled {
   grid-column: 3;
   grid-row: 1;
 }
-.site-head__top > .cart-btn {
+.site-head__top > :is(.cart-btn, .cart-preview-anchor) {
   grid-column: 4;
   grid-row: 1;
 }
@@ -398,7 +398,7 @@ button.account-link:disabled {
   .site-head__top > .account-links {
     grid-column: 2;
   }
-  .site-head__top > .cart-btn {
+  .site-head__top > :is(.cart-btn, .cart-preview-anchor) {
     grid-column: 3;
   }
 }

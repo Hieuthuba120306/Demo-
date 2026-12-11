@@ -25,6 +25,7 @@ const pages = [
   "about.html",
   "blog.html",
   "products.html",
+  "hot-deal.html",
   "product-detail.html",
   "cart.html",
   "3d-experience.html",
@@ -77,7 +78,8 @@ export function createApp(pool, config, options = {}) {
             "https://qr.sepay.vn",
           ],
           fontSrc: ["'self'"],
-          connectSrc: ["'self'"],
+          // Three.js fetches blob URLs for textures embedded in GLB files.
+          connectSrc: ["'self'", "blob:"],
           mediaSrc: ["'self'", "blob:"],
           workerSrc: ["'self'", "blob:"],
           objectSrc: ["'none'"],

@@ -5,7 +5,8 @@ window.WONDERLAB_PRODUCTS = {
   "marble-run": {
     "name": "Bộ lắp ráp đường đua bi",
     "age": "6–8 tuổi",
-    "price": 429000,
+    "price": 300300,
+    "originalPrice": 429000,
     "category": "Lắp ráp & STEM",
     "summary": "Ghép đường ray, thay độ dốc và quan sát đường đi của viên bi.",
     "video": "assets/videos/trang-2/marble-run.mp4",
@@ -109,7 +110,8 @@ window.WONDERLAB_PRODUCTS = {
   "solar-rover": {
     "name": "Xe thám hiểm năng lượng mặt trời",
     "age": "9–12 tuổi",
-    "price": 549000,
+    "price": 384300,
+    "originalPrice": 549000,
     "category": "Lắp ráp & STEM",
     "summary": "Lắp xe và khám phá cách ánh sáng tạo năng lượng chuyển động.",
     "video": "assets/videos/trang-2/solar-rover.mp4",
@@ -205,7 +207,8 @@ window.WONDERLAB_PRODUCTS = {
   "tangram": {
     "name": "Bộ ghép hình Tangram 7 mảnh",
     "age": "6–8 tuổi",
-    "price": 179000,
+    "price": 125300,
+    "originalPrice": 179000,
     "category": "Xếp hình & logic",
     "summary": "Xoay 7 mảnh hình học để ghép động vật và hình sáng tạo.",
     "video": "assets/videos/trang-2/tangram.mp4",
@@ -301,7 +304,8 @@ window.WONDERLAB_PRODUCTS = {
   "origami-set": {
     "name": "Bộ gấp giấy Origami muôn thú",
     "age": "6–8 tuổi",
-    "price": 129000,
+    "price": 90300,
+    "originalPrice": 129000,
     "category": "Vẽ & sáng tạo",
     "summary": "Gấp giấy thành hạc, cáo và thuyền theo từng bước.",
     "video": "assets/videos/trang-2/origami-set.mp4",
@@ -397,7 +401,8 @@ window.WONDERLAB_PRODUCTS = {
   "bead-jewelry": {
     "name": "Bộ xâu hạt làm vòng sáng tạo",
     "age": "6–8 tuổi",
-    "price": 219000,
+    "price": 153300,
+    "originalPrice": 219000,
     "category": "Vẽ & sáng tạo",
     "summary": "Phối màu, xâu hạt và tạo vòng theo họa tiết riêng.",
     "video": "assets/videos/trang-2/bead-jewelry.mp4",
@@ -493,7 +498,8 @@ window.WONDERLAB_PRODUCTS = {
   "stencil-art": {
     "name": "Bộ khuôn vẽ thế giới tự nhiên",
     "age": "4–6 tuổi",
-    "price": 189000,
+    "price": 132300,
+    "originalPrice": 189000,
     "category": "Vẽ & sáng tạo",
     "summary": "Đồ khuôn, tô màu và kể chuyện bằng tranh thiên nhiên.",
     "video": "assets/videos/trang-2/stencil-art.mp4",
@@ -589,7 +595,8 @@ window.WONDERLAB_PRODUCTS = {
   "weaving-loom": {
     "name": "Bộ khung dệt len mini",
     "age": "9–12 tuổi",
-    "price": 329000,
+    "price": 230300,
+    "originalPrice": 329000,
     "category": "Vẽ & sáng tạo",
     "summary": "Luồn len qua khung để dệt miếng trang trí nhiều màu.",
     "video": "assets/videos/trang-2/weaving-loom.mp4",
@@ -685,7 +692,8 @@ window.WONDERLAB_PRODUCTS = {
   "animal-memory": {
     "name": "Trò chơi lật thẻ đôi động vật",
     "age": "4–6 tuổi",
-    "price": 159000,
+    "price": 111300,
+    "originalPrice": 159000,
     "category": "Board game",
     "summary": "Ghi nhớ vị trí và lật hai thẻ để tìm cặp giống nhau.",
     "video": "assets/videos/trang-2/animal-memory.mp4",
@@ -781,7 +789,8 @@ window.WONDERLAB_PRODUCTS = {
   "picture-domino": {
     "name": "Domino hình thú rừng",
     "age": "4–6 tuổi",
-    "price": 199000,
+    "price": 139300,
+    "originalPrice": 199000,
     "category": "Board game",
     "summary": "Nối hình thú giống nhau thành đường domino dài.",
     "video": "assets/videos/trang-2/picture-domino.mp4",
@@ -877,7 +886,8 @@ window.WONDERLAB_PRODUCTS = {
   "ludo-game": {
     "name": "Cờ cá ngựa sắc màu",
     "age": "6–8 tuổi",
-    "price": 249000,
+    "price": 174300,
+    "originalPrice": 249000,
     "category": "Board game",
     "summary": "Gieo xúc xắc, đếm bước và đưa quân về đích.",
     "video": "assets/videos/trang-2/ludo-game.mp4",
@@ -5631,7 +5641,8 @@ window.WONDERLAB_PRODUCTS = {
   "north-pole-post-combo": {
     "name": "Combo Noel Bưu Điện Bắc Cực",
     "age": "6–8 tuổi",
-    "price": 599000,
+    "price": 389350,
+    "originalPrice": 599000,
     "category": "Combo quà tặng",
     "summary": "Dựng làng Noel, đưa quà bằng cáp treo rồi cùng nhau giao quà đến từng nhà.",
     "images": [
@@ -5708,7 +5719,8 @@ window.WONDERLAB_PRODUCTS = {
   "santa-gift-cableway": {
     "name": "Cáp treo chở quà Noel",
     "age": "6–8 tuổi",
-    "price": 289000,
+    "price": 187850,
+    "originalPrice": 289000,
     "category": "Lắp ráp & STEM",
     "summary": "Dựng hai trụ rồi quay tay để đưa giỏ quà về Bưu Điện Bắc Cực.",
     "images": [
@@ -5781,7 +5793,8 @@ window.WONDERLAB_PRODUCTS = {
   "christmas-village-craft": {
     "name": "Bộ dựng làng Noel",
     "age": "6–8 tuổi",
-    "price": 179000,
+    "price": 116350,
+    "originalPrice": 179000,
     "category": "Vẽ & sáng tạo",
     "summary": "Gấp, cài và trang trí một bưu điện cùng ba ngôi nhà phủ tuyết.",
     "images": [
@@ -5854,7 +5867,8 @@ window.WONDERLAB_PRODUCTS = {
   "christmas-gift-delivery": {
     "name": "Board game Giao quà đêm Noel",
     "age": "6–8 tuổi",
-    "price": 249000,
+    "price": 161850,
+    "originalPrice": 249000,
     "category": "Board game",
     "summary": "Cùng chọn đường và giao đủ ba phần quà đúng địa chỉ trước khi hết lượt.",
     "images": [
@@ -5927,7 +5941,8 @@ window.WONDERLAB_PRODUCTS = {
   "gingerbread-workshop-combo": {
     "name": "Combo Noel Xưởng Bánh Gừng",
     "age": "6–8 tuổi",
-    "price": 529000,
+    "price": 343850,
+    "originalPrice": 529000,
     "category": "Combo quà tặng",
     "summary": "Cân nguyên liệu mô hình, trang trí bánh gỗ rồi soạn khay bánh đúng theo đơn Noel.",
     "images": [
@@ -6002,7 +6017,8 @@ window.WONDERLAB_PRODUCTS = {
   "gingerbread-kitchen-scale": {
     "name": "Cân bếp bánh gừng",
     "age": "6–8 tuổi",
-    "price": 249000,
+    "price": 161850,
+    "originalPrice": 249000,
     "category": "Lắp ráp & STEM",
     "summary": "Đặt khối bánh mô hình lên hai đĩa và tìm cách để cân nằm ngang.",
     "images": [
@@ -6074,7 +6090,8 @@ window.WONDERLAB_PRODUCTS = {
   "gingerbread-cookie-craft": {
     "name": "Bộ trang trí bánh gừng",
     "age": "6–8 tuổi",
-    "price": 179000,
+    "price": 116350,
+    "originalPrice": 179000,
     "category": "Vẽ & sáng tạo",
     "summary": "Phối lớp nỉ trang trí trên ba mẫu bánh gỗ hình người, tim và sao.",
     "images": [
@@ -6146,7 +6163,8 @@ window.WONDERLAB_PRODUCTS = {
   "gingerbread-order-game": {
     "name": "Trò chơi Đơn bánh đêm Noel",
     "age": "6–8 tuổi",
-    "price": 199000,
+    "price": 129350,
+    "originalPrice": 199000,
     "category": "Board game",
     "summary": "Đọc thẻ đơn để soạn đúng loại, đúng số và đúng mẫu bánh trước khi hết lượt.",
     "images": [
@@ -6218,7 +6236,8 @@ window.WONDERLAB_PRODUCTS = {
   "aurora-station-combo": {
     "name": "Combo Noel Trạm Cực Quang",
     "age": "9–12 tuổi",
-    "price": 619000,
+    "price": 402350,
+    "originalPrice": 619000,
     "category": "Combo quà tặng",
     "summary": "Phối dải màu cực quang, nối các ngôi sao rồi chiếu hình lên tường để tạo một bầu trời đêm.",
     "images": [
@@ -6293,7 +6312,8 @@ window.WONDERLAB_PRODUCTS = {
   "aurora-color-slider": {
     "name": "Khung trượt phối màu cực quang",
     "age": "9–12 tuổi",
-    "price": 199000,
+    "price": 129350,
+    "originalPrice": 199000,
     "category": "Lắp ráp & STEM",
     "summary": "Chồng các tấm màu trong suốt để quan sát dải màu đổi qua từng lớp.",
     "images": [
@@ -6365,7 +6385,8 @@ window.WONDERLAB_PRODUCTS = {
   "winter-constellation-board": {
     "name": "Bộ ghép chòm sao mùa đông",
     "age": "9–12 tuổi",
-    "price": 229000,
+    "price": 148850,
+    "originalPrice": 229000,
     "category": "Xếp hình & logic",
     "summary": "Đặt chốt sao lên bảng và luồn dây để tái tạo các hình chòm sao theo mẫu.",
     "images": [
@@ -6437,7 +6458,8 @@ window.WONDERLAB_PRODUCTS = {
   "star-shadow-lantern": {
     "name": "Đèn chiếu bóng chòm sao",
     "age": "9–12 tuổi",
-    "price": 299000,
+    "price": 194350,
+    "originalPrice": 299000,
     "category": "Lắp ráp & STEM",
     "summary": "Thay đĩa hình và thay khoảng cách đến tường để quan sát bóng lớn lên hay nhỏ đi.",
     "images": [

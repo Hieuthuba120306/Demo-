@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 import { createPool, transaction } from "../src/db.js";
+
 export async function seed(pool, stock = 20) {
   if (!Number.isInteger(stock) || stock < 0 || stock > 1000000)
     throw new Error("Invalid SEED_STOCK");
@@ -27,6 +28,7 @@ export async function seed(pool, stock = 20) {
       );
       const {
         price,
+        originalPrice = null,
         name,
         summary,
         images,
@@ -37,7 +39,7 @@ export async function seed(pool, stock = 20) {
       } = JSON.parse(JSON.stringify(product));
       const productId = randomUUID();
       await client.query(
-        "INSERT INTO products(id,category_id,slug,name,summary,price,stock,details) VALUES(?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE slug=VALUES(slug)",
+        "INSERT INTO products(id,category_id,slug,name,summary,price,original_price,stock,details) VALUES(?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE slug=VALUES(slug)",
         [
           productId,
           category.rows[0].id,
@@ -45,6 +47,7 @@ export async function seed(pool, stock = 20) {
           name,
           summary,
           price,
+          originalPrice,
           stock,
           details,
         ],
