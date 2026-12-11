@@ -49,8 +49,8 @@ Admin dùng API được mô tả trong [api.md](api.md); chưa có dashboard Ad
 Trang giỏ hàng hỗ trợ nút tăng/giảm, nhập trực tiếp số lượng nguyên 1–99 và xóa sản phẩm.
 Khi API khả dụng, thêm hàng kiểm tra tồn kho và lấy giá hiện tại từ server; trang giỏ
 đồng bộ giá của giỏ khách khi tải. Tổng tiền và số lượng trên biểu tượng giỏ cập nhật
-sau mỗi thay đổi. Gợi ý tối đa bốn sản phẩm còn hàng, ưu tiên cùng danh mục và loại
-sản phẩm đã có trong giỏ. Sản phẩm ngừng bán hoặc vượt tồn kho được báo ngay trên giỏ.
+sau mỗi thay đổi. Khu vực Sản phẩm liên quan dùng carousel của main, ưu tiên sản phẩm
+liên quan và cùng danh mục, loại sản phẩm đã có trong giỏ. Sản phẩm ngừng bán hoặc vượt tồn kho được báo ngay trên giỏ.
 
 Checkout kiểm tra thông tin người nhận, số điện thoại, địa chỉ, voucher và phí giao hàng.
 Khi giỏ tài khoản thay đổi ở tab khác, tóm tắt tự cập nhật và xóa kết quả voucher/phí

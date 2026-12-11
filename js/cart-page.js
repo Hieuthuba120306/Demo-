@@ -5,7 +5,10 @@
   await api.ready;
   const root = document.getElementById("cartPageContent");
   const message = document.querySelector("[data-cart-message]");
-  const recommendations = document.querySelector("[data-cart-recommendations]");
+  const authDialog = document.querySelector("[data-checkout-auth]");
+  authDialog.querySelector("[data-auth-close]").addEventListener("click", () => {
+    authDialog.close();
+  });
   const nf = new Intl.NumberFormat("vi-VN");
   let catalogue = [],
     catalogueLoaded = false,
@@ -48,8 +51,12 @@
     return Math.min(99, stock ?? 99);
   }
   function saveGuest(items) {
-    localStorage.setItem("wonderlab_cart_v1", JSON.stringify(items));
-    localStorage.removeItem("wonderlab_cart_merge_intent");
+    try {
+      localStorage.setItem("wonderlab_cart_v1", JSON.stringify(items));
+      localStorage.removeItem("wonderlab_cart_merge_intent");
+    } catch {
+      throw new Error("Không thể lưu giỏ hàng trên thiết bị. Vui lòng cho phép lưu trữ và thử lại.");
+    }
     window.dispatchEvent(new Event("wonderlab:cart"));
   }
   function render() {
@@ -62,7 +69,7 @@
     const focusQuantity = focused?.hasAttribute("data-cart-quantity");
     if (!items.length) {
       root.innerHTML =
-        '<section class="cart-empty"><h2>Giỏ hàng đang trống</h2><p>Hãy khám phá những món đồ chơi thú vị dành cho bé nhé!</p><a class="c-btn c-btn--primary" href="products.html">Khám phá sản phẩm</a></section>';
+        '<section class="cart-empty"><div class="cart-empty__icon" aria-hidden="true">🛒</div><h2>Giỏ hàng đang trống</h2><p>Hãy khám phá những món đồ chơi thú vị dành cho bé nhé!</p><a class="c-btn c-btn--primary" href="products.html">Khám phá sản phẩm</a></section>';
     } else {
       const blocked = items.some((item) => !available(item));
       const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
@@ -87,7 +94,7 @@
         <div class="cart-summary__line"><span>Tổng số lượng</span><strong>${totalQty} sản phẩm</strong></div>
         <div class="cart-summary__line"><span>Tạm tính</span><strong>${money(total)}</strong></div>
         <div class="cart-summary__line cart-summary__total"><span>Tổng tiền</span><strong>${money(total)}</strong></div>
-        ${blocked ? '<p role="status">Vui lòng kiểm tra sản phẩm không còn đủ hàng trước khi đặt hàng.</p>' : '<a class="c-btn c-btn--primary" href="checkout.html">Tiến hành đặt hàng</a>'}
+        ${blocked ? '<p role="status">Vui lòng kiểm tra sản phẩm không còn đủ hàng trước khi đặt hàng.</p>' : '<a class="c-btn c-btn--primary" href="checkout.html" data-proceed-checkout>Tiến hành đặt hàng</a>'}
         <p class="cart-summary__note">Phí vận chuyển và voucher được tính ở bước đặt hàng. Đăng nhập để lưu giỏ hàng vào tài khoản.</p></aside></div>`;
     }
     root.querySelectorAll("button, input").forEach((el) => {
@@ -103,36 +110,6 @@
       );
       if (target && !target.disabled) target.focus();
     }
-    renderRecommendations(items);
-  }
-  function renderRecommendations(items) {
-    const slugs = new Set(items.map((item) => item.id));
-    const categories = new Set(
-      catalogue.filter((p) => slugs.has(p.slug)).map((p) => p.categoryId),
-    );
-    const suggestions = catalogue
-      .filter((p) => p.stock > 0 && !slugs.has(p.slug))
-      .sort(
-        (a, b) =>
-          Number(categories.has(b.categoryId)) -
-          Number(categories.has(a.categoryId)),
-      )
-      .slice(0, 4);
-    const signature = suggestions.map((p) => p.slug).join(",");
-    if (recommendations.dataset.products === signature) return;
-    recommendations.dataset.products = signature;
-    recommendations.hidden = !suggestions.length;
-    recommendations.innerHTML =
-      '<h2>Có thể bạn muốn mua thêm</h2><div class="cart-recommendations__grid">' +
-      suggestions
-        .map(
-          (p) => `<article class="cart-recommendation">
-      <a href="product-detail.html?sp=${encodeURIComponent(p.slug)}" tabindex="-1" aria-hidden="true"><img src="${escape(p.image)}" alt="" loading="lazy" width="160" height="160"></a>
-      <a href="product-detail.html?sp=${encodeURIComponent(p.slug)}">${escape(p.name)}</a><strong>${money(p.price)}</strong>
-      <button type="button" class="c-btn c-btn--ghost" data-recommend-slug="${escape(p.slug)}" aria-label="Thêm vào giỏ: ${escape(p.name)}">Thêm vào giỏ</button></article>`,
-        )
-        .join("") +
-      "</div>";
   }
   async function update(id, quantity) {
     if (busy) return;
@@ -190,6 +167,13 @@
     }
   }
   root.addEventListener("click", (event) => {
+    if (event.target.closest("[data-proceed-checkout]")) {
+      if (!api.user) {
+        event.preventDefault();
+        authDialog.showModal();
+      }
+      return;
+    }
     const button = event.target.closest("[data-cart-action]");
     if (!button) return;
     const item = read().find((entry) => entry.id === button.dataset.id);
@@ -208,28 +192,6 @@
       notify("Số lượng phải lớn hơn 0. Chọn Xóa để bỏ sản phẩm.", true);
       render();
     } else update(event.target.dataset.id, quantity);
-  });
-  recommendations.addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-recommend-slug]");
-    if (!button) return;
-    const p = catalogue.find(
-      (product) => product.slug === button.dataset.recommendSlug,
-    );
-    if (!p) return;
-    button.disabled = true;
-    try {
-      const added = await window.WonderlabCart.add({
-        id: p.slug,
-        name: p.name,
-        price: p.price,
-        img: p.image,
-        url: "product-detail.html?sp=" + encodeURIComponent(p.slug),
-        qty: 1,
-      });
-      if (added) notify("Đã thêm sản phẩm và cập nhật tổng tiền.");
-    } finally {
-      button.disabled = false;
-    }
   });
   window.addEventListener("wonderlab:cart", render);
   window.addEventListener("storage", (event) => {
@@ -261,7 +223,7 @@
       render();
     } catch (_) {
       notify(
-        "Chưa tải được gợi ý mua thêm. Bạn vẫn có thể chỉnh sửa giỏ hàng.",
+        "Chưa tải được giá và tồn kho mới nhất. Vui lòng thử tải lại trang.",
         true,
       );
     }

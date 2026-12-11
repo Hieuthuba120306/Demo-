@@ -61,7 +61,8 @@ Style/SQL theo `common.md`. Adapter SePay VietQR đã được triển khai; kh�
 
 Giỏ hàng: thêm từ danh sách/chi tiết/gợi ý, tăng giảm hoặc nhập số lượng nguyên 1–99,
 xóa, trạng thái rỗng, cập nhật tổng tiền và badge; kiểm tra tồn kho khi thêm hàng online.
-Gợi ý tối đa bốn sản phẩm còn hàng, chưa có trong giỏ, ưu tiên cùng danh mục.
+Sản phẩm liên quan dùng carousel của main, có nút trượt và thanh cuộn; loại sản phẩm
+đã có trong giỏ, ưu tiên liên quan và cùng danh mục.
 Checkout cập nhật khi giỏ tài khoản thay đổi ở tab khác, loại kết quả voucher/phí giao
 hàng cũ, bỏ qua phản hồi voucher không còn khớp mã đang nhập. Khóa gửi đơn đồng thời,
 bảo toàn idempotency khi mất phản hồi và hiển thị nút thử tải lại nếu khởi tạo thất bại.

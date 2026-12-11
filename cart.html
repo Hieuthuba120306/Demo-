@@ -148,7 +148,33 @@
         </div>
         <div data-cart-message role="status" aria-live="polite" hidden></div>
         <div id="cartPageContent" aria-live="polite"></div>
-        <section class="cart-recommendations" data-cart-recommendations aria-label="Gợi ý mua thêm" hidden></section>
+        <section class="hot-products related-products" aria-labelledby="related-title" data-cart-carousel hidden>
+          <h2 class="detail-section-title" id="related-title">Sản phẩm liên quan</h2>
+          <div class="hot-products__carousel">
+            <ul class="hot-products__track" id="related-products-track" aria-label="Sản phẩm liên quan"></ul>
+            <button class="hot-products__arrow hot-products__arrow--prev" type="button" aria-label="Xem sản phẩm trước" aria-controls="related-products-track" hidden>‹</button>
+            <button class="hot-products__arrow hot-products__arrow--next" type="button" aria-label="Xem sản phẩm tiếp theo" aria-controls="related-products-track" hidden>›</button>
+          </div>
+          <input class="hot-products__range" type="range" min="0" max="100" step="0.1" value="0" aria-label="Cuộn danh sách sản phẩm liên quan" aria-controls="related-products-track" hidden>
+          <div class="sr-only" id="favorite-status" role="status"></div>
+          <template id="hot-product-card">
+            <li data-product>
+              <article class="p-card hot-card">
+                <a class="p-card__media" tabindex="-1" aria-hidden="true">
+                  <img alt="" width="480" height="480" loading="lazy">
+                </a>
+                <div class="hot-card__body">
+                  <p class="hot-card__meta"></p>
+                  <h3 class="p-card__title"><a></a></h3>
+                  <div class="p-card__prices"><span class="price"></span></div>
+                  <div class="hot-card__actions">
+                    <button class="c-btn c-btn--primary" type="button" data-add-to-cart>Thêm vào giỏ hàng</button>
+                  </div>
+                </div>
+              </article>
+            </li>
+          </template>
+        </section>
       </div>
     </main>
     <footer class="site-foot">
@@ -299,8 +325,22 @@
         </svg>
       </button>
     </div>
+    <dialog class="checkout-auth" data-checkout-auth aria-labelledby="checkout-auth-title" aria-describedby="checkout-auth-description">
+      <h2 id="checkout-auth-title">Đăng nhập để đặt hàng</h2>
+      <p id="checkout-auth-description">Vui lòng đăng nhập để tiếp tục đặt hàng. Chưa có tài khoản? Đăng ký để lưu giỏ hàng và theo dõi đơn hàng của bạn.</p>
+      <div class="checkout-auth__actions">
+        <a class="c-btn c-btn--primary" href="account.html?returnTo=%2Fcheckout.html#login" autofocus>Đăng nhập</a>
+        <a class="c-btn c-btn--ghost" href="account.html?returnTo=%2Fcheckout.html#register">Đăng ký</a>
+        <button class="c-btn c-btn--ghost" type="button" data-auth-close>Tiếp tục xem giỏ hàng</button>
+      </div>
+    </dialog>
+    <script src="js/catalogue-meta.js"></script>
+    <script src="js/product-data.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/catalogue-card.js"></script>
     <script src="js/main.js"></script>
     <script src="js/cart-page.js"></script>
+    <script src="js/hot-products.js"></script>
+    <script src="js/favorites.js"></script>
   </body>
 </html>

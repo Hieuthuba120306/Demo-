@@ -86,7 +86,7 @@
   contentObserver.observe(main, { childList: true, subtree: true });
 })();
 
-/* WONDERLAB — shared behaviour: mobile nav, demo cart, cart drawer, toast.
+/* WONDERLAB — shared behaviour: mobile nav, cart preview, cart drawer, toast.
    Guests use localStorage; signed-in carts use the Express API. */
 (async function () {
   "use strict";
@@ -123,7 +123,6 @@
       showToast("Không thể lưu giỏ hàng trên thiết bị. Vui lòng cho phép lưu trữ và thử lại.");
       return false;
     }
-    paintCart();
     window.dispatchEvent(new Event("wonderlab:cart"));
     return true;
   }
@@ -133,6 +132,59 @@
   var totalEl = document.querySelector("[data-cart-total]");
   var countEls = document.querySelectorAll("[data-cart-count]");
   var lastFocused = null;
+
+  const cartButton = document.querySelector(".site-head [data-cart-open]");
+  const preview = createCartPreview(cartButton);
+  const previewItems = preview?.querySelector(".cart-preview__items");
+  const previewTotal = preview?.querySelector(".cart-preview__total strong");
+  const previewCheckout = preview?.querySelector("[href='checkout.html']");
+
+  function createCartPreview(button) {
+    if (!button) return null;
+
+    const anchor = document.createElement("div");
+    anchor.className = "cart-preview-anchor";
+    const panel = document.createElement("section");
+    panel.className = "cart-preview";
+    panel.id = "header-cart-preview";
+    panel.hidden = true;
+    panel.setAttribute("aria-labelledby", "header-cart-preview-title");
+    panel.innerHTML = `
+      <h2 id="header-cart-preview-title">Giỏ hàng của bạn</h2>
+      <div class="cart-preview__items"></div>
+      <div class="cart-preview__foot">
+        <p class="cart-preview__total"><span>Tạm tính</span><strong>0đ</strong></p>
+        <div class="cart-preview__actions">
+          <a class="c-btn c-btn--ghost" href="cart.html">Xem giỏ hàng</a>
+          <a class="c-btn c-btn--primary" href="checkout.html">Thanh toán ngay</a>
+        </div>
+      </div>`;
+    button.before(anchor);
+    anchor.append(button, panel);
+    button.setAttribute("aria-controls", panel.id);
+
+    anchor.addEventListener("pointerenter", function (event) {
+      if (event.pointerType === "mouse" && (!drawer || drawer.hidden)) panel.hidden = false;
+    });
+    anchor.addEventListener("pointerleave", function () {
+      if (!panel.contains(document.activeElement)) panel.hidden = true;
+    });
+    anchor.addEventListener("focusout", function (event) {
+      if (!anchor.matches(":hover") && !anchor.contains(event.relatedTarget)) panel.hidden = true;
+    });
+    anchor.addEventListener("keydown", function (event) {
+      if (event.target === button && event.key === "ArrowDown") {
+        event.preventDefault();
+        panel.hidden = false;
+        panel.querySelector("a").focus();
+      } else if (event.key === "Escape" && !panel.hidden) {
+        event.preventDefault();
+        panel.hidden = true;
+        button.focus();
+      }
+    });
+    return panel;
+  }
 
   function paintCart() {
     var list = readCart();
@@ -145,14 +197,14 @@
       el.hidden = count === 0;
     });
 
-    if (!itemsEl) return;
-    itemsEl.textContent = "";
+    if (!itemsEl && !previewItems) return;
+    const rows = document.createDocumentFragment();
 
     if (!list.length) {
       var empty = document.createElement("p");
       empty.className = "cart-drawer__empty";
       empty.textContent = "Giỏ hàng đang trống.";
-      itemsEl.appendChild(empty);
+      rows.appendChild(empty);
     }
 
     var total = 0;
@@ -223,9 +275,24 @@
       body.appendChild(actions);
       row.appendChild(img);
       row.appendChild(body);
-      itemsEl.appendChild(row);
+      rows.appendChild(row);
     });
 
+    if (previewItems) {
+      const focused = previewItems.contains(document.activeElement) ? document.activeElement : null;
+      previewItems.replaceChildren(rows.cloneNode(true));
+      if (focused) {
+        const replacement = Array.from(previewItems.querySelectorAll("button[data-id]")).find(button =>
+          button.dataset.id === focused.dataset.id &&
+          button.dataset.cartQty === focused.dataset.cartQty &&
+          button.hasAttribute("data-cart-remove") === focused.hasAttribute("data-cart-remove"),
+        );
+        (replacement || preview.querySelector("a[href='cart.html']")).focus();
+      }
+      previewTotal.textContent = money(total);
+      previewCheckout.hidden = list.length === 0;
+    }
+    if (itemsEl) itemsEl.replaceChildren(rows);
     if (totalEl) totalEl.textContent = money(total);
   }
 
@@ -244,7 +311,7 @@
         });
       } catch (error) {
         showToast(error.message);
-        return;
+        return false;
       }
     }
     var list = readCart();
@@ -257,19 +324,25 @@
     var addedQuantity = Number(item.qty || 1);
     if (!Number.isInteger(addedQuantity) || addedQuantity < 1 || addedQuantity + (found ? Number(found.qty) : 0) > 99) {
       showToast("Mỗi sản phẩm có số lượng tối đa 99 trong giỏ hàng.");
-      return;
+      return false;
     }
     if (!found && list.length >= 100) {
       showToast("Giỏ hàng có tối đa 100 loại sản phẩm.");
-      return;
+      return false;
     }
     if (product && addedQuantity + (found ? Number(found.qty) : 0) > product.stock) {
       showToast("Số lượng vượt tồn kho. Hiện còn " + product.stock + " sản phẩm.");
-      return;
+      return false;
     }
 
     if (found) {
-      found.qty = Number(found.qty) + Number(item.qty || 1);
+      Object.assign(found, {
+        name: item.name,
+        price: Number(item.price),
+        img: item.img,
+        url: item.url,
+        qty: Number(found.qty) + addedQuantity,
+      });
     } else {
       list.push({
         id: item.id,
@@ -362,6 +435,7 @@
 
   function openDrawer() {
     if (!drawer) return;
+    if (preview) preview.hidden = true;
     lastFocused = document.activeElement;
     paintCart();
     drawer.hidden = false;
@@ -425,7 +499,7 @@
 
     if (target.closest("[data-cart-open]")) {
       event.preventDefault();
-      openDrawer();
+      window.location.assign("cart.html");
       return;
     }
 

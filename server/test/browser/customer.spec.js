@@ -58,6 +58,7 @@ test("Customer: guest cart → register/login → checkout → signed SePay even
   await page.goto("/cart.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#cartPageContent")).toContainText("đường đua bi");
   await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
+  await page.getByRole("dialog", { name: "Đăng nhập để đặt hàng" }).getByRole("link", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL(/account.html/);
   await page.getByRole("tab", { name: "Đăng ký" }).click();
   const register = page.locator("[data-register-form]");

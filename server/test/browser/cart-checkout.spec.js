@@ -9,7 +9,36 @@ async function guestCart(page) {
   await page.goto("/cart.html");
 }
 
-test("guest cart supports typed quantities, recommendations, totals and removal", async ({
+test("guest checkout asks for an account and preserves the cart and return destination", async ({ page }) => {
+  await guestCart(page);
+  const proceed = page.getByRole("link", { name: "Tiến hành đặt hàng" });
+  const dialog = page.getByRole("dialog", { name: "Đăng nhập để đặt hàng" });
+  await proceed.click();
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/cart.html$/);
+  await expect(dialog.getByRole("link", { name: "Đăng nhập", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(proceed).toBeFocused();
+  await proceed.click();
+  await dialog.getByRole("button", { name: "Tiếp tục xem giỏ hàng" }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator(".cart-page__row")).toHaveCount(1);
+  await proceed.click();
+  await dialog.getByRole("link", { name: "Đăng ký", exact: true }).click();
+  await expect(page).toHaveURL(/account.html\?returnTo=%2Fcheckout.html#register$/);
+  await expect(page.locator("[data-auth-panel=register]")).toBeVisible();
+  await page.getByRole("tab", { name: "Đăng nhập", exact: true }).click();
+  expect(new URL(page.url()).searchParams.get("returnTo")).toBe("/checkout.html");
+  await page.goto("/cart.html");
+  await expect(page.locator(".cart-page__row")).toHaveCount(1);
+  await proceed.click();
+  await dialog.getByRole("link", { name: "Đăng nhập", exact: true }).click();
+  await expect(page).toHaveURL(/account.html\?returnTo=%2Fcheckout.html#login$/);
+  await expect(page.locator("[data-auth-panel=login]")).toBeVisible();
+});
+
+test("guest cart supports typed quantities, the main related carousel, totals and removal", async ({
   page,
 }) => {
   const errors = [];
@@ -31,14 +60,21 @@ test("guest cart supports typed quantities, recommendations, totals and removal"
   await row.getByRole("spinbutton").press("Tab");
   await expect(row.getByRole("spinbutton")).toHaveValue("3");
   await expect(page.locator("[data-cart-message]")).toContainText("Số lượng");
+  await expect(page.locator("[data-cart-recommendations]")).toHaveCount(0);
+  await expect(page.locator("[data-cart-carousel]")).toBeVisible();
+  await expect(page.locator("[data-cart-carousel] [data-slug=marble-run]")).toHaveCount(0);
   const suggestion = page
-    .locator("[data-cart-recommendations] article")
+    .locator("[data-cart-carousel] article")
     .first();
   const name = await suggestion.getByRole("link").last().innerText();
   await suggestion.getByRole("button", { name: /Thêm vào giỏ/ }).click();
   await expect(page.locator(".cart-page__row")).toHaveCount(2);
   await expect(page.locator(".cart-page__list")).toContainText(name);
   await expect(page.locator(".cart-summary")).toContainText("4 sản phẩm");
+  await page.setViewportSize({ width: 320, height: 900 });
+  const track = page.locator("#related-products-track");
+  await page.getByRole("button", { name: "Xem sản phẩm tiếp theo", exact: true }).click();
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -71,10 +107,28 @@ test("guest cart supports typed quantities, recommendations, totals and removal"
   await expect(page.locator("#cartPageContent")).toContainText(
     "Giỏ hàng đang trống",
   );
+  await expect(page.locator(".cart-empty__icon")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Tiến hành đặt hàng" }),
   ).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("guest cart reports storage failures without changing quantities", async ({ page }) => {
+  await guestCart(page);
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "wonderlab_cart_v1") throw new Error("Storage unavailable");
+      return original.call(this, key, value);
+    };
+  });
+  const quantity = page.locator(".cart-page__row input").first();
+  await quantity.fill("2");
+  await quantity.press("Tab");
+  await expect(page.locator("[data-cart-message]")).toContainText("Không thể lưu giỏ hàng");
+  await expect(quantity).toHaveValue("1");
+  await expect(page.locator(".cart-summary")).toContainText("1 sản phẩm");
 });
 
 test("guest add rejects quantities above current stock", async ({ page }) => {
@@ -175,7 +229,9 @@ test("checkout updates across tabs, ignores stale vouchers and saves one order o
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const { product, writeHeaders } = await customer(page);
-  await page.goto("/checkout.html");
+  await page.goto("/cart.html");
+  await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
+  await expect(page).toHaveURL(/checkout.html$/);
   const form = page.locator("[data-checkout-form]");
   await expect(page.locator("[data-checkout-summary]")).toContainText("× 2");
   const second = await context.newPage();
@@ -183,6 +239,9 @@ test("checkout updates across tabs, ignores stale vouchers and saves one order o
   await second.locator(".cart-page__row input").fill("3");
   await second.locator(".cart-page__row input").press("Tab");
   await expect(page.locator("[data-checkout-summary]")).toContainText("× 3");
+  const previewTotal = new Intl.NumberFormat("vi-VN").format(product.price * 3) + "đ";
+  await expect(page.locator(".cart-preview__total strong")).toHaveText(previewTotal);
+  await expect(second.locator(".cart-preview__total strong")).toHaveText(previewTotal);
   await expect(page.locator("[data-page-message]")).toContainText(
     "Giỏ hàng đã thay đổi",
   );

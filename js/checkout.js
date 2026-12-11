@@ -243,7 +243,9 @@
     method.appendChild(option);
   });
   try {
-    addresses = (await api.request("/addresses")).data;
+    addresses = (await api.request("/addresses")).data.filter(function (address) {
+      return address.addressType === "SHIPPING";
+    });
     addresses.forEach(function (a) {
       addressSelect.appendChild(
         new Option(a.recipientName + " — " + a.addressLine, a.id),
