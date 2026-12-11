@@ -101,14 +101,17 @@
       window.dispatchEvent(new Event("wonderlab:session"));
       return api.user;
     },
-    async refreshCart() {
+    async refreshCart(broadcast = false) {
       if (!api.user) {
         cart = [];
         emit();
         return;
       }
-      cart = (await api.request("/cart")).data.items;
+      var snapshot = (await api.request("/cart")).data;
+      cart = snapshot.items;
       emit();
+      if (broadcast && channel) channel.postMessage("cart");
+      return snapshot;
     },
     cartItems() {
       return cart.map(function (item) {
@@ -119,6 +122,8 @@
           price: item.price,
           qty: item.quantity,
           stock: item.stock,
+          isActive: item.isActive,
+          categoryActive: item.categoryActive,
           img: item.image,
           url: "product-detail.html?sp=" + encodeURIComponent(item.slug),
         };

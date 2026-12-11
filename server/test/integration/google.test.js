@@ -182,8 +182,8 @@ test("new Google user is created, must complete the profile, then can shop", asy
     [email],
   );
   assert.deepEqual(
-    rows.map((r) => r.address_type),
-    ["BILLING"],
+    rows.map((r) => r.address_type).sort(),
+    ["BILLING", "SHIPPING"],
   );
 
   // Signing in again with the same Google account goes straight to returnTo.

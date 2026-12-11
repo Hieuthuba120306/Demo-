@@ -58,6 +58,7 @@ test("Customer: guest cart → register/login → checkout → signed SePay even
   await page.goto("/cart.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#cartPageContent")).toContainText("đường đua bi");
   await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
+  await page.getByRole("dialog", { name: "Đăng nhập để đặt hàng" }).getByRole("link", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL(/account.html/);
   await page.getByRole("tab", { name: "Đăng ký" }).click();
   const register = page.locator("[data-register-form]");
@@ -248,7 +249,7 @@ test("a newly created database product renders its own detail rather than the st
     await expect(page.locator("[data-name]").first()).toHaveText(
       "Sản phẩm mới từ database",
     );
-    await expect(page.locator("[data-price]").first()).toContainText("123.000");
+    await expect(page.locator(".buy__prices .price")).toContainText("123.000");
     await expect(page.locator("#gallery-main")).toHaveAttribute(
       "src",
       "assets/img/logo-wonderlab.png",
@@ -262,6 +263,13 @@ test("a newly created database product renders its own detail rather than the st
 test("guest cart rejects excess quantity without losing the existing item", async ({
   page,
 }) => {
+  // Isolate the per-item cap from the independently tested stock limit.
+  await page.route("**/api/v1/products/marble-run", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.data.stock = 99;
+    await route.fulfill({ response, json: body });
+  });
   await page.goto("/product-detail.html?sp=marble-run", {
     waitUntil: "domcontentloaded",
   });
@@ -270,9 +278,10 @@ test("guest cart rejects excess quantity without losing the existing item", asyn
   );
   await page.locator("#qty").fill("20");
   for (let index = 0; index < 5; index++)
-    await page
-      .getByRole("button", { name: "Thêm vào giỏ hàng", exact: true })
-      .click();
+  {
+    await page.getByRole("button", { name: "Thêm vào giỏ hàng", exact: true }).click();
+    await expect(page.locator("[data-cart-count]").first()).toHaveText(String(Math.min(index + 1, 4) * 20));
+  }
   await expect(page.locator("[data-toast-text]")).toContainText("tối đa 99");
   await page.goto("/cart.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#cartPageContent")).toContainText("80 sản phẩm");

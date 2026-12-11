@@ -109,7 +109,7 @@ test("identity guards registration, passwords, session ownership, CSRF and logou
   const {
     rows: [billing],
   } = await pool.query(
-    "SELECT address_type,recipient_name,phone,address_line,ward,province,country_code FROM addresses WHERE user_id=?",
+    "SELECT address_type,recipient_name,phone,address_line,ward,province,country_code FROM addresses WHERE user_id=? AND address_type='BILLING'",
     [user.id],
   );
   assert.deepEqual(
@@ -124,6 +124,12 @@ test("identity guards registration, passwords, session ownership, CSRF and logou
       country_code: "VN",
     },
   );
+  const shipping = (await pool.query(
+    "SELECT address_type,recipient_name,phone,address_line,ward,province,country_code,is_default FROM addresses WHERE user_id=? AND address_type='SHIPPING'",
+    [user.id],
+  )).rows;
+  assert.equal(shipping.length, 1);
+  assert.deepEqual(shipping[0], { ...billing, address_type: "SHIPPING", is_default: true });
   assert.equal(
     (await send("/auth/register", "POST", { ...profile, email, password }))
       .status,
@@ -171,8 +177,9 @@ test("identity guards registration, passwords, session ownership, CSRF and logou
   assert.equal(updatedUser.role, "CUSTOMER");
   const addresses = await send("/addresses", "GET", undefined, sessionHeaders);
   const { data: savedAddresses } = await addresses.json();
-  assert.equal(savedAddresses.length, 1);
-  assert.equal(savedAddresses[0].addressType, "BILLING");
+  assert.equal(savedAddresses.length, 2);
+  assert.equal(savedAddresses[0].addressType, "SHIPPING");
+  assert.equal(savedAddresses[0].isDefault, true);
   assert.equal(savedAddresses[0].phone, profile.phone);
   assert.equal(
     (await send("/auth/me", "GET", undefined, { Cookie: cookie })).status,

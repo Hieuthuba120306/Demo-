@@ -61,7 +61,7 @@ Hạn mức API chung 3000 lần/IP/15 phút. Bộ đếm chia sẻ qua MySQL.
 
 | Method | Path | Input/hành vi (Customer đã đăng nhập) |
 |---|---|---|
-| GET | /cart | `{data:{items,subtotal}}`; mỗi item có productId, slug, name, price, quantity, stock, image |
+| GET | /cart | `{data:{items,subtotal}}`; mỗi item có productId, slug, name, price, quantity, stock, image, isActive, categoryActive |
 | PUT | /cart/items/:productId | `{quantity:1..99}` đặt số lượng tuyệt đối; trả giỏ mới |
 | DELETE | /cart/items/:productId | xóa dòng giỏ của phiên hiện tại; trả giỏ mới |
 | POST | /cart/merge | `{items:[{slug,quantity}]}` + Idempotency-Key; nhập giỏ khách một lần |

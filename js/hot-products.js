@@ -74,7 +74,11 @@
     card.querySelector(".p-card__title a").textContent = product.name;
     const summary = card.querySelector(".hot-card__summary");
     if (summary) summary.textContent = product.description;
-    window.renderCatalogueCard(card, product);
+    if (window.renderCatalogueCard && card.querySelector(".p-card__prices")) {
+      window.renderCatalogueCard(card, product);
+    } else {
+      card.querySelector(".price").textContent = new Intl.NumberFormat("vi-VN").format(product.price) + "đ";
+    }
     card.querySelector("[data-add-to-cart]").disabled = product.stock === 0;
     card.querySelector("[data-add-to-cart]").setAttribute(
       "aria-label", "Thêm vào giỏ hàng: " + product.name

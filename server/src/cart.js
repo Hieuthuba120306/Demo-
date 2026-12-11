@@ -16,10 +16,10 @@ export async function lockCart(client, userId) {
 export async function getCart(client, userId) {
   const items = (
     await client.query(
-      `SELECT p.id AS product_id,p.slug,p.name,p.price,p.stock,p.is_active,c.quantity,
+      `SELECT p.id AS product_id,p.slug,p.name,p.price,p.stock,p.is_active,cat.is_active AS category_active,c.quantity,
     (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1) AS image,
     p.weight,p.length,p.width,p.height FROM cart_items c JOIN carts cart ON cart.id=c.cart_id
-    JOIN products p ON p.id=c.product_id WHERE cart.user_id=? ORDER BY p.id`,
+    JOIN products p ON p.id=c.product_id JOIN categories cat ON cat.id=p.category_id WHERE cart.user_id=? ORDER BY p.id`,
       [userId],
     )
   ).rows;

@@ -5,8 +5,22 @@ import {
   verifyPassword,
   verifySePay,
   voucherDiscount,
+  validRequestOrigin,
 } from "../../src/security.js";
 import { createHmac } from "node:crypto";
+
+test("development accepts only loopback aliases on the configured scheme and port", () => {
+  const config = { appOrigin: "http://localhost:4180", nodeEnv: "development" };
+  for (const origin of ["http://localhost:4180", "http://127.0.0.1:4180", "http://[::1]:4180"])
+    assert.equal(validRequestOrigin(origin, config), true, origin);
+  for (const origin of [undefined, "null", "invalid", "http://127.0.0.1:4181", "https://localhost:4180", "http://localhost.evil.test:4180", "http://localhost:4180/", "http://192.168.1.1:4180"])
+    assert.equal(validRequestOrigin(origin, config), false, String(origin));
+  assert.equal(validRequestOrigin("http://127.0.0.1:4180", { ...config, appOrigin: "https://shop.example" }), false);
+  for (const nodeEnv of ["test", "production"]) {
+    assert.equal(validRequestOrigin(config.appOrigin, { ...config, nodeEnv }), true);
+    assert.equal(validRequestOrigin("http://127.0.0.1:4180", { ...config, nodeEnv }), false);
+  }
+});
 
 test("scrypt uses independent salts and verifies without accepting malformed hashes", async () => {
   const a = await hashPassword("a secure password");

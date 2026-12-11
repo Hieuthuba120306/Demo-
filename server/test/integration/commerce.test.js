@@ -314,3 +314,50 @@ test("restoration still works after Admin sets a high available stock", async ()
   );
   await ctx.pool.query("UPDATE products SET stock=20 WHERE id=?", [product.id]);
 });
+
+test("cart quantities are validated, totals update, and removal is isolated to the owner", async () => {
+  const user = await ctx.user();
+  const other = await ctx.user();
+  const put = (quantity, session = user) => ctx.request("/cart/items/" + product.id, "PUT", { quantity }, session);
+  assert.equal((await put(2)).body.data.subtotal, product.price * 2);
+  assert.equal((await put(3)).body.data.subtotal, product.price * 3);
+  for (const quantity of [0, -1, 1.5, 100, "2", null])
+    assert.equal((await put(quantity)).status, 422);
+  assert.equal((await put(21)).status, 409);
+  assert.equal((await put(1, other)).status, 200);
+  await ctx.request("/cart/items/" + product.id, "DELETE", undefined, other);
+  assert.equal((await ctx.request("/cart", "GET", undefined, user)).body.data.items[0].quantity, 3);
+  const deleted = await ctx.request("/cart/items/" + product.id, "DELETE", undefined, user);
+  assert.deepEqual(deleted.body.data, { items: [], subtotal: 0 });
+});
+
+test("checkout rollback preserves cart and inventory; saved order snapshots survive product and address edits", async () => {
+  const user = await ctx.user();
+  const address = (await ctx.request("/addresses", "POST", shippingAddress, user)).body.data;
+  await cart(user, 2);
+  const stock = (await ctx.pool.query("SELECT stock FROM products WHERE id=?", [product.id])).rows[0].stock;
+  const countOrders = async () => (await ctx.pool.query("SELECT count(*) AS count FROM orders WHERE user_id=?", [user.id])).rows[0].count;
+  assert.equal((await checkout(user, address, randomUUID(), { voucherCode: "INVALID-CODE" })).status, 409);
+  assert.equal(await countOrders(), 0);
+  assert.equal((await ctx.request("/cart", "GET", undefined, user)).body.data.items[0].quantity, 2);
+  assert.equal((await ctx.pool.query("SELECT stock FROM products WHERE id=?", [product.id])).rows[0].stock, stock);
+  const order = (await checkout(user, address)).body.data;
+  try {
+    const saved = (await ctx.pool.query("SELECT * FROM orders WHERE id=?", [order.id])).rows[0];
+    const lines = (await ctx.pool.query("SELECT * FROM order_items WHERE order_id=?", [order.id])).rows;
+    assert.equal(saved.total, product.price * 2 + ctx.config.manualShippingFee);
+    assert.equal(lines[0].quantity, 2);
+    assert.equal(lines[0].line_total, product.price * 2);
+    assert.equal(saved.shipping_address.recipient_name, shippingAddress.recipientName);
+    await ctx.pool.query("UPDATE products SET price=price+1000 WHERE id=?", [product.id]);
+    await ctx.request("/addresses/" + address.id, "PATCH", { recipientName: "Tên mới" }, user);
+    const reloaded = (await ctx.request("/orders/" + order.id, "GET", undefined, user)).body.data;
+    assert.equal(reloaded.items[0].unitPrice, product.price);
+    assert.equal(reloaded.shippingAddress.recipientName, shippingAddress.recipientName);
+    assert.equal(await countOrders(), 1);
+    assert.equal((await checkout(user, address)).body.error.code, "EMPTY_CART");
+  } finally {
+    await ctx.pool.query("UPDATE products SET price=? WHERE id=?", [product.price, product.id]);
+    await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, user);
+  }
+});

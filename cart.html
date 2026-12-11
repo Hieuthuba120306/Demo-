@@ -147,8 +147,8 @@
             >← Tiếp tục mua sắm</a
           >
         </div>
+        <div data-cart-message role="status" aria-live="polite" hidden></div>
         <div id="cartPageContent" aria-live="polite"></div>
-
         <section class="hot-products related-products" aria-labelledby="related-title" data-cart-carousel hidden>
           <h2 class="detail-section-title" id="related-title">Sản phẩm liên quan</h2>
           <div class="hot-products__carousel">
@@ -326,6 +326,15 @@
         </svg>
       </button>
     </div>
+    <dialog class="checkout-auth" data-checkout-auth aria-labelledby="checkout-auth-title" aria-describedby="checkout-auth-description">
+      <h2 id="checkout-auth-title">Đăng nhập để đặt hàng</h2>
+      <p id="checkout-auth-description">Vui lòng đăng nhập để tiếp tục đặt hàng. Chưa có tài khoản? Đăng ký để lưu giỏ hàng và theo dõi đơn hàng của bạn.</p>
+      <div class="checkout-auth__actions">
+        <a class="c-btn c-btn--primary" href="account.html?returnTo=%2Fcheckout.html#login" autofocus>Đăng nhập</a>
+        <a class="c-btn c-btn--ghost" href="account.html?returnTo=%2Fcheckout.html#register">Đăng ký</a>
+        <button class="c-btn c-btn--ghost" type="button" data-auth-close>Tiếp tục xem giỏ hàng</button>
+      </div>
+    </dialog>
     <script src="js/catalogue-meta.js"></script>
     <script src="js/product-data.js"></script>
     <script src="js/api.js"></script>
