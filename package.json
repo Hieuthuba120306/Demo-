@@ -14,6 +14,7 @@
     "db:import:catalogue-reviews": "node --env-file=.env server/scripts/import-catalogue-reviews.js",
     "db:packaging": "node --env-file=.env server/scripts/packaging.js",
     "db:erd": "node --env-file=.env server/scripts/erd.js",
+    "db:erd:drawio": "node --env-file=.env server/scripts/erd-drawio.js",
     "admin:create": "node --env-file=.env server/scripts/create-admin.js",
     "test": "node --test server/test/unit/*.test.js",
     "test:integration": "node --env-file=.env --test --test-concurrency=1 server/test/integration/*.test.js",
