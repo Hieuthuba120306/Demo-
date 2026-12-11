@@ -5,6 +5,8 @@ import { fail, notFound } from "./http.js";
 import { lockCart, claimIntent, finishIntent } from "./cart.js";
 import { validVoucher } from "./vouchers.js";
 
+export const codGateway = "COD";
+
 export function paymentDto(payment, order) {
   if (!payment) return null;
   const query = new URLSearchParams({
@@ -18,6 +20,7 @@ export function paymentDto(payment, order) {
   return {
     id: payment.id,
     status: payment.status,
+    method: payment.gateway === codGateway ? "COD" : "SEPAY",
     amount: payment.amount,
     paymentCode: payment.payment_code,
     bank: payment.bank,
@@ -27,6 +30,7 @@ export function paymentDto(payment, order) {
     expiresAt: order.expires_at,
     paidAt: payment.paid_at,
     qrUrl:
+      payment.gateway !== codGateway &&
       payment.status === "PENDING" &&
       order.status === "PENDING_PAYMENT" &&
       order.expires_at > new Date()
@@ -74,7 +78,10 @@ export async function checkout(
   key,
   resolveShipping,
 ) {
-  if (!config.sepayEnabled)
+  const cod = body.paymentMethod === "COD";
+  if (cod && body.shippingMethod !== "MANUAL")
+    fail(422, "COD_SHIPPING_UNSUPPORTED", "COD áp dụng cho phương thức Cửa hàng giao hàng.");
+  if (!cod && !config.sepayEnabled)
     fail(503, "PAYMENT_NOT_CONFIGURED", "Thanh toán SePay chưa được cấu hình.");
   return transaction(pool, async (client) => {
     const prior = await claimIntent(client, userId, "CHECKOUT", key, body);
@@ -145,8 +152,8 @@ export async function checkout(
     } = await insertReturning(
       client,
       "orders",
-      "user_id,voucher_id,voucher_code,order_code,shipping_address,shipping_method,shipping_quote,subtotal,discount_amount,shipping_fee,total,expires_at",
-      "?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(NOW(3), INTERVAL ? MINUTE)",
+      "user_id,voucher_id,voucher_code,order_code,shipping_address,shipping_method,shipping_quote,subtotal,discount_amount,shipping_fee,total,status,expires_at",
+      "?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(NOW(3), INTERVAL ? MINUTE)",
       [
         userId,
         voucher?.id ?? null,
@@ -159,6 +166,7 @@ export async function checkout(
         discount,
         shipping.fee,
         total,
+        cod ? "CONFIRMED" : "PENDING_PAYMENT",
         config.orderTtlMinutes,
       ],
       "*",
@@ -188,17 +196,17 @@ export async function checkout(
         order.id,
         code,
         total,
-        config.sepayBank,
-        config.sepayGateway,
-        config.sepayAccountNumber,
-        config.sepayAccountName,
-        [config.sepayMemoPrefix, code].filter(Boolean).join(" "),
+        cod ? "" : config.sepayBank,
+        cod ? codGateway : config.sepayGateway,
+        cod ? "" : config.sepayAccountNumber,
+        cod ? "" : config.sepayAccountName,
+        cod ? "" : [config.sepayMemoPrefix, code].filter(Boolean).join(" "),
       ],
     );
     if (voucher)
       await client.query(
-        "INSERT INTO voucher_redemptions(voucher_id,user_id,order_id,discount_amount) VALUES(?,?,?,?)",
-        [voucher.id, userId, order.id, discount],
+        "INSERT INTO voucher_redemptions(voucher_id,user_id,order_id,discount_amount,status) VALUES(?,?,?,?,?)",
+        [voucher.id, userId, order.id, discount, cod ? "CONSUMED" : "RESERVED"],
       );
     await client.query("DELETE FROM cart_items WHERE cart_id=?", [cartId]);
     await finishIntent(

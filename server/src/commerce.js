@@ -42,7 +42,7 @@ const checkoutSchema = z
     voucherCode: text(40)
       .transform((v) => v.toUpperCase())
       .optional(),
-    paymentMethod: z.literal("SEPAY"),
+    paymentMethod: z.enum(["COD", "SEPAY"]),
     shippingMethod: z
       .enum(["MANUAL", "GHN", "GHTK", "VIETTEL_POST"])
       .default("MANUAL"),
