@@ -111,6 +111,7 @@ test("Customer: guest cart → register/login → checkout → signed SePay even
     path: "test-results/checkout-desktop.png",
     fullPage: true,
   });
+  await page.getByRole("radio", { name: "QR Banking" }).check();
   let lostResponse = false;
   await page.route("**/api/v1/orders", async (route) => {
     if (route.request().method() === "POST" && !lostResponse) {
@@ -120,17 +121,17 @@ test("Customer: guest cart → register/login → checkout → signed SePay even
     } else await route.continue();
   });
   await page
-    .getByRole("button", { name: "Đặt hàng và thanh toán VietQR" })
+    .getByRole("button", { name: "Đặt hàng" })
     .click();
   await expect(page.locator("[data-page-message]")).toContainText(
     "Nhấn thử lại",
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   await page
-    .getByRole("button", { name: "Kiểm tra đơn đã gửi" })
+    .getByRole("button", { name: "Đặt hàng" })
     .click({ noWaitAfter: true });
   await page.waitForURL(/orders.html\?id=/, { waitUntil: "domcontentloaded" });
-  await expect(page).toHaveURL(/orders.html\?id=/);
+  await expect(page).toHaveURL(/orders\.html\?id=.*&payment=qr$/);
   await expect(
     page.getByRole("heading", { name: "Quét VietQR để thanh toán" }),
   ).toBeVisible();

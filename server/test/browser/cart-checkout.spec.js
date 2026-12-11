@@ -229,16 +229,25 @@ test("checkout updates across tabs, ignores stale vouchers and saves one order o
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const { product, writeHeaders } = await customer(page);
+  const testCodes = ["XMAS-" + "A".repeat(32), "XMAS-" + "B".repeat(32)];
+  await page.route("**/api/v1/me/state", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    payload.data.gifts = testCodes.map((code, index) => ({
+      code, discountType: "PERCENT", discountValue: (index + 1) * 10, available: true,
+    }));
+    await route.fulfill({ response, json: payload });
+  });
   await page.goto("/cart.html");
   await page.getByRole("link", { name: "Tiến hành đặt hàng" }).click();
   await expect(page).toHaveURL(/checkout.html$/);
   const form = page.locator("[data-checkout-form]");
-  await expect(page.locator("[data-checkout-summary]")).toContainText("× 2");
+  await expect(page.locator("[data-checkout-summary]")).toContainText("Số lượng: 2");
   const second = await context.newPage();
   await second.goto("/cart.html");
   await second.locator(".cart-page__row input").fill("3");
   await second.locator(".cart-page__row input").press("Tab");
-  await expect(page.locator("[data-checkout-summary]")).toContainText("× 3");
+  await expect(page.locator("[data-checkout-summary]")).toContainText("Số lượng: 3");
   const previewTotal = new Intl.NumberFormat("vi-VN").format(product.price * 3) + "đ";
   await expect(page.locator(".cart-preview__total strong")).toHaveText(previewTotal);
   await expect(second.locator(".cart-preview__total strong")).toHaveText(previewTotal);
@@ -251,18 +260,25 @@ test("checkout updates across tabs, ignores stale vouchers and saves one order o
     release = resolve;
   });
   await page.route("**/api/v1/vouchers/preview", async (route) => {
-    await gate;
-    await route.fulfill({ json: { data: { discount: 10000 } } });
+    const oldSelection = route.request().postDataJSON().code === testCodes[0];
+    if (oldSelection) await gate;
+    await route.fulfill({ json: { data: { discount: oldSelection ? 10000 : 20000 } } });
   });
-  await form.locator("[name=voucherCode]").fill("OLD");
-  await form.locator("[data-preview-voucher]").click();
-  await form.locator("[name=voucherCode]").fill("NEW");
-  release();
-  await expect(form.locator("[data-preview-voucher]")).toBeEnabled();
-  await expect(page.locator("[data-checkout-summary]")).toContainText(
-    "Giảm giá: 0đ",
+  const voucherSelect = page.getByLabel("Thêm mã giảm giá");
+  await expect(voucherSelect.locator("option")).toHaveCount(3);
+  await voucherSelect.selectOption(testCodes[0]);
+  await voucherSelect.selectOption(testCodes[1]);
+  await expect(page.locator(".checkout-savings")).toContainText("−20.000đ");
+  const oldResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/vouchers/preview") &&
+    response.request().postDataJSON().code === testCodes[0],
   );
-  await form.locator("[name=voucherCode]").fill("");
+  release();
+  await oldResponse;
+  await expect(page.locator(".checkout-savings")).toContainText("Giảm 20%");
+  await expect(page.locator(".checkout-savings")).toContainText("−20.000đ");
+  await voucherSelect.selectOption("");
+  await expect(page.locator(".checkout-savings")).toContainText("0đ");
   await form.locator("[name=recipientName]").fill("   ");
   await form.locator("[name=phone]").fill("0901234567");
   await form.locator("[name=province]").fill("Hà Nội");
@@ -286,6 +302,9 @@ test("checkout updates across tabs, ignores stale vouchers and saves one order o
   const orderId = new URL(page.url()).searchParams.get("id");
   const response = await page.request.get("/api/v1/orders/" + orderId);
   const order = (await response.json()).data;
+  expect(order.status).toBe("CONFIRMED");
+  expect(order.payment.method).toBe("COD");
+  expect(order.payment.qrUrl).toBeNull();
   expect(order.items[0].quantity).toBe(3);
   expect(order.items[0].unitPrice).toBe(product.price);
   expect(order.shippingAddress.recipientName).toBe("Nguyễn An");
