@@ -3,6 +3,8 @@
   var api = window.WonderlabAPI,
     ui = window.WonderlabUI;
   await api.ready;
+  if (!api.online)
+    throw new Error(api.connectionError || "Không kết nối được cửa hàng.");
   if (!ui.requireUser()) return;
   window.addEventListener("wonderlab:session", function () {
     if (!api.user) {
@@ -17,8 +19,10 @@
     addressId = null,
     savedSignature = null,
     quote = null,
-    addresses = [];
-  var cart = (await api.request("/cart")).data,
+    addresses = [],
+    submitting = false,
+    voucherRequest = 0;
+  var cart = await api.refreshCart(),
     discount = 0;
   var addressSelect = form.elements.savedAddress,
     provinceSelect = form.elements.provinceSelect,
@@ -53,8 +57,22 @@
   }
 
   function lockPendingIntent() {
-    form.querySelector("[data-order-fields]").disabled = Boolean(pendingIntent);
-    form.querySelector("[type=submit]").textContent = pendingIntent
+    form.querySelector("[data-order-fields]").disabled =
+      Boolean(pendingIntent) || submitting;
+    var button = form.querySelector("[type=submit]");
+    button.disabled =
+      submitting ||
+      !api.shop.sepayEnabled ||
+      (!pendingIntent &&
+        (!cart.items.length ||
+          cart.items.some(function (item) {
+            return (
+              item.isActive === false ||
+              item.categoryActive === false ||
+              item.stock < item.quantity
+            );
+          })));
+    button.textContent = pendingIntent
       ? "Kiểm tra đơn đã gửi"
       : api.shop.sepaySandboxEnabled
         ? "Đặt hàng và thanh toán Sandbox"
@@ -96,7 +114,15 @@
     return addressId;
   }
   function paintSummary() {
+    form.hidden = !cart.items.length && !pendingIntent;
     summary.textContent = "";
+    if (!cart.items.length)
+      summary.appendChild(
+        ui.el(
+          "p",
+          "Giỏ hàng đang trống. Hãy chọn sản phẩm trước khi đặt hàng.",
+        ),
+      );
     cart.items.forEach(function (item) {
       summary.appendChild(
         ui.el(
@@ -108,6 +134,18 @@
             ui.money(item.price * item.quantity),
         ),
       );
+      if (
+        item.isActive === false ||
+        item.categoryActive === false ||
+        item.stock < item.quantity
+      )
+        summary.appendChild(
+          ui.el(
+            "p",
+            "Sản phẩm ngừng bán hoặc không đủ tồn kho. Vui lòng chỉnh sửa giỏ hàng.",
+            "cart-page__availability",
+          ),
+        );
     });
     summary.appendChild(ui.el("p", "Tạm tính: " + ui.money(cart.subtotal)));
     summary.appendChild(ui.el("p", "Giảm giá: " + ui.money(discount)));
@@ -129,6 +167,7 @@
         "checkout-total",
       ),
     );
+    lockPendingIntent();
   }
   function invalidate() {
     quote = null;
@@ -251,13 +290,29 @@
       var button = event.currentTarget;
       button.disabled = true;
       try {
+        var signature = JSON.stringify(addressBody()),
+          carrier = method.value,
+          cartSignature = JSON.stringify(cart);
         var id = await saveAddress();
-        quote = (
+        if (
+          signature !== JSON.stringify(addressBody()) ||
+          carrier !== method.value ||
+          cartSignature !== JSON.stringify(cart)
+        )
+          return;
+        var result = (
           await api.request("/shipping/quotes", "POST", {
             addressId: id,
-            carrier: method.value,
+            carrier: carrier,
           })
         ).data;
+        if (
+          signature !== JSON.stringify(addressBody()) ||
+          carrier !== method.value ||
+          cartSignature !== JSON.stringify(cart)
+        )
+          return;
+        quote = result;
         paintSummary();
         ui.message("Đã cập nhật phí giao hàng.");
       } catch (error) {
@@ -270,24 +325,38 @@
     .querySelector("[data-preview-voucher]")
     .addEventListener("click", async function (event) {
       var button = event.currentTarget;
+      var requestId = ++voucherRequest;
+      var code = form.elements.voucherCode.value.trim();
       button.disabled = true;
       discount = 0;
       try {
-        discount = await previewVoucher(form.elements.voucherCode.value.trim());
+        var amount = await previewVoucher(code);
+        if (
+          requestId !== voucherRequest ||
+          code !== form.elements.voucherCode.value.trim()
+        )
+          return;
+        discount = amount;
         ui.message("Voucher hợp lệ.");
       } catch (error) {
-        ui.message(error.message, true);
+        if (requestId === voucherRequest) ui.message(error.message, true);
       } finally {
         paintSummary();
         button.disabled = false;
       }
     });
   form.elements.voucherCode.addEventListener("input", function () {
+    voucherRequest++;
     discount = 0;
     paintSummary();
   });
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (submitting || (!pendingIntent && !form.reportValidity())) return;
+    if (!pendingIntent && (!cart.items.length || !api.shop.sepayEnabled))
+      return;
+    submitting = true;
+    lockPendingIntent();
     var button = form.querySelector("[type=submit]");
     button.disabled = true;
     ui.message("");
@@ -314,6 +383,10 @@
           "Idempotency-Key": pendingIntent.key,
         })
       ).data;
+      // The order already committed; a cart refresh failure must not hide it.
+      try {
+        await api.refreshCart(true);
+      } catch (_) {}
       sessionStorage.removeItem(intentStorageKey);
       pendingIntent = null;
       location.href = "orders.html?id=" + encodeURIComponent(order.id);
@@ -322,6 +395,12 @@
       if (error.status && error.status < 500) {
         sessionStorage.removeItem(intentStorageKey);
         pendingIntent = null;
+        discount = 0;
+        quote = null;
+        try {
+          cart = await api.refreshCart();
+        } catch (_) {}
+        paintSummary();
       }
       ui.message(
         error.message +
@@ -331,9 +410,35 @@
         true,
       );
     } finally {
+      submitting = false;
       lockPendingIntent();
-      button.disabled = false;
     }
+  });
+  window.addEventListener("wonderlab:cart", function () {
+    if (!api.user || pendingIntent || submitting) return;
+    var items = api.cartItems().map(function (item) {
+      return {
+        name: item.name,
+        quantity: item.qty,
+        price: item.price,
+        stock: item.stock,
+        isActive: item.isActive,
+        categoryActive: item.categoryActive,
+      };
+    });
+    cart = {
+      items: items,
+      subtotal: items.reduce(function (sum, item) {
+        return sum + item.price * item.quantity;
+      }, 0),
+    };
+    discount = 0;
+    voucherRequest++;
+    quote = null;
+    paintSummary();
+    ui.message(
+      "Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại tổng tiền, mã giảm giá và phí giao hàng.",
+    );
   });
   const defaultAddress = addresses.find((address) => address.isDefault);
   if (defaultAddress) {
@@ -352,9 +457,20 @@
     ui.message(
       "Có yêu cầu đặt hàng chưa rõ kết quả. Nhấn đặt hàng để kiểm tra lại an toàn.",
     );
-  form.querySelector("[type=submit]").disabled = !api.shop.sepayEnabled;
   if (!api.shop.sepayEnabled) {
     form.querySelector("[type=submit]").disabled = true;
     ui.message("Thanh toán đang được chuẩn bị. Vui lòng quay lại sau.");
   }
-})();
+})().catch(function (error) {
+  const ui = window.WonderlabUI;
+  ui.message("Không thể tải thông tin đặt hàng: " + error.message, true);
+  const form = document.querySelector("[data-checkout-form]");
+  form.querySelector("[data-order-fields]").disabled = true;
+  form.querySelector("[type=submit]").disabled = true;
+  const retry = ui.el("button", "Thử tải lại", "c-btn c-btn--ghost");
+  retry.type = "button";
+  retry.addEventListener("click", function () {
+    location.reload();
+  });
+  document.querySelector("[data-page-message]").appendChild(retry);
+});

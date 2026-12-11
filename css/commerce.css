@@ -818,3 +818,56 @@ button.account-link:disabled {
   background: #f4f6f8;
   color: var(--c-muted);
 }
+
+/* Cart controls and suggestions share the catalogue's surface and spacing. */
+[data-cart-message] {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+}
+[data-cart-message].is-error,
+.cart-page__availability { color: #a33039; }
+.cart-page__availability { max-width: 32rem; font-size: 0.875rem; }
+.cart-page__qty input {
+  width: 3.5rem;
+  min-width: 0;
+  height: 32px;
+  border: 0;
+  background: var(--c-surface);
+  color: inherit;
+  text-align: center;
+  font: inherit;
+  font-weight: 700;
+  appearance: textfield;
+}
+.cart-page__qty input::-webkit-inner-spin-button,
+.cart-page__qty input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.cart-page__qty button:disabled { opacity: 0.4; cursor: default; }
+.cart-page__qty :focus-visible { outline: 2px solid var(--c-brand); outline-offset: -2px; }
+.cart-recommendations { margin-top: 32px; }
+.cart-recommendations h2 { margin-bottom: 16px; font-size: 1.25rem; }
+.cart-recommendations__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cart-recommendation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+}
+.cart-recommendation a { color: inherit; font-weight: 700; overflow-wrap: anywhere; }
+.cart-recommendation > a:first-child { align-self: stretch; }
+.cart-recommendation img { width: 100%; height: 160px; object-fit: contain; }
+.cart-recommendation strong { margin-top: auto; }
+.cart-recommendation .c-btn { width: 100%; }
+@media (max-width: 900px) {
+  .cart-recommendations__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .cart-recommendations__grid { grid-template-columns: minmax(0, 1fr); }
+}

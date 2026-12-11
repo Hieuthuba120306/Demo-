@@ -262,6 +262,13 @@ test("a newly created database product renders its own detail rather than the st
 test("guest cart rejects excess quantity without losing the existing item", async ({
   page,
 }) => {
+  // Isolate the per-item cap from the independently tested stock limit.
+  await page.route("**/api/v1/products/marble-run", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.data.stock = 99;
+    await route.fulfill({ response, json: body });
+  });
   await page.goto("/product-detail.html?sp=marble-run", {
     waitUntil: "domcontentloaded",
   });
@@ -270,9 +277,10 @@ test("guest cart rejects excess quantity without losing the existing item", asyn
   );
   await page.locator("#qty").fill("20");
   for (let index = 0; index < 5; index++)
-    await page
-      .getByRole("button", { name: "Thêm vào giỏ hàng", exact: true })
-      .click();
+  {
+    await page.getByRole("button", { name: "Thêm vào giỏ hàng", exact: true }).click();
+    await expect(page.locator("[data-cart-count]").first()).toHaveText(String(Math.min(index + 1, 4) * 20));
+  }
   await expect(page.locator("[data-toast-text]")).toContainText("tối đa 99");
   await page.goto("/cart.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#cartPageContent")).toContainText("80 sản phẩm");

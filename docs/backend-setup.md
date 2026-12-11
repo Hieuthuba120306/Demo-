@@ -46,6 +46,19 @@ Khách chưa đăng nhập có giỏ cục bộ. Khi đăng nhập, giỏ đư�
 chỉ xóa bản cục bộ sau khi server xác nhận. Nếu không đủ tồn kho, thông báo lỗi và giữ bản cũ.
 Admin dùng API được mô tả trong [api.md](api.md); chưa có dashboard Admin đầy đủ.
 
+Trang giỏ hàng hỗ trợ nút tăng/giảm, nhập trực tiếp số lượng nguyên 1–99 và xóa sản phẩm.
+Khi API khả dụng, thêm hàng kiểm tra tồn kho và lấy giá hiện tại từ server; trang giỏ
+đồng bộ giá của giỏ khách khi tải. Tổng tiền và số lượng trên biểu tượng giỏ cập nhật
+sau mỗi thay đổi. Gợi ý tối đa bốn sản phẩm còn hàng, ưu tiên cùng danh mục và loại
+sản phẩm đã có trong giỏ. Sản phẩm ngừng bán hoặc vượt tồn kho được báo ngay trên giỏ.
+
+Checkout kiểm tra thông tin người nhận, số điện thoại, địa chỉ, voucher và phí giao hàng.
+Khi giỏ tài khoản thay đổi ở tab khác, tóm tắt tự cập nhật và xóa kết quả voucher/phí
+giao hàng cũ để người mua kiểm tra lại. Tạo đơn khóa thao tác gửi lặp; khi mất phản hồi,
+giữ mã yêu cầu để thử lại an toàn. Đơn và chi tiết được lưu trong một transaction MySQL,
+giữ bản chụp giá/địa chỉ, trừ tồn kho và xóa giỏ sau khi tạo đơn thành công.
+Lỗi tải checkout có nút thử tải lại. Đặt hàng vẫn cần bật SePay theo cấu hình ở trên.
+
 ## Kiểm thử
 
 Container khởi tạo tự động cả `wonderlab` và `wonderlab_test` trên volume mới.
