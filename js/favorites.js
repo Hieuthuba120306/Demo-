@@ -4,211 +4,90 @@
   const gridSelector = ":is([data-grid], .hot-products__track, [data-christmas-combos])";
   const grids = document.querySelectorAll(gridSelector);
   const status = document.getElementById("favorite-status");
-  const storageKey = "wonderlab.favorites.v1";
-
+  const api = window.WonderlabAPI;
   if (!grids.length) return;
 
-  let favorites = new Set();
-  let storageAvailable = true;
+  const validSlug = value => /^[a-z0-9-]{1,120}$/.test(value || "");
+  const store = () => api?.customer;
+  const announce = text => { if (status) status.textContent = text; };
 
-  function readFavorites() {
-    let raw;
-
+  function slugOf(link) {
     try {
-      raw = localStorage.getItem(storageKey);
+      const url = new URL(link.getAttribute("href"), document.baseURI);
+      const slug = url.searchParams.get("sp");
+      return url.pathname.endsWith("/product-detail.html") && validSlug(slug) ? slug : null;
     } catch {
       return null;
     }
-
-    try {
-      const saved = JSON.parse(raw || "[]");
-
-      return new Set(
-        Array.isArray(saved)
-          ? saved.filter(value => typeof value === "string")
-          : []
-      );
-    } catch {
-      return new Set();
-    }
   }
 
-  favorites = readFavorites() || favorites;
-
   function updateButton(button) {
-    const selected = favorites.has(
-      button.dataset.favoriteId
-    );
-
-    const name = button.dataset.favoriteName;
-
-    const label = selected
-      ? "Bỏ yêu thích: " + name
-      : "Thêm vào yêu thích: " + name;
-
-    button.setAttribute(
-      "aria-pressed",
-      String(selected)
-    );
-
+    const selected = Boolean(store()?.isFavorite(button.dataset.favoriteId));
+    const label = (selected ? "Bỏ yêu thích: " : "Thêm vào yêu thích: ") + button.dataset.favoriteName;
+    button.setAttribute("aria-pressed", String(selected));
     button.setAttribute("aria-label", label);
     button.title = label;
   }
 
   function updateAllButtons() {
-    document
-      .querySelectorAll(gridSelector + " [data-favorite-id]")
-      .forEach(updateButton);
+    document.querySelectorAll(gridSelector + " [data-favorite-id]").forEach(updateButton);
+  }
+
+  async function toggle(button) {
+    const slug = button.dataset.favoriteId, name = button.dataset.favoriteName;
+    if (!store()) await api?.ready;
+    if (!store()) { announce("Chưa tải được danh sách yêu thích. Vui lòng thử lại."); return; }
+    const wasSelected = store().isFavorite(slug);
+    button.disabled = true;
+    try {
+      await store().toggleFavorite(slug);
+      announce((wasSelected ? "Đã bỏ yêu thích: " : "Đã thêm vào yêu thích: ") + name +
+        (api.user ? "." : ". Đăng nhập để lưu vào tài khoản và xem trên thiết bị khác."));
+    } catch (error) {
+      announce(error.message || "Không thể cập nhật sản phẩm yêu thích.");
+    } finally {
+      button.disabled = false;
+      updateAllButtons();
+    }
   }
 
   function addFavoriteButtons() {
-    const cards = document.querySelectorAll(
-      gridSelector + " > [data-product]"
-    );
-
-    cards.forEach(card => {
+    document.querySelectorAll(gridSelector + " > [data-product]").forEach(card => {
       const article = card.querySelector(".p-card");
-
-      const link = card.querySelector(
-        ".p-card__title a[href]"
-      );
-
-      if (
-        !article ||
-        !link ||
-        article.querySelector("[data-favorite-id]")
-      ) {
-        return;
-      }
-
-      // Dùng đường dẫn chi tiết làm mã lưu yêu thích.
-      // Cách này tương thích với bản HTML trước đó.
-      const url = new URL(
-        link.getAttribute("href"),
-        document.baseURI
-      );
-
-      url.searchParams.sort();
-
-      const productId = url.pathname + url.search;
-
-      const productName =
-        card.dataset.name ||
-        link.textContent.trim() ||
-        "sản phẩm";
+      const link = card.querySelector(".p-card__title a[href]");
+      if (!article || !link || article.querySelector("[data-favorite-id]")) return;
+      const slug = slugOf(link);
+      if (!slug) return;
 
       const button = document.createElement("button");
-
       button.type = "button";
       button.className = "favorite-button";
-      button.dataset.favoriteId = productId;
-      button.dataset.favoriteName = productName;
-
-      button.innerHTML = `
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="
-            M20.84 4.61
-            a5.5 5.5 0 0 0-7.78 0
-            L12 5.67
-            l-1.06-1.06
-            a5.5 5.5 0 0 0-7.78 7.78
-            L12 21.23
-            l8.84-8.84
-            a5.5 5.5 0 0 0 0-7.78
-            z
-          "></path>
-        </svg>
-      `;
-
+      button.dataset.favoriteId = slug;
+      button.dataset.favoriteName = card.dataset.name || link.textContent.trim() || "sản phẩm";
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
       updateButton(button);
-
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
-
-        // Đọc lựa chọn mới nhất khi có nhiều tab.
-        // Nếu lưu bị chặn, giữ trạng thái trong bộ nhớ.
-        if (storageAvailable) {
-          favorites = readFavorites() || favorites;
-        }
-
-        const wasSelected = favorites.has(productId);
-
-        if (wasSelected) {
-          favorites.delete(productId);
-        } else {
-          favorites.add(productId);
-        }
-
-        try {
-          localStorage.setItem(
-            storageKey,
-            JSON.stringify([...favorites])
-          );
-          storageAvailable = true;
-        } catch {
-          storageAvailable = false;
-        }
-
-        updateAllButtons();
-
-        status.textContent =
-          (wasSelected
-            ? "Đã bỏ yêu thích: "
-            : "Đã thêm vào yêu thích: ") +
-          productName +
-          (storageAvailable
-            ? "."
-            : ". Trình duyệt không cho phép lưu; lựa chọn chỉ được giữ trong lần mở trang này.");
+        toggle(button);
       });
-
-      // Đặt ngoài liên kết để bấm trái tim
-      // không mở trang chi tiết sản phẩm.
       (article.querySelector(".p-card__actions, .hot-card__actions") || article).appendChild(button);
     });
   }
 
-  // Thêm trái tim cho các sản phẩm đã hiển thị.
   addFavoriteButtons();
-
-  // Thêm trái tim nếu danh sách sản phẩm được tạo lại.
   const observer = new MutationObserver(() => {
     observer.disconnect();
-
     addFavoriteButtons();
-
     observeGrids();
   });
-
   function observeGrids() {
     grids.forEach(grid => observer.observe(grid, { childList: true, subtree: true }));
   }
-
   observeGrids();
 
-  // Đồng bộ lựa chọn giữa các tab cùng website.
-  window.addEventListener("storage", event => {
-    if (
-      event.key !== storageKey &&
-      event.key !== null
-    ) {
-      return;
-    }
-
-    const saved = readFavorites();
-
-    if (saved !== null) {
-      favorites = saved;
-      storageAvailable = true;
-      updateAllButtons();
-    }
-  });
+  // Trạng thái lấy từ tài khoản (DB) hoặc danh sách khách; cập nhật khi đăng nhập/đổi tab.
+  window.addEventListener("wonderlab:customer", updateAllButtons);
+  window.addEventListener("wonderlab:session", updateAllButtons);
+  api?.ready?.then(updateAllButtons);
 })();

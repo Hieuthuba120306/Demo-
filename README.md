@@ -51,7 +51,7 @@ SePay và từng hãng vận chuyển mặc định tắt đến khi điền cre
 - [Kết quả 37 bài kiểm thử và giới hạn nghiệm thu](docs/verification.md).
 - [Phạm vi và đặc tả](spec/capability-map.md) · [tiến độ](tasks/todo.md).
 
-ERD được xuất từ database đã migrate: **21 bảng, 24 khóa ngoại**, chưa tính bảng kỹ thuật
+ERD được xuất từ database đã migrate: **22 bảng, 25 khóa ngoại**, chưa tính bảng kỹ thuật
 schema_migrations. `npm run db:erd` xuất lại ảnh nếu có Graphviz.
 
 ## Kiểm thử
@@ -67,6 +67,12 @@ Cần TEST_DATABASE_URL riêng kết thúc `_test`; hướng dẫn tạo ở `do
 Kiểm thử nhà cung cấp trong suite dùng dữ liệu mô phỏng, không phát sinh tiền/vận đơn thật.
 
 ## Xem giao diện tĩnh
+
+GitHub Pages dùng dữ liệu giao diện có sẵn; localhost chạy Express dùng API và MySQL.
+Nhận xét sẵn có có thể được nhập vào bảng `catalogue_reviews` bằng
+`npm run db:import:catalogue-reviews` sau khi migrate (cần Node và `.env`). API phân biệt
+nguồn `CATALOGUE` với `CUSTOMER`; nhận xét mẫu không được gắn nhãn đã mua.
+Xem [báo cáo đồng bộ dữ liệu](docs/database-sync.md).
 
 `python3 -m http.server 4180` chỉ dùng để xem giao diện mẫu. Tính năng tài khoản,
 đơn hàng và thanh toán cần chạy Express theo hướng dẫn trên.

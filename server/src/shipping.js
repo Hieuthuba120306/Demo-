@@ -129,6 +129,7 @@ export function createShipping(pool, config, carriers) {
         ])
       ).rows[0];
       if (!address) notFound();
+      if (address.country_code !== "VN") fail(422, "DESTINATION_NOT_SUPPORTED", "Hiện cửa hàng chỉ giao hàng tại Việt Nam. Địa chỉ quốc tế vẫn được lưu trong tài khoản.");
       const { items } = await getCart(pool, userId),
         parcel = parcelFor(items, config.packagePaddingGrams);
       const result = await carriers.quote(carrier, address, parcel);
@@ -144,6 +145,7 @@ export function createShipping(pool, config, carriers) {
       ).rows[0];
     },
     async resolveQuote(client, userId, body, address, items) {
+      if (address.country_code !== "VN") fail(422, "DESTINATION_NOT_SUPPORTED", "Hiện cửa hàng chỉ giao hàng tại Việt Nam. Vui lòng chọn địa chỉ Việt Nam để đặt hàng.");
       if (body.shippingMethod === "MANUAL")
         return { carrier: "MANUAL", fee: config.manualShippingFee };
       if (!carriers.enabled(body.shippingMethod))

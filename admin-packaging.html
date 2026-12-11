@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Số đo đóng gói — WONDERLAB</title>
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/commerce.css">
+</head>
+<body>
+<main id="main" class="container commerce-page">
+  <h1>Số đo đóng gói sản phẩm</h1>
+  <p>Hãng vận chuyển chỉ báo giá khi mọi sản phẩm trong giỏ có cân nặng (gram) và kích thước hộp (cm). Sản phẩm thiếu số đo vẫn giao được bằng phương thức thủ công.</p>
+  <section class="commerce-card" data-packaging hidden>
+    <p data-packaging-summary aria-live="polite"></p>
+    <div class="commerce-actions">
+      <button class="c-btn c-btn--ghost" type="button" data-packaging-export>Tải CSV để điền số đo</button>
+      <label class="c-btn c-btn--ghost">Chọn file CSV đã điền<input type="file" accept=".csv,text/csv" data-packaging-file hidden></label>
+      <button class="c-btn c-btn--primary" type="button" data-packaging-apply disabled>Lưu vào database</button>
+    </div>
+    <p class="commerce-note">Cột: slug, weight_grams, length_cm, width_cm, height_cm. Dòng để trống cả bốn số đo sẽ được bỏ qua. Số lẻ được làm tròn lên.</p>
+    <div data-packaging-preview aria-live="polite"></div>
+    <div class="packaging-table-wrap"><table class="packaging-table">
+      <thead><tr><th scope="col">Sản phẩm</th><th scope="col">Cân nặng (g)</th><th scope="col">D × R × C (cm)</th><th scope="col">Trạng thái</th></tr></thead>
+      <tbody data-packaging-rows></tbody>
+    </table></div>
+  </section>
+  <p data-packaging-denied hidden>Trang này chỉ dành cho quản trị viên. <a href="account.html#login">Đăng nhập</a></p>
+</main>
+<div aria-live="polite" class="toast" data-toast="" hidden="" role="status">
+<span data-toast-text=""></span>
+<button aria-label="Đóng thông báo" class="toast__close" data-toast-close="" type="button">×</button>
+</div>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script type="module" src="js/admin-packaging.js"></script>
+</body>
+</html>

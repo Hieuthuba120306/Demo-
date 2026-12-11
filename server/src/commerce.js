@@ -18,6 +18,7 @@ import { patchRow } from "./catalogue.js";
 import { lockCart, getCart, claimIntent, finishIntent } from "./cart.js";
 import { checkout, getOrder, cancelOrder, cancellableOrderStatuses } from "./orders.js";
 import { validVoucher, voucherSchema } from "./vouchers.js";
+import { countryCodes } from "./auth.js";
 
 export const addressSchema = z
   .object({
@@ -26,6 +27,7 @@ export const addressSchema = z
     addressLine: text(200),
     ward: text(100),
     province: text(100),
+    countryCode: z.enum(countryCodes).default("VN"),
     carrierCodes: z
       .record(
         z.string(),
@@ -203,8 +205,8 @@ export function commerceRoutes(
         await insertReturning(
           client,
           "addresses",
-          "user_id,recipient_name,phone,address_line,ward,province,carrier_codes,is_default",
-          "?,?,?,?,?,?,?,?",
+          "user_id,recipient_name,phone,address_line,ward,province,country_code,carrier_codes,is_default",
+          "?,?,?,?,?,?,?,?,?",
           [
             req.user.id,
             b.recipientName,
@@ -212,6 +214,7 @@ export function commerceRoutes(
             b.addressLine,
             b.ward,
             b.province,
+            b.countryCode,
             b.carrierCodes,
             !existing.rowCount,
           ],
@@ -240,6 +243,7 @@ export function commerceRoutes(
         addressLine: "address_line",
         ward: "ward",
         province: "province",
+        countryCode: "country_code",
         carrierCodes: "carrier_codes",
       });
     });

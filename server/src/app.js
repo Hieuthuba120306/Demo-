@@ -19,6 +19,9 @@ import { handleSePay } from "./payments.js";
 import { createCarriers } from "./carriers.js";
 import { createShipping, shippingRoutes } from "./shipping.js";
 import { christmasDrawSchema, issueChristmasVoucher } from "./vouchers.js";
+import { ensureGiftReceipt } from "./gift-ownership.js";
+import { customerDataRoutes } from "./customer-data.js";
+import { packagingRoutes } from "./packaging.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const pages = [
   "index.html",
@@ -32,6 +35,7 @@ const pages = [
   "account.html",
   "checkout.html",
   "orders.html",
+  "admin-packaging.html",
 ];
 export function createApp(pool, config, options = {}) {
   const app = express();
@@ -128,13 +132,15 @@ export function createApp(pool, config, options = {}) {
   app.use("/api/v1/auth", authRoutes(pool, config));
   app.use("/api/v1/admin", requireAdmin);
   app.use("/api/v1/admin", customerAdminRoutes(pool));
+  app.use("/api/v1/admin/packaging", packagingRoutes(pool));
   app.use("/api/v1", catalogueRoutes(pool));
   app.use("/api/v1", shippingRoutes(pool, config, carriers, shipping));
   app.post("/api/v1/christmas-draw", async (req, res) => {
     const draw = christmasDrawSchema.parse(req.body);
     await rateLimit(pool, config, "christmas-draw", req.ip, 30);
-    ok(res, await issueChristmasVoucher(pool, draw));
+    ok(res, await issueChristmasVoucher(pool, draw, { userId: req.user?.id, guestTokenHash: ensureGiftReceipt(req, res, config) }));
   });
+  app.use("/api/v1", customerDataRoutes(pool));
   app.use("/api/v1", commerceRoutes(pool, config, shipping.resolveQuote));
   app.use("/api", () => {
     throw new ApiError(404, "NOT_FOUND", "API không tồn tại.");

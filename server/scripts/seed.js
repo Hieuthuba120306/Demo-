@@ -4,9 +4,7 @@ import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 import { createPool, transaction } from "../src/db.js";
 
-export async function seed(pool, stock = 20) {
-  if (!Number.isInteger(stock) || stock < 0 || stock > 1000000)
-    throw new Error("Invalid SEED_STOCK");
+export async function readCatalogue() {
   const ctx = vm.createContext({ window: {} });
   // Only evaluate these checked-in catalogue files, never paths/input supplied by HTTP.
   for (const file of ["catalogue-meta.js", "product-data.js"]) {
@@ -16,8 +14,15 @@ export async function seed(pool, stock = 20) {
       { timeout: 2000 },
     );
   }
+  return JSON.parse(JSON.stringify(ctx.window.products));
+}
+
+export async function seed(pool, stock = 20) {
+  if (!Number.isInteger(stock) || stock < 0 || stock > 1000000)
+    throw new Error("Invalid SEED_STOCK");
+  const products = await readCatalogue();
   await transaction(pool, async (client) => {
-    for (const product of ctx.window.products) {
+    for (const product of products) {
       await client.query(
         "INSERT INTO categories(slug,name) VALUES(?,?) ON DUPLICATE KEY UPDATE slug=VALUES(slug)",
         [product.categoryCode, product.category],

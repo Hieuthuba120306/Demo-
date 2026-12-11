@@ -12,6 +12,7 @@
   const cartRelated = section.hasAttribute("data-cart-carousel");
   const related = cartRelated || section.hasAttribute("data-related-carousel");
   const api = window.WonderlabAPI;
+  const localProducts = new Map((window.products || []).map(product => [product.id, product]));
   let products = window.products;
   if ((onlyDeals || related) && api) {
     await api.ready;
@@ -52,13 +53,24 @@
 
     const source = slugs.map(id => catalogue.get(id)).filter(Boolean);
     const excluded = new Set(slugs);
-    const ids = new Set(source.flatMap(product => product.related || [])
+    const ids = new Set(source.flatMap(product => product.related || localProducts.get(product.id)?.related || [])
       .filter(id => !excluded.has(id) && catalogue.has(id)));
     const categories = new Set(source.filter(product => product.categoryCode !== "combo")
       .map(product => product.categoryCode));
-    for (const candidate of products) {
+    // Follow the static catalogue order (as on GitHub Pages); DB-only products come last.
+    const ordered = [
+      ...[...localProducts.keys()].filter(id => catalogue.has(id)).map(id => catalogue.get(id)),
+      ...products.filter(product => !localProducts.has(product.id)),
+    ];
+    for (const candidate of ordered) {
       if (ids.size >= 8) break;
       if (!excluded.has(candidate.id) && categories.has(candidate.categoryCode)) ids.add(candidate.id);
+    }
+    if (!ids.size) {
+      for (const candidate of ordered) {
+        if (ids.size >= 8) break;
+        if (!excluded.has(candidate.id)) ids.add(candidate.id);
+      }
     }
     return [...ids].slice(0, 8);
   }

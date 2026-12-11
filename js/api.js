@@ -267,7 +267,11 @@
   });
   api.ready = (async function () {
     try {
+      const module = await import(new URL("js/customer-state.js", document.baseURI));
+      api.customer = module.createCustomerState(api, function (message) { if (channel) channel.postMessage(message); });
       await api.loadSession();
+      // Customer data (favorites, history, gifts) loads in the background so pages stay responsive.
+      api.customer.sync().catch(function () {});
       if (api.user) {
         try {
           await api.importGuestCart();
@@ -338,6 +342,7 @@
         .catch(function () {})
         .then(async function () {
           if (message.data === "session") await api.loadSession();
+          if (message.data === "customer") { await api.customer?.sync(true); return; }
           await api.refreshCart();
         })
         .catch(function () {});

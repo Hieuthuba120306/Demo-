@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { money, text, fail } from "./http.js";
 import { voucherDiscount } from "./security.js";
+import { transaction } from "./db.js";
 export const voucherSchema = z
   .object({
     code: text(40)
@@ -31,7 +32,9 @@ export const christmasDrawSchema = z.object({
   box: z.number().int().min(0).max(2),
 }).strict();
 
-export async function issueChristmasVoucher(client, { playId, box }) {
+export async function issueChristmasVoucher(pool, { playId, box }, context = {}) {
+  return transaction(pool, async client => {
+  if (context.userId) await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [context.userId]);
   const discounts = [10, 20, 30];
   for (let index = discounts.length - 1; index > 0; index--) {
     const swap = randomInt(index + 1);
@@ -45,11 +48,23 @@ export async function issueChristmasVoucher(client, { playId, box }) {
     [code, discounts[box]],
   );
   const { rows: [voucher] } = await client.query(
-    "SELECT code, discount_value FROM vouchers WHERE code=? AND is_active AND ends_at>NOW(3)",
+    "SELECT id,code,discount_value FROM vouchers WHERE code=? AND is_active AND ends_at>NOW(3) FOR UPDATE",
     [code],
   );
   if (!voucher) fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng đã hết hạn.");
-  return { code: voucher.code, percent: Number(voucher.discount_value) };
+  const draw = (await client.query("SELECT * FROM gift_draws WHERE play_id=? FOR UPDATE", [playId])).rows[0];
+  if (draw) {
+    // playId là bí mật 128-bit do trình duyệt tạo, nên thử lại cùng playId được trả lại mã.
+    // Chỉ chặn khi lượt bốc đã gắn với một tài khoản khác.
+    if (draw.user_id && draw.user_id !== context.userId)
+      fail(404, "NOT_FOUND", "Không tìm thấy lượt nhận quà của bạn.");
+    if (!draw.user_id && context.userId && (!draw.guest_token_hash || draw.guest_token_hash === context.guestTokenHash))
+      await client.query("UPDATE gift_draws SET user_id=?,claimed_at=NOW(3) WHERE play_id=? AND user_id IS NULL", [context.userId, playId]);
+  } else {
+    await client.query("INSERT INTO gift_draws(play_id,voucher_id,user_id,guest_token_hash,selected_box,claimed_at) VALUES(?,?,?,?,?,?)", [playId, voucher.id, context.userId ?? null, context.guestTokenHash ?? null, box, context.userId ? new Date() : null]);
+  }
+  return { code: voucher.code, percent: Number(voucher.discount_value), box: draw?.selected_box ?? box };
+  });
 }
 
 export async function validVoucher(
@@ -78,6 +93,9 @@ export async function validVoucher(
       "VOUCHER_UNAVAILABLE",
       "Voucher không hợp lệ hoặc chưa đủ giá trị đơn hàng.",
     );
+  const gift = (await client.query("SELECT user_id FROM gift_draws WHERE voucher_id=?", [v.id])).rows[0];
+  if (gift?.user_id && gift.user_id !== userId)
+    fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng không thuộc tài khoản này.");
   const {
     rows: [usage],
   } = await client.query(

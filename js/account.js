@@ -2,6 +2,55 @@
   "use strict";
   var api = window.WonderlabAPI,
     ui = window.WonderlabUI;
+  // Tabs work immediately, before the session has loaded, so early clicks are not lost.
+  var completing = false;
+  // Tabs: Đăng nhập / Đăng ký, synced with #login / #register in the URL.
+  var tabs = Array.prototype.slice.call(
+    document.querySelectorAll("[data-auth-tab]"),
+  );
+  function showTab(name, focus) {
+    if (completing) name = "register";
+    tabs.forEach(function (tab) {
+      var active = tab.dataset.authTab === name;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.querySelector(
+        '[data-auth-panel="' + tab.dataset.authTab + '"]',
+      ).hidden = !active;
+      if (active && focus) tab.focus();
+    });
+  }
+  function tabFromHash() {
+    return location.hash === "#register" ? "register" : "login";
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () {
+      history.replaceState(null, "", "#" + tab.dataset.authTab);
+      showTab(tab.dataset.authTab);
+    });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      var next =
+        tabs[
+          (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+            tabs.length
+        ];
+      history.replaceState(null, "", "#" + next.dataset.authTab);
+      showTab(next.dataset.authTab, true);
+    });
+  });
+  document.querySelectorAll("[data-auth-switch]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      history.replaceState(null, "", "#" + link.dataset.authSwitch);
+      showTab(link.dataset.authSwitch, true);
+      window.scrollTo({ top: 0 });
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    showTab(tabFromHash());
+  });
+  showTab(tabFromHash());
   await api.ready;
   var forms = document.querySelector("[data-auth-forms]"),
     profile = document.querySelector("[data-profile]");
@@ -68,54 +117,6 @@
   var registerForm = document.querySelector("[data-register-form]"),
     loginForm = document.querySelector("[data-login-form]");
 
-  // Tabs: Đăng nhập / Đăng ký, synced with #login / #register in the URL.
-  var tabs = Array.prototype.slice.call(
-    document.querySelectorAll("[data-auth-tab]"),
-  );
-  function showTab(name, focus) {
-    if (completing) name = "register";
-    tabs.forEach(function (tab) {
-      var active = tab.dataset.authTab === name;
-      tab.setAttribute("aria-selected", String(active));
-      tab.tabIndex = active ? 0 : -1;
-      document.querySelector(
-        '[data-auth-panel="' + tab.dataset.authTab + '"]',
-      ).hidden = !active;
-      if (active && focus) tab.focus();
-    });
-  }
-  function tabFromHash() {
-    return location.hash === "#register" ? "register" : "login";
-  }
-  tabs.forEach(function (tab, index) {
-    tab.addEventListener("click", function () {
-      history.replaceState(null, "", "#" + tab.dataset.authTab);
-      showTab(tab.dataset.authTab);
-    });
-    tab.addEventListener("keydown", function (event) {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      var next =
-        tabs[
-          (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) %
-            tabs.length
-        ];
-      history.replaceState(null, "", "#" + next.dataset.authTab);
-      showTab(next.dataset.authTab, true);
-    });
-  });
-  document.querySelectorAll("[data-auth-switch]").forEach(function (link) {
-    link.addEventListener("click", function (event) {
-      event.preventDefault();
-      history.replaceState(null, "", "#" + link.dataset.authSwitch);
-      showTab(link.dataset.authSwitch, true);
-      window.scrollTo({ top: 0 });
-    });
-  });
-  window.addEventListener("hashchange", function () {
-    showTab(tabFromHash());
-  });
-  showTab(tabFromHash());
-
   // Sign in with Google: the server runs the OAuth redirect flow.
   document.querySelectorAll("[data-google-auth]").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -127,7 +128,6 @@
   });
 
   // Accounts created through Google finish their profile in the register form.
-  var completing = false;
   function setCompleting(on) {
     var was = completing,
       fields = registerForm.elements;

@@ -3,8 +3,8 @@
 Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng
 `server/db/migrations/001_initial.sql` và `002_binary_identifiers.sql`; toàn bộ schema mới tách khỏi PostgreSQL cũ.
 
-Ảnh ERD xuất từ database: [SVG](database-erd.svg), [PNG](database-erd.png). Có 21 bảng,
-24 khóa ngoại; bảng schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
+Ảnh ERD xuất từ database: [SVG](database-erd.svg), [PNG](database-erd.png). Có 22 bảng,
+25 khóa ngoại; bảng schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
 Phạm vi: `../spec/capability-map.md`; hợp đồng chung: `../spec/common.md`.
 
 ## Quy ước
@@ -39,6 +39,7 @@ erDiagram
     products ||--o{ cart_items : added_to
     products ||--o{ order_items : purchased_as
     products ||--o{ reviews : receives
+    products ||--o{ catalogue_reviews : includes_imported_content
     carts ||--o{ cart_items : contains
     vouchers o|--o{ orders : discounts
     vouchers ||--o{ voucher_redemptions : reserves
@@ -192,6 +193,17 @@ erDiagram
         varchar title
         text comment
     }
+    catalogue_reviews {
+        char36 id PK
+        char36 product_id FK
+        char64 source_key UK
+        varchar author
+        integer rating
+        varchar title
+        text comment
+        varchar date_label
+        datetime imported_at
+    }
     vouchers {
         char36 id PK
         varchar code UK
@@ -272,12 +284,17 @@ khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_ra
 | payment_events | FK payment_id nullable; UNIQUE(provider, provider_event_id) | lưu cả giao dịch chưa khớp đơn; received_amount; payload đã xác thực, lý do không khớp; received_at/processed_at |
 | shipments | FK order_id; UNIQUE(order_id) | V1 một kiện/đơn; carrier, tracking_number có thể null khi chưa gửi; trạng thái giao hàng |
 | reviews | FK user_id, product_id; UNIQUE(user_id, product_id); rating BETWEEN 1 AND 5 | title/comment plain text; quyền mua hàng kiểm tra từ order_items/orders; verified không nhận từ client |
+| catalogue_reviews | FK product_id; UNIQUE(source_key); rating BETWEEN 1 AND 5 | nội dung mẫu nhập từ catalogue; không tạo tài khoản giả; API source=CATALOGUE và verified=false |
 | vouchers | UNIQUE(code); code chuẩn hóa uppercase | PERCENT/FIXED, discount_value > 0; percent <= 100; giới hạn/hạn dùng, is_active |
 | voucher_redemptions | FK voucher_id, user_id, order_id; UNIQUE(order_id) | RESERVED/CONSUMED/RELEASED; lưu discount_amount; đếm RESERVED + CONSUMED khi kiểm tra hạn mức |
 | idempotency_keys | FK user_id, order_id nullable; UNIQUE(user_id, scope, key) | request_hash, result; scope CHECKOUT hoặc CART_MERGE; không hết hạn sớm làm tạo lại đơn |
 | shipping_quotes | FK user_id; carrier GHN/GHTK/VIETTEL_POST; fee 0–10000000 | fingerprint giỏ/địa chỉ, parcel snapshot và expires_at; không cần FK từ orders vì đơn đã chụp quote |
 | shipping_events | FK shipment_id nullable; UNIQUE(carrier, event_key) | lưu sự kiện giao hàng đã xác thực, chống callback lặp |
 | auth_rate_limits | PK(bucket_key); attempts >= 0 | upsert nguyên tử theo cửa sổ, TTL dọn dữ liệu; không liên hệ user_id để chống dò tài khoản chưa tồn tại |
+| user_favorites | PK(user_id, product_id); FK cả hai CASCADE | yêu thích theo tài khoản, tối đa 200/người (kiểm tra trong transaction có khóa users). Khách chưa đăng nhập lưu ở localStorage riêng và được nhập khi đăng nhập; danh sách cũ dùng chung chỉ nhập khi người dùng xác nhận (migration 010) |
+| user_recent_products | PK(user_id, product_id); FK cả hai CASCADE; INDEX(user_id, viewed_at) | lịch sử xem theo tài khoản, giữ 50 bản ghi mới nhất, API trả 12; đồng bộ giữa thiết bị |
+| gift_draws | PK(play_id); UNIQUE(voucher_id); FK voucher_id RESTRICT, user_id RESTRICT nullable | lượt bốc quà: hộp đã chọn (selected_box 0–2), người nhận (user_id) hoặc SHA-256 cookie nhận quà của khách (guest_token_hash), claimed_at. Đăng nhập trên cùng trình duyệt tự gắn quà; voucher đã gắn tài khoản không dùng được cho tài khoản khác. Voucher XMAS cũ được backfill nhưng không có người nhận vì không suy ra được |
+| offline_review_drafts | FK user_id, product_id CASCADE; FK review_id SET NULL; UNIQUE(user_id, source_key) | nhận xét viết khi chạy tĩnh/offline, nhập như bản nháp riêng tư (source_key = SHA-256 nội dung để nhập lại không trùng). Chỉ đăng thành reviews khi tài khoản có đơn DELIVERED chứa sản phẩm; status DRAFT/PUBLISHED |
 
 ### Ràng buộc tổng tiền và voucher
 

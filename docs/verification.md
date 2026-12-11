@@ -11,7 +11,7 @@ Playwright. Database test tách riêng, không dùng dữ liệu khách hàng th
 | Chrome browser | npm run test:browser | 6/6 qua, lượt cuối 15.6 giây |
 | Dependencies backend production | npm audit --omit=dev | 0 lỗ hổng được npm audit báo |
 | Khoảng trắng diff | git diff --check | Qua |
-| Migration/seed/ERD | npm run db:migrate; npm run db:seed; npm run db:erd | DB chạy, seed lặp được, 21 bảng/24 FK |
+| Migration/seed/ERD | npm run db:migrate; npm run db:seed; npm run db:erd | DB chạy, seed lặp được, 26 bảng/34 FK (sau migration 010) |
 
 Tổng cộng **37 bài kiểm thử**. Syntax check không phải kiểm tra TypeScript hay kiểm toán
 bảo mật hoàn chỉnh. Không có build frontend mới vì HTML/JavaScript được phục vụ trực tiếp;
@@ -104,3 +104,26 @@ SePay bù webhook thất lạc, hoàn tiền và xử lý hoàn hàng chưa nằ
   image Node/MySQL chính thức, không ép kiến trúc CPU và không cần shell script trên host.
 - Các dịch vụ bên ngoài vẫn cần credential riêng; lượt Docker không tạo giao dịch ngân hàng
   hoặc vận đơn thật. Phần kiểm chứng MySQL trước đó ở trên giữ nguyên để đối chiếu lịch sử.
+
+
+## Cập nhật đồng bộ catalogue — 2026-12-11
+
+- Cú pháp JavaScript và 11 unit test: qua.
+- 34 API/MySQL integration test: qua, gồm nhập nhận xét lặp không trùng và voucher hộp quà.
+- 26 browser test: qua, gồm voucher sau khi tải lại/kết nối lại và áp dụng ở checkout.
+- Schema mới: 22 bảng ứng dụng, 25 FK; ERD được xuất lại từ MySQL.
+- Đối chiếu trước/sau nhập: giá, tồn kho, voucher hiện có, số tài khoản/đơn hàng và đánh giá khách hàng không đổi.
+- Dữ liệu nghiệp vụ được kiểm thử trên database riêng `wonderlab_test`.
+
+## Lưu dữ liệu khách theo tài khoản — 2026-12-11
+
+- Migration 010: thêm user_favorites, user_recent_products, gift_draws, offline_review_drafts.
+  Schema hiện có 26 bảng ứng dụng, 34 FK; ERD được xuất lại. 3 voucher XMAS cũ được backfill vào
+  gift_draws (chưa có người nhận).
+- Cú pháp JavaScript và 11 unit test: qua.
+- 38 API/MySQL integration test: qua, gồm `customer-data.test.js` (yêu thích/đã xem tách theo
+  tài khoản, nhập nhận xét offline thành bản nháp và chỉ đăng sau khi giao, quà theo cookie nhận
+  quà và theo tài khoản trên thiết bị khác, quốc gia của địa chỉ và chặn giao quốc tế).
+- 26 browser test: qua.
+- Số đo đóng gói: 72/72 sản phẩm vẫn thiếu; nhập qua admin-packaging.html hoặc
+  `npm run db:packaging -- --export file.csv`, rồi `--file file.csv` để kiểm tra và `--apply` để lưu.

@@ -7,6 +7,16 @@
   var root = document.querySelector("[data-product-root]");
   if (!root) return;
 
+  // Clicks on "Thêm vào giỏ hàng"/"Mua ngay" before product data has loaded must not submit
+  // the form (which reloads the page); remember them and replay once handlers are ready.
+  var earlyAction = null;
+  var earlyForm = document.querySelector("[data-buy-form]");
+  var earlyBuyNow = document.querySelector("[data-buy-now]");
+  function rememberSubmit(event) { event.preventDefault(); earlyAction = earlyAction || "add"; }
+  function rememberBuyNow() { earlyAction = "buy"; }
+  if (earlyForm) earlyForm.addEventListener("submit", rememberSubmit);
+  if (earlyBuyNow) earlyBuyNow.addEventListener("click", rememberBuyNow);
+
   var api = window.WonderlabAPI;
   if (api) await api.ready;
   var liveReviews = null;
@@ -26,6 +36,8 @@
   }
   function setAll(selector, value) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+      // Product cards (e.g. related carousel) also carry data-name; never overwrite them.
+      if (el.closest("[data-product]")) return;
       el.textContent = value == null ? '' : value;
     });
   }
@@ -41,18 +53,13 @@
 
   setAll("[data-crumb]", product.name);
   document.title = product.name + " — WONDERLAB";
+  // Lịch sử xem lưu theo tài khoản trong DB để đồng bộ giữa các thiết bị.
   if (api?.user && /^[a-z0-9-]{1,120}$/.test(productId)) {
-    try {
-      const key = "wonderlab.recent.v1." + api.user.id;
-      const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      const previous = Array.isArray(saved) ? saved : [];
-      localStorage.setItem(
-        key,
-        JSON.stringify([productId, ...previous.filter((id) => id !== productId)].slice(0, 12)),
-      );
-    } catch {
-      // Product viewing still works when browser storage is unavailable.
-    }
+    api.ready
+      .then(() => api.customer?.view(productId))
+      .catch(() => {
+        // Product viewing still works when history cannot be saved.
+      });
   }
 
   /* gallery --------------------------------------------------------------- */
@@ -386,6 +393,13 @@ document.dispatchEvent(
     });
   }
 
+  if (earlyForm) earlyForm.removeEventListener("submit", rememberSubmit);
+  if (earlyBuyNow) earlyBuyNow.removeEventListener("click", rememberBuyNow);
+  if (earlyAction) {
+    addCurrent();
+    if (earlyAction === "buy" && window.WonderlabCart) window.WonderlabCart.open();
+  }
+
   /* customer reviews & ratings -------------------------------------------- */
   function getStoredReviews(pid) {
     try {
@@ -412,15 +426,37 @@ document.dispatchEvent(
   }
 
   function initReviews() {
-    var stored = liveReviews !== null ? [] : getStoredReviews(productId);
-    var baseReviews = liveReviews ?? (Array.isArray(product.reviews) ? product.reviews : []);
+    // Hiển thị giống bản tĩnh (GitHub Pages): điểm/số lượt và nhận xét mẫu lấy từ catalogue,
+    // đánh giá thật của khách trong DB được cộng thêm lên trên.
+    var staticProduct = catalogue[productId];
+    var hasStaticBase = staticProduct && typeof staticProduct.reviewCount === "number";
+    var stored, baseReviews, baseCount, baseRating;
+    // Catalogue sample reviews are not purchases at WONDERLAB: never show the purchase badge.
+    var asSample = function (list) {
+      return (list || []).map(function (review) { return Object.assign({}, review, { verified: false }); });
+    };
+    if (liveReviews === null) {
+      stored = getStoredReviews(productId);
+      baseReviews = asSample(product.reviews);
+      baseCount = typeof product.reviewCount === "number" ? product.reviewCount : baseReviews.length;
+      baseRating = product.rating;
+    } else if (hasStaticBase) {
+      stored = liveReviews.filter(function (review) { return review.source !== "CATALOGUE"; });
+      var samples = liveReviews.filter(function (review) { return review.source === "CATALOGUE"; });
+      baseReviews = asSample(samples.length ? samples : staticProduct.reviews);
+      baseCount = staticProduct.reviewCount;
+      baseRating = staticProduct.rating;
+    } else {
+      stored = [];
+      baseReviews = liveReviews;
+      baseCount = typeof product.reviewCount === "number" ? product.reviewCount : baseReviews.length;
+      baseRating = product.rating;
+    }
     var allReviews = stored.concat(baseReviews);
-
-    var baseCount = (product && typeof product.reviewCount === "number") ? product.reviewCount : baseReviews.length;
     var totalReviews = baseCount + stored.length;
 
-    var baseScore = typeof product.rating === "number"
-      ? product.rating
+    var baseScore = typeof baseRating === "number"
+      ? baseRating
       : baseReviews.reduce((sum, review) => sum + review.rating, 0) / (baseReviews.length || 1);
     var avg = baseScore;
     if (stored.length > 0) {
@@ -446,6 +482,9 @@ document.dispatchEvent(
     var starsText = starString(parseFloat(avgStr));
     setAll("[data-stars-inline]", starsText);
     setAll("[data-stars-main]", starsText);
+    document.querySelectorAll("[data-stars-inline], [data-stars-main]").forEach(element => {
+      element.setAttribute("aria-label", avgStr + " trên 5 sao");
+    });
 
     // Update distribution bars
     for (var s = 1; s <= 5; s++) {
@@ -486,7 +525,7 @@ document.dispatchEvent(
         verified.innerHTML = '<svg class="icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Đã mua tại WONDERLAB';
 
         authorInfo.appendChild(authorName);
-        if (rev.verified === true) authorInfo.appendChild(verified);
+        if (rev.verified === true && rev.source !== "CATALOGUE") authorInfo.appendChild(verified);
 
         authorBox.appendChild(avatar);
         authorBox.appendChild(authorInfo);

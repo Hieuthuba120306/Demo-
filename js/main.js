@@ -137,6 +137,36 @@
   const previewItems = preview?.querySelector(".cart-preview__items");
   const previewTotal = preview?.querySelector(".cart-preview__total strong");
   const previewCheckout = preview?.querySelector("[href='checkout.html']");
+  previewCheckout?.addEventListener("click", function (event) {
+    if (api?.user) return;
+    event.preventDefault();
+    preview.hidden = true;
+    const dialog = document.querySelector("[data-checkout-auth]") || createCheckoutAuth();
+    dialog.addEventListener("close", () => cartButton.focus(), { once: true });
+    if (!dialog.open) dialog.showModal();
+  });
+
+  function createCheckoutAuth() {
+    const dialog = document.createElement("dialog");
+    dialog.className = "checkout-auth";
+    dialog.dataset.checkoutAuth = "";
+    dialog.setAttribute("aria-labelledby", "checkout-auth-title");
+    dialog.setAttribute("aria-describedby", "checkout-auth-description");
+    dialog.innerHTML = `
+      <div class="checkout-auth__head">
+        <h2 id="checkout-auth-title">Đăng nhập để đặt hàng</h2>
+        <button type="button" class="icon-btn" data-auth-close aria-label="Đóng thông báo">×</button>
+      </div>
+      <p id="checkout-auth-description">Vui lòng đăng nhập để tiếp tục đặt hàng. Chưa có tài khoản? Đăng ký để lưu giỏ hàng và theo dõi đơn hàng của bạn.</p>
+      <div class="checkout-auth__actions">
+        <a class="c-btn c-btn--primary" href="account.html?returnTo=%2Fcheckout.html#login" autofocus>Đăng nhập</a>
+        <a class="c-btn c-btn--ghost" href="account.html?returnTo=%2Fcheckout.html#register">Đăng ký</a>
+        <a class="c-btn c-btn--ghost" href="cart.html">Xem giỏ hàng</a>
+      </div>`;
+    dialog.querySelector("[data-auth-close]").addEventListener("click", () => dialog.close());
+    document.body.append(dialog);
+    return dialog;
+  }
 
   function createCartPreview(button) {
     if (!button) return null;

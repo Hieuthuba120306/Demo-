@@ -11,9 +11,9 @@
   const orders = document.querySelector("[data-account-orders]");
   const tabs = [...document.querySelectorAll("[data-account-tab]")];
   const panels = [...document.querySelectorAll("[data-account-panel]")];
-  const favoriteKey = "wonderlab.favorites.v1";
+  const countryNames = { VN: "Việt Nam", US: "Hoa Kỳ", GB: "Vương quốc Anh", JP: "Nhật Bản", KR: "Hàn Quốc", SG: "Singapore", TH: "Thái Lan", AU: "Úc", FR: "Pháp", DE: "Đức", CN: "Trung Quốc", CA: "Canada" };
   const personalFields = ["lastName", "firstName", "phone"];
-  const addressFields = ["recipientName", "phone", "addressLine", "ward", "province"];
+  const addressFields = ["recipientName", "phone", "addressLine", "ward", "province", "countryCode"];
   let activeUser = null;
   let editing = null;
   let busy = false;
@@ -77,7 +77,10 @@
     fill(addressForm, addressFields, record || {
       recipientName: api.user?.name,
       phone: api.user?.phone,
+      countryCode: "VN",
     });
+    addressForm.elements.countryCode.value ||= "VN";
+    updateCountryNote();
     addressForm.hidden = false;
     addressForm.elements.recipientName.focus();
   }
@@ -117,7 +120,9 @@
         row.append(
           heading,
           ui.el("p", address.phone, "account-address-phone"),
-          ui.el("p", [address.addressLine, address.ward, address.province].join(", "), "account-address-line"),
+          ui.el("p", [address.addressLine, address.ward, address.province,
+            address.countryCode && address.countryCode !== "VN" ? countryNames[address.countryCode] || address.countryCode : ""]
+            .filter(Boolean).join(", "), "account-address-line"),
           actions,
         );
         list.append(row);
@@ -161,6 +166,11 @@
     }
   }
 
+  function updateCountryNote() {
+    addressForm.querySelector("[data-address-country-note]").hidden = addressForm.elements.countryCode.value === "VN";
+  }
+  addressForm.elements.countryCode.addEventListener("change", updateCountryNote);
+
   addAddress.addEventListener("click", () => {
     if (!busy) editAddress(null);
   });
@@ -172,7 +182,7 @@
   addressForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const body = values(addressForm, addressFields);
-    if (editing && (editing.province !== body.province || editing.ward !== body.ward))
+    if (editing && (editing.province !== body.province || editing.ward !== body.ward || editing.countryCode !== body.countryCode))
       body.carrierCodes = {};
     saveAddress(editing ? "PATCH" : "POST", editing?.id, body);
   });
@@ -196,26 +206,20 @@
     }
   });
 
-  function savedItems(key) {
-    try {
-      const items = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(items) ? items.filter((item) => typeof item === "string") : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function renderProducts(selector, entries, emptyMessage, remove) {
+  function renderProducts(selector, entries, emptyMessage, wishlist) {
     const list = ui.el("ul", undefined, "account-list");
     const catalogue = window.WONDERLAB_PRODUCTS || {};
-    entries.forEach(({ slug, key }) => {
+    entries.forEach((product) => {
+      const slug = product.slug;
       if (typeof slug !== "string" || !/^[a-z0-9-]{1,120}$/.test(slug)) return;
+      const name = product.name || catalogue[slug]?.name || slug;
       const row = ui.el("li", undefined, "account-product-row");
-      const link = ui.el("a", catalogue[slug]?.name || slug, "account-product-link");
+      const link = ui.el("a", name, "account-product-link");
       link.href = "product-detail.html?sp=" + encodeURIComponent(slug);
-      link.prepend(ui.orderImage(catalogue[slug]?.images?.[0]));
+      link.prepend(ui.orderImage(product.image || catalogue[slug]?.images?.[0]));
       row.append(link);
-      if (remove) {
+      const favorite = favoriteButton(name, store().isFavorite(slug), () => toggleFavorite(slug, name));
+      if (wishlist) {
         const actions = ui.el("div", undefined, "commerce-actions");
         const view = ui.el("a", "Xem sản phẩm", "c-btn c-btn--ghost");
         view.href = link.href;
@@ -231,30 +235,10 @@
           }
         });
         addToCart.className = "c-btn c-btn--primary";
-        const favorite = favoriteButton(link.textContent, true, () => remove(key));
         actions.append(view, addToCart, favorite);
         row.append(actions);
       } else {
-        const url = new URL(link.href);
-        const favoriteId = url.pathname + url.search;
         row.classList.add("account-recent-row");
-        const favorite = favoriteButton(
-          link.textContent,
-          savedItems(favoriteKey).includes(favoriteId),
-          () => {
-            try {
-              const saved = new Set(savedItems(favoriteKey));
-              const wasSaved = saved.delete(favoriteId);
-              if (!wasSaved) saved.add(favoriteId);
-              localStorage.setItem(favoriteKey, JSON.stringify([...saved]));
-              updateFavoriteButton(favorite, link.textContent, !wasSaved);
-              renderWishlist();
-              ui.message(wasSaved ? "Đã bỏ yêu thích." : "Đã thêm vào danh sách yêu thích.");
-            } catch {
-              ui.message("Không thể cập nhật sản phẩm yêu thích trên trình duyệt này.", true);
-            }
-          },
-        );
         row.append(favorite);
       }
       list.append(row);
@@ -279,35 +263,158 @@
     return element;
   }
 
+  const store = () => api.customer;
+
+  async function toggleFavorite(slug, name) {
+    try {
+      const wasSaved = store().isFavorite(slug);
+      await store().toggleFavorite(slug);
+      ui.message((wasSaved ? "Đã bỏ yêu thích: " : "Đã thêm vào danh sách yêu thích: ") + name + ".");
+    } catch (error) {
+      ui.message(error.message || "Không thể cập nhật sản phẩm yêu thích.", true);
+    }
+  }
+
   function renderWishlist() {
-    const pathname = new URL("product-detail.html", document.baseURI).pathname;
-    const entries = savedItems(favoriteKey).flatMap((key) => {
-      try {
-        const url = new URL(key, location.origin);
-        return url.origin === location.origin && url.pathname === pathname
-          ? [{ key, slug: url.searchParams.get("sp") || "robot-stem" }]
-          : [];
-      } catch {
-        return [];
-      }
-    });
-    renderProducts("[data-wishlist]", entries, "Bạn chưa lưu sản phẩm yêu thích.", (key) => {
-      try {
-        localStorage.setItem(favoriteKey, JSON.stringify(savedItems(favoriteKey).filter((item) => item !== key)));
-        renderWishlist();
-        renderRecent();
-      } catch {
-        ui.message("Không thể cập nhật sản phẩm yêu thích trên trình duyệt này.", true);
-      }
-    });
+    renderProducts("[data-wishlist]", store()?.favorites || [], "Bạn chưa lưu sản phẩm yêu thích.", true);
   }
 
   function renderRecent() {
-    renderProducts(
-      "[data-recent-products]",
-      savedItems("wonderlab.recent.v1." + activeUser).map((slug) => ({ slug })),
-      "Bạn chưa xem sản phẩm nào khi đăng nhập trên trình duyệt này.",
+    renderProducts("[data-recent-products]", store()?.recent || [], "Bạn chưa xem sản phẩm nào.", false);
+  }
+
+  function importBox(selector, count, text, kind, done) {
+    const box = document.querySelector(selector);
+    if (!count) {
+      box.hidden = true;
+      box.replaceChildren();
+      return;
+    }
+    const accept = button("Nhập vào tài khoản", async () => {
+      accept.disabled = true;
+      try {
+        const accepted = await store().importLegacy(kind);
+        ui.message(done(accepted));
+      } catch (error) {
+        ui.message(error.message, true);
+      } finally {
+        accept.disabled = false;
+        renderCustomer();
+      }
+    });
+    accept.className = "c-btn c-btn--primary";
+    box.replaceChildren(ui.el("p", text.replace("{n}", count)), accept);
+    box.hidden = false;
+  }
+
+  function renderGifts() {
+    const gifts = store()?.gifts || [];
+    const selected = store()?.selectedGift();
+    const list = ui.el("ul", undefined, "account-list");
+    gifts.forEach((gift) => {
+      const row = ui.el("li", undefined, "account-gift-row");
+      const percent = Number(gift.discountValue);
+      row.append(
+        ui.el("strong", "Giảm " + percent + (gift.discountType === "PERCENT" ? "%" : "đ")),
+        ui.el("code", gift.code),
+        ui.el("p", gift.available
+          ? "Hạn dùng: " + new Date(gift.endsAt).toLocaleString("vi-VN")
+          : "Đã dùng hoặc hết hạn", "account-gift-meta"),
+      );
+      if (gift.available) {
+        const use = button(selected === gift.code ? "Đang áp dụng khi thanh toán" : "Dùng khi thanh toán", () => {
+          store().selectGift(gift.code);
+          ui.message("Mã sẽ được tự điền ở bước thanh toán.");
+          renderGifts();
+        });
+        use.disabled = selected === gift.code;
+        row.append(use);
+      } else row.classList.add("is-used");
+      list.append(row);
+    });
+    document.querySelector("[data-gift-list]").replaceChildren(
+      gifts.length ? list : ui.el("p", "Bạn chưa có mã quà tặng nào trong tài khoản."),
     );
+  }
+
+  function renderDrafts() {
+    const drafts = store()?.drafts || [];
+    const list = ui.el("ul", undefined, "account-list");
+    drafts.forEach((draft) => {
+      const row = ui.el("li", undefined, "account-draft-row");
+      const link = ui.el("a", draft.name, "account-product-link");
+      link.href = "product-detail.html?sp=" + encodeURIComponent(draft.slug);
+      const form = ui.el("form", undefined, "account-draft-form");
+      form.innerHTML = `
+        <label class="commerce-field">Số sao<select name="rating">${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${n} sao</option>`).join("")}</select></label>
+        <label class="commerce-field">Tiêu đề<input name="title" maxlength="200" required></label>
+        <label class="commerce-field">Nhận xét<textarea name="comment" maxlength="3000" rows="3" required></textarea></label>
+        <div class="commerce-actions"><button class="c-btn c-btn--ghost" type="submit">Lưu bản nháp</button></div>`;
+      form.elements.rating.value = String(draft.rating);
+      form.elements.title.value = draft.title;
+      form.elements.comment.value = draft.comment;
+      const body = () => ({
+        rating: Number(form.elements.rating.value),
+        title: form.elements.title.value.trim(),
+        comment: form.elements.comment.value.trim(),
+      });
+      const changed = () => {
+        const b = body();
+        return b.rating !== draft.rating || b.title !== draft.title || b.comment !== draft.comment;
+      };
+      const run = async (action, text) => {
+        form.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+        try {
+          await action();
+          ui.message(text);
+        } catch (error) {
+          ui.message(error.message, true);
+        } finally {
+          form.querySelectorAll("button").forEach((item) => { item.disabled = false; });
+        }
+      };
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (form.reportValidity()) run(() => store().saveDraft(draft.id, body()), "Đã lưu bản nháp.");
+      });
+      const publish = button("Đăng đánh giá", () => {
+        if (!form.reportValidity()) return;
+        run(async () => {
+          if (changed()) await store().saveDraft(draft.id, body());
+          await store().publishDraft(draft.id);
+        }, "Đã đăng đánh giá.");
+      });
+      publish.className = "c-btn c-btn--primary";
+      publish.disabled = !draft.canPublish;
+      form.querySelector(".commerce-actions").append(publish);
+      row.append(
+        link,
+        ui.el("p", draft.canPublish
+          ? "Bạn đã nhận sản phẩm này, có thể đăng đánh giá."
+          : "Chỉ đăng được sau khi đơn hàng chứa sản phẩm này được giao.", "account-gift-meta"),
+        form,
+      );
+      list.append(row);
+    });
+    document.querySelector("[data-review-drafts]").replaceChildren(
+      drafts.length ? list : ui.el("p", "Không có nhận xét nào chờ đăng."),
+    );
+  }
+
+  function renderCustomer() {
+    if (!activeUser || !store()) return;
+    renderWishlist();
+    renderRecent();
+    renderGifts();
+    renderDrafts();
+    const legacy = store().legacyInfo();
+    importBox("[data-legacy-favorites]", legacy.favorites,
+      "Trình duyệt này còn {n} sản phẩm yêu thích từ phiên bản trước (dùng chung cho mọi người trên máy). Nhập vào tài khoản của bạn?",
+      "favorites", (accepted) => "Đã nhập " + accepted.favorites.length + " sản phẩm yêu thích.");
+    importBox("[data-legacy-reviews]", legacy.reviews,
+      "Trình duyệt này còn {n} nhận xét viết khi chưa kết nối cửa hàng. Lưu thành bản nháp trong tài khoản? Bản nháp chỉ được đăng công khai khi bạn đã nhận sản phẩm.",
+      "reviews", (accepted) => "Đã lưu " + accepted.reviews.length + " nhận xét thành bản nháp.");
+    if (store().error) ui.message(store().error, true);
   }
 
   function syncUser() {
@@ -322,14 +429,15 @@
     addAddressHome.append(addAddress);
     addresses.replaceChildren();
     if (!user) {
-      document.querySelector("[data-recent-products]").replaceChildren();
-      document.querySelector("[data-wishlist]").replaceChildren();
+      ["[data-recent-products]", "[data-wishlist]", "[data-gift-list]", "[data-review-drafts]"]
+        .forEach((selector) => document.querySelector(selector).replaceChildren());
+      ["[data-legacy-favorites]", "[data-legacy-reviews]"]
+        .forEach((selector) => { document.querySelector(selector).hidden = true; });
       return;
     }
     addresses.append(ui.el("p", "Đang tải địa chỉ…"));
     loadAddresses(userId);
-    renderRecent();
-    renderWishlist();
+    renderCustomer();
     showPanel();
   }
 
@@ -337,10 +445,21 @@
   syncUser();
   window.addEventListener("wonderlab:session", syncUser);
   window.addEventListener("hashchange", showPanel);
-  window.addEventListener("storage", (event) => {
-    if (activeUser && event.key === favoriteKey) {
-      renderWishlist();
-      renderRecent();
+  // Dữ liệu yêu thích, đã xem, quà và bản nháp đến từ DB qua api.customer.
+  window.addEventListener("wonderlab:customer", renderCustomer);
+  document.querySelector("[data-gift-claim]").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    try {
+      await store().claimGift(form.elements.code.value);
+      form.reset();
+      ui.message("Đã lưu mã quà tặng vào tài khoản.");
+    } catch (error) {
+      ui.message(error.message, true);
+    } finally {
+      submit.disabled = false;
     }
   });
 })();

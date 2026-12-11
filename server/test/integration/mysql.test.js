@@ -12,7 +12,7 @@ const pool = createTestPool();
 before(() => migrate(pool));
 after(() => pool.end());
 
-test("MySQL uses InnoDB, twenty-one application tables and twenty-four real foreign keys", async () => {
+test("MySQL uses InnoDB, twenty-six application tables and thirty-four real foreign keys", async () => {
   assert.match(
     (await pool.query("SELECT VERSION() AS version")).rows[0].version,
     /^8\.4\./,
@@ -22,7 +22,7 @@ test("MySQL uses InnoDB, twenty-one application tables and twenty-four real fore
       "SELECT table_name AS name,engine AS engine,table_collation AS collation FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name<>'schema_migrations'",
     )
   ).rows;
-  assert.equal(tables.length, 21);
+  assert.equal(tables.length, 26);
   assert.ok(
     tables.every(
       (table) =>
@@ -34,7 +34,7 @@ test("MySQL uses InnoDB, twenty-one application tables and twenty-four real fore
       "SELECT count(*) AS count FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND referenced_table_name IS NOT NULL",
     )
   ).rows[0].count;
-  assert.equal(foreignKeys, 24);
+  assert.equal(foreignKeys, 34);
 });
 
 test("driver preserves JSON, booleans, safe VND integers and UTC through prepared parameters", async () => {

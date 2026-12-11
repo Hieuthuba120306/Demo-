@@ -100,8 +100,13 @@ export async function patchRow(client, table, id, body, mapping) {
   return row;
 }
 const productSelect = `SELECT p.*,c.name AS category,c.slug AS category_slug,
-  CAST(coalesce((SELECT round(avg(r.rating),1) FROM reviews r WHERE r.product_id=p.id),0) AS DOUBLE) AS rating,
-  (SELECT count(*) FROM reviews r WHERE r.product_id=p.id) AS review_count
+  CAST(COALESCE(ROUND((
+    COALESCE((SELECT SUM(r.rating) FROM reviews r WHERE r.product_id=p.id),0) +
+    COALESCE((SELECT SUM(r.rating) FROM catalogue_reviews r WHERE r.product_id=p.id),0)
+  ) / NULLIF((SELECT COUNT(*) FROM reviews r WHERE r.product_id=p.id) +
+             (SELECT COUNT(*) FROM catalogue_reviews r WHERE r.product_id=p.id),0),1),0) AS DOUBLE) AS rating,
+  ((SELECT COUNT(*) FROM reviews r WHERE r.product_id=p.id) +
+   (SELECT COUNT(*) FROM catalogue_reviews r WHERE r.product_id=p.id)) AS review_count
   FROM products p JOIN categories c ON c.id=p.category_id`;
 async function productDtos(client, rows) {
   if (!rows.length) return [];
@@ -242,8 +247,16 @@ export function catalogueRoutes(pool) {
       q = pageSchema.strict().parse(req.query);
     const rows = (
       await pool.query(
-        "SELECT r.id,r.user_id,r.rating,r.title,r.comment,r.created_at,u.name AS author,true AS verified FROM reviews r JOIN users u ON u.id=r.user_id WHERE r.product_id=? ORDER BY r.created_at DESC LIMIT ? OFFSET ?",
-        [product.id, q.pageSize, (q.page - 1) * q.pageSize],
+        `SELECT * FROM (
+          SELECT r.id,r.user_id,r.rating,r.title,r.comment,r.created_at,u.name AS author,
+                 TRUE AS verified,'CUSTOMER' AS source,NULL AS date
+          FROM reviews r JOIN users u ON u.id=r.user_id WHERE r.product_id=?
+          UNION ALL
+          SELECT r.id,NULL,r.rating,r.title,r.comment,NULL,r.author,
+                 FALSE,'CATALOGUE',r.date_label
+          FROM catalogue_reviews r WHERE r.product_id=?
+        ) AS feedback ORDER BY created_at DESC,id LIMIT ? OFFSET ?`,
+        [product.id, product.id, q.pageSize, (q.page - 1) * q.pageSize],
       )
     ).rows;
     ok(res, rows, 200, {

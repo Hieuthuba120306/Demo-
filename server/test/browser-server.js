@@ -12,6 +12,8 @@ const pool = createPool(process.env.TEST_DATABASE_URL);
 await migrate(pool);
 await seed(pool);
 await pool.query("TRUNCATE auth_rate_limits");
+// Payment tests consume this shared fixture across runs of the persistent test DB.
+await pool.query("UPDATE products SET stock=GREATEST(stock,20) WHERE slug='marble-run'");
 const config = {
   ...loadConfig(process.env),
   appOrigin: "http://127.0.0.1:4181",

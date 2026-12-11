@@ -43,7 +43,10 @@
   if (cart.items.length && !pendingIntent) {
     try {
       const voucherInput = form.elements.voucherCode;
-      const giftCode = sessionStorage.getItem("wonderlab.christmas.voucher");
+      // Ưu tiên mã người dùng chọn trong tài khoản, rồi mã vừa bốc, rồi mã còn hạn mới nhất.
+      const giftCode = api.customer?.selectedGift() ||
+        sessionStorage.getItem("wonderlab.christmas.voucher") ||
+        api.customer?.gifts.find((gift) => gift.available)?.code;
       if (!voucherInput.value && /^XMAS-[A-F0-9]{32}$/.test(giftCode || "")) {
         const giftDiscount = await previewVoucher(giftCode);
         if (!voucherInput.value) {
@@ -99,6 +102,7 @@
       ward: external
         ? wardSelect.selectedOptions[0].textContent
         : form.elements.ward.value.trim(),
+      countryCode: "VN",
       carrierCodes: codes,
     };
   }
@@ -245,9 +249,13 @@
       return address.addressType === "SHIPPING";
     });
     addresses.forEach(function (a) {
-      addressSelect.appendChild(
-        new Option(a.recipientName + " — " + a.addressLine, a.id),
+      var domestic = !a.countryCode || a.countryCode === "VN";
+      var option = new Option(
+        a.recipientName + " — " + a.addressLine + (domestic ? "" : " (chưa hỗ trợ giao quốc tế)"),
+        a.id,
       );
+      option.disabled = !domestic;
+      addressSelect.appendChild(option);
     });
   } catch (error) {
     ui.message(error.message, true);
@@ -269,6 +277,7 @@
           addressLine: a.addressLine,
           province: a.province,
           ward: a.ward,
+          countryCode: a.countryCode || "VN",
           carrierCodes: a.carrierCodes || {},
         })
       : null;

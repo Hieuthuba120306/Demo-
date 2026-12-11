@@ -8,7 +8,7 @@
   try {
     state = JSON.parse(sessionStorage.getItem(stateKey) || "{}") || {};
   } catch {}
-  if (state.dismissed) return;
+  if (state.dismissed && !(state.result && !state.result.code)) return;
 
   function saveState() {
     try {
@@ -31,8 +31,8 @@
     status.classList.add("sr-only");
     status.textContent = "Chúc mừng! Bạn bốc được mức giảm " + result.percent + "%.";
     prize.querySelector("strong").textContent = result.percent + "%";
-    note.hidden = !result.code;
-    note.textContent = result.code ? "Mã dùng một lần trong 7 ngày." : "";
+    note.hidden = false;
+    note.textContent = result.code ? "Mã dùng một lần trong 7 ngày." : "Kết nối cửa hàng để nhận mã giảm giá sử dụng được.";
     codeField.hidden = !result.code;
     code.value = result.code || "";
     reward.hidden = false;
@@ -82,6 +82,8 @@
           try {
             sessionStorage.setItem(voucherKey, state.result.code);
           } catch {}
+          // Lượt bốc đã ghi vào DB; tải lại để mã hiện trong tài khoản (nếu đã đăng nhập).
+          api.customer?.sync(true).catch(() => {});
         } else {
           const discounts = [10, 20, 30];
           for (let index = discounts.length - 1; index > 0; index--) {
@@ -105,9 +107,25 @@
     });
   }
 
-  if (state.result && boxes[state.box]) {
-    boxes.forEach(button => { button.disabled = true; });
-    showReward(boxes[state.box], state.result);
-  }
-  dialog.showModal();
+  (async function initialize() {
+    if (state.result && !state.result.code && /^[a-f0-9]{32}$/.test(state.id || "") && boxes[state.box]) {
+      await api?.ready;
+      if (api?.online) {
+        try {
+          state.result = (await api.request("/christmas-draw", "POST", { playId: state.id, box: state.box })).data;
+          saveState();
+          try { sessionStorage.setItem(voucherKey, state.result.code); } catch {}
+          api.customer?.sync(true).catch(() => {});
+        } catch (error) {
+          status.textContent = error.message || "Chưa nhận được mã quà tặng. Vui lòng thử lại.";
+        }
+      }
+    }
+    if (state.dismissed) return;
+    if (state.result && boxes[state.box]) {
+      boxes.forEach(button => { button.disabled = true; });
+      showReward(boxes[state.box], state.result);
+    }
+    dialog.showModal();
+  })();
 })();

@@ -11,6 +11,8 @@
     "start": "node --env-file-if-exists=.env server/src/server.js",
     "db:migrate": "node --env-file=.env server/scripts/migrate.js",
     "db:seed": "node --env-file=.env server/scripts/seed.js",
+    "db:import:catalogue-reviews": "node --env-file=.env server/scripts/import-catalogue-reviews.js",
+    "db:packaging": "node --env-file=.env server/scripts/packaging.js",
     "db:erd": "node --env-file=.env server/scripts/erd.js",
     "admin:create": "node --env-file=.env server/scripts/create-admin.js",
     "test": "node --test server/test/unit/*.test.js",
