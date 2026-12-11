@@ -562,10 +562,58 @@
   var navBar = document.querySelector("[data-nav-bar]");
 
   if (navToggle && navBar) {
+    function closeMobileNav() {
+      navBar.classList.remove("is-open");
+      navToggle.setAttribute("aria-expanded", "false");
+    }
+
     navToggle.addEventListener("click", function () {
       var isOpen = navBar.classList.toggle("is-open");
       navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
     });
+
+    document.addEventListener("pointerdown", function (event) {
+      if (
+        navBar.classList.contains("is-open") &&
+        !navBar.contains(event.target)
+      )
+        closeMobileNav();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && navBar.classList.contains("is-open")) {
+        closeMobileNav();
+        navToggle.focus();
+      }
+    });
+
+    var touchStartY = null;
+    var suppressNavClick = false;
+    var mobileNav = navBar.querySelector(".site-nav");
+    if (mobileNav) {
+      mobileNav.addEventListener("pointerdown", function (event) {
+        touchStartY = event.pointerType === "touch" ? event.clientY : null;
+      });
+      mobileNav.addEventListener("pointerup", function (event) {
+        if (touchStartY === null) return;
+        var swipeDistance = event.clientY - touchStartY;
+        touchStartY = null;
+        if (swipeDistance > 55) {
+          suppressNavClick = true;
+          closeMobileNav();
+          window.setTimeout(function () { suppressNavClick = false; }, 350);
+        }
+      });
+      mobileNav.addEventListener("pointercancel", function () {
+        touchStartY = null;
+      });
+      mobileNav.addEventListener("click", function (event) {
+        if (!suppressNavClick) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressNavClick = false;
+      }, true);
+    }
   }
 
   window.WonderlabCart = {
