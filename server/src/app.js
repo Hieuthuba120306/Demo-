@@ -16,7 +16,6 @@ import { catalogueRoutes } from "./catalogue.js";
 import { googleRoutes } from "./google.js";
 import { commerceRoutes } from "./commerce.js";
 import { handleSePay } from "./payments.js";
-import { handleSandboxIpn, sandboxCheckoutOrigin } from "./sepay-sandbox.js";
 import { createCarriers } from "./carriers.js";
 import { createShipping, shippingRoutes } from "./shipping.js";
 import { christmasDrawSchema, issueChristmasVoucher } from "./vouchers.js";
@@ -79,7 +78,6 @@ export function createApp(pool, config, options = {}) {
           ],
           fontSrc: ["'self'"],
           connectSrc: ["'self'"],
-          formAction: ["'self'", ...(config.sepaySandboxEnabled ? [sandboxCheckoutOrigin] : [])],
           mediaSrc: ["'self'", "blob:"],
           workerSrc: ["'self'", "blob:"],
           objectSrc: ["'none'"],
@@ -99,11 +97,6 @@ export function createApp(pool, config, options = {}) {
     },
   );
   app.use(express.json({ limit: "64kb" }));
-  app.post("/api/v1/webhooks/sepay-sandbox", async (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    await handleSandboxIpn(pool, config, req.body, req.get("X-Secret-Key"));
-    res.json({ success: true });
-  });
   app.post("/api/v1/webhooks/viettel-post", async (req, res) => {
     await shipping.viettelWebhook(req.headers, req.body);
     res.json({ status: 200, message: "OK" });

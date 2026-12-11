@@ -1,43 +1,5 @@
 # SePay VietQR và xác nhận thanh toán
 
-## Chạy Cổng thanh toán SePay Sandbox trên máy local
-
-Sandbox sử dụng trang thanh toán của SePay và bộ khóa Test Mode riêng. MySQL và
-Node.js vẫn chạy trên máy local. Dùng tunnel HTTPS trỏ đến cổng `4180` để SePay
-gọi được IPN và đưa trình duyệt về đúng website.
-
-1. Vào Cổng thanh toán trên **my.sepay.vn**, bật **Test Mode** rồi lấy Merchant ID
-   và Secret Key Sandbox (`spsk_test_…`).
-2. Trong cấu hình IPN của Test Mode, chọn xác thực **Secret Key**, tự đặt một khóa
-   khác khóa merchant, rồi đặt URL
-   `https://TEN-MIEN-TUNNEL/api/v1/webhooks/sepay-sandbox`.
-3. Trong `.env` của dự án, điền cấu hình sau. Giữ MySQL và các biến sẵn có.
-
-   ```dotenv
-   APP_ORIGIN=https://TEN-MIEN-TUNNEL
-   SEPAY_ENABLED=false
-   SEPAY_SANDBOX_ENABLED=true
-   SEPAY_SANDBOX_MERCHANT=MERCHANT_ID_TEST
-   SEPAY_SANDBOX_SECRET=spsk_test_...
-   SEPAY_SANDBOX_IPN_SECRET=KHOA_IPN_DA_DAT
-   ```
-
-4. Chạy migration, seed và khởi động Node. Mở website qua chính URL tunnel rồi
-   đăng nhập, thêm sản phẩm vào giỏ, đặt hàng và bấm **Thanh toán trên SePay Sandbox**.
-
-| Kịch bản | Cách xác nhận |
-|---|---|
-| Thành công | Hoàn tất thanh toán thử. Khi IPN hợp lệ tới backend, đơn chuyển sang đã xác nhận và thanh toán chuyển sang đã thanh toán. |
-| Thất bại | Thử nhánh thanh toán lỗi trong Sandbox. Website hiển thị thông báo và đơn vẫn chờ thanh toán. Để thử lại, hủy đơn và tạo đơn mới để có mã hóa đơn mới. |
-| Hủy | Bấm hủy ở SePay, sau đó bấm **Hủy đơn** trên website để đóng đơn và giải phóng tồn kho. |
-
-Các URL quay về chỉ hiển thị thông báo. Backend xác nhận thành công dựa trên IPN
-đã xác thực, đối chiếu mã thanh toán, số tiền, đơn vị tiền và trạng thái giao dịch.
-Biến Sandbox dùng riêng cho Test Mode. Giữ khóa trong `.env`.
-
-Nguồn: [Sandbox SePay](https://developer.sepay.vn/vi/cong-thanh-toan/sandbox) và
-[cấu hình IPN](https://developer.sepay.vn/vi/cong-thanh-toan/IPN).
-
 ## Luồng đã triển khai
 
 1. Backend khóa giỏ/sản phẩm/voucher và tạo order/payment trong transaction.

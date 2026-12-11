@@ -8,7 +8,6 @@
     id = new URLSearchParams(location.search).get("id"),
     timer,
     checks = 0;
-  const paymentReturn = new URLSearchParams(location.search).get("paymentReturn");
   var page = 1,
     lastSnapshot = null;
   async function list() {
@@ -60,57 +59,6 @@
     const line = ui.el("p");
     line.append(ui.el("strong", label + ":"), " ", value);
     return line;
-  }
-  function renderSandboxPayment(order) {
-    const panel = ui.el("section", undefined, "commerce-card payment-panel");
-    panel.append(ui.el("h2", "Thanh toán SePay Sandbox"));
-    const pending = order.status === "PENDING_PAYMENT" && order.payment.status === "PENDING";
-    if (order.payment.status === "PAID") {
-      panel.append(ui.el("p", "Đã xác nhận thanh toán qua SePay Sandbox."));
-    } else if (pending) {
-      const messages = {
-        success: "Đang chờ SePay xác nhận giao dịch. Trạng thái sẽ tự cập nhật.",
-        error: "Thanh toán chưa thành công. Nếu muốn thử lại, hãy hủy đơn này và đặt đơn mới.",
-        cancel: "Bạn đã rời trang thanh toán. Bấm Hủy đơn nếu không tiếp tục mua.",
-      };
-      const returned = Object.hasOwn(messages, paymentReturn);
-      panel.append(ui.el("p", returned
-        ? messages[paymentReturn]
-        : "Bạn sẽ được chuyển đến trang thanh toán thử nghiệm của SePay."));
-      if (!returned) {
-        const pay = ui.el("button", "Thanh toán trên SePay Sandbox", "c-btn c-btn--primary");
-        pay.type = "button";
-        pay.addEventListener("click", async () => {
-          pay.disabled = true;
-          try {
-            const { data } = await api.request(
-              "/orders/" + encodeURIComponent(order.id) + "/payment/sandbox",
-              "POST",
-              {},
-            );
-            const form = ui.el("form");
-            form.method = "post";
-            form.action = data.action;
-            data.fields.forEach(([name, value]) => {
-              const field = ui.el("input");
-              field.type = "hidden";
-              field.name = name;
-              field.value = value;
-              form.append(field);
-            });
-            panel.append(form);
-            form.submit();
-          } catch (error) {
-            ui.message(error.message, true);
-            pay.disabled = false;
-          }
-        });
-        panel.append(pay);
-      }
-    } else {
-      panel.append(field("Thanh toán", ui.status(order.payment.status)));
-    }
-    root.append(panel);
   }
   function reviewLink(item) {
     const link = ui.el("a", "Đánh giá", "c-btn c-btn--ghost");
@@ -190,9 +138,7 @@
         ),
       );
     root.appendChild(panel);
-    if (order.payment.sandbox) {
-      renderSandboxPayment(order);
-    } else if (order.payment.qrUrl) {
+    if (order.payment.qrUrl) {
       var payment = ui.el("section", undefined, "commerce-card payment-panel");
       payment.appendChild(ui.el("h2", "Quét VietQR để thanh toán"));
       var image = ui.el("img");

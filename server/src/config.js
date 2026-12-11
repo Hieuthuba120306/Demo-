@@ -29,10 +29,6 @@ export function loadConfig(env = process.env) {
         .default(30000),
       ORDER_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
       SEPAY_ENABLED: flag,
-      SEPAY_SANDBOX_ENABLED: flag,
-      SEPAY_SANDBOX_MERCHANT: z.string().trim().default(""),
-      SEPAY_SANDBOX_SECRET: z.string().trim().default(""),
-      SEPAY_SANDBOX_IPN_SECRET: z.string().trim().default(""),
       SEPAY_AUTH_MODE: z.enum(["hmac", "apikey"]).default("hmac"),
       SEPAY_BANK: z.string().default(""),
       SEPAY_GATEWAY: z.string().default(""),
@@ -57,18 +53,6 @@ export function loadConfig(env = process.env) {
     throw new Error(
       "Google sign-in requires both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET",
     );
-  if (c.SEPAY_SANDBOX_ENABLED) {
-    if (c.SEPAY_ENABLED)
-      throw new Error("Choose either SePay Sandbox or VietQR");
-    if (
-      !c.SEPAY_SANDBOX_MERCHANT ||
-      !c.SEPAY_SANDBOX_SECRET.startsWith("spsk_test_") ||
-      !c.SEPAY_SANDBOX_IPN_SECRET ||
-      c.SEPAY_SANDBOX_IPN_SECRET === c.SEPAY_SANDBOX_SECRET ||
-      !c.APP_ORIGIN.startsWith("https://")
-    )
-      throw new Error("SePay Sandbox requires a merchant, separate test and IPN secrets, and HTTPS APP_ORIGIN");
-  }
   if (c.SEPAY_ENABLED) {
     const required = [
       "SEPAY_BANK",
