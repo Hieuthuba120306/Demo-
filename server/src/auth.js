@@ -46,13 +46,16 @@ export const countryCodes = [
   "CN",
   "CA",
 ];
-const profileFields = {
+const personalFields = {
   lastName: text(100),
   firstName: text(50),
   phone: z
     .string()
     .trim()
     .regex(/^(?:0|\+84)[0-9]{9,10}$/),
+};
+const profileFields = {
+  ...personalFields,
   billingAddress: z
     .object({
       addressLine: text(200),
@@ -245,6 +248,20 @@ export function authRoutes(pool, config) {
   router.get("/me", requireAuth, (req, res) =>
     ok(res, { user: req.user, csrfToken: req.csrfToken }),
   );
+  const personalProfile = z.object(personalFields).strict();
+  router.patch("/profile", requireAuth, async (req, res) => {
+    const { lastName, firstName, phone } = personalProfile.parse(req.body);
+    const user = await transaction(pool, async (client) => {
+      await client.query(
+        "UPDATE users SET name=?,last_name=?,first_name=?,phone=? WHERE id=?",
+        [`${lastName} ${firstName}`, lastName, firstName, phone, req.user.id],
+      );
+      return (
+        await client.query("SELECT * FROM users WHERE id=?", [req.user.id])
+      ).rows[0];
+    });
+    ok(res, publicUser(user));
+  });
   // Completes the profile of an account created through Google (or an older account).
   router.put("/profile", requireAuth, async (req, res) => {
     const body = profileSchema.parse(req.body),

@@ -16,7 +16,7 @@ import {
 } from "./http.js";
 import { patchRow } from "./catalogue.js";
 import { lockCart, getCart, claimIntent, finishIntent } from "./cart.js";
-import { checkout, getOrder, cancelOrder } from "./orders.js";
+import { checkout, getOrder, cancelOrder, cancellableOrderStatuses } from "./orders.js";
 import { validVoucher, voucherSchema } from "./vouchers.js";
 
 export const addressSchema = z
@@ -183,7 +183,9 @@ export function commerceRoutes(
       res,
       (
         await pool.query(
-          "SELECT * FROM addresses WHERE user_id=? ORDER BY created_at DESC",
+          `SELECT id,user_id,address_type,recipient_name,phone,address_line,ward,province,
+                  country_code,carrier_codes,is_default,created_at,updated_at
+           FROM addresses WHERE user_id=? ORDER BY is_default DESC,created_at DESC`,
           [req.user.id],
         )
       ).rows,
@@ -191,14 +193,18 @@ export function commerceRoutes(
   );
   r.post("/addresses", async (req, res) => {
     const b = addressSchema.parse(req.body);
-    ok(
-      res,
-      (
+    const created = await transaction(pool, async (client) => {
+      await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [req.user.id]);
+      const existing = await client.query(
+        "SELECT id FROM addresses WHERE default_shipping_owner=?",
+        [req.user.id],
+      );
+      return (
         await insertReturning(
-          pool,
+          client,
           "addresses",
-          "user_id,recipient_name,phone,address_line,ward,province,carrier_codes",
-          "?,?,?,?,?,?,?",
+          "user_id,recipient_name,phone,address_line,ward,province,carrier_codes,is_default",
+          "?,?,?,?,?,?,?,?",
           [
             req.user.id,
             b.recipientName,
@@ -207,12 +213,13 @@ export function commerceRoutes(
             b.ward,
             b.province,
             b.carrierCodes,
+            !existing.rowCount,
           ],
           "*",
         )
-      ).rows[0],
-      201,
-    );
+      ).rows[0];
+    });
+    ok(res, created, 201);
   });
   r.patch("/addresses/:id", async (req, res) => {
     const id = uuid.parse(req.params.id),
@@ -238,16 +245,40 @@ export function commerceRoutes(
     });
     ok(res, result);
   });
+  r.put("/addresses/:id/default", async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    await transaction(pool, async (client) => {
+      await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [req.user.id]);
+      const address = await client.query(
+        "SELECT id FROM addresses WHERE id=? AND user_id=? AND address_type='SHIPPING' FOR UPDATE",
+        [id, req.user.id],
+      );
+      if (!address.rowCount) notFound();
+      await client.query(
+        "UPDATE addresses SET is_default=FALSE WHERE default_shipping_owner=? AND id<>?",
+        [req.user.id, id],
+      );
+      await client.query("UPDATE addresses SET is_default=TRUE WHERE id=?", [id]);
+    });
+    res.sendStatus(204);
+  });
   r.delete("/addresses/:id", async (req, res) => {
-    if (
-      !(
-        await pool.query("DELETE FROM addresses WHERE id=? AND user_id=?", [
-          uuid.parse(req.params.id),
-          req.user.id,
-        ])
-      ).rowCount
-    )
-      notFound();
+    const id = uuid.parse(req.params.id);
+    await transaction(pool, async (client) => {
+      const userId = req.user.id;
+      await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [userId]);
+      const { rows: [address] } = await client.query(
+        "SELECT is_default FROM addresses WHERE id=? AND user_id=? FOR UPDATE",
+        [id, userId],
+      );
+      if (!address) notFound();
+      await client.query("DELETE FROM addresses WHERE id=?", [id]);
+      if (address.is_default)
+        await client.query(
+          "UPDATE addresses SET is_default=TRUE WHERE user_id=? AND address_type='SHIPPING' ORDER BY created_at,id LIMIT 1",
+          [userId],
+        );
+    });
     res.sendStatus(204);
   });
   r.post("/vouchers/preview", async (req, res) => {
@@ -287,10 +318,20 @@ export function commerceRoutes(
       res,
       (
         await pool.query(
-          "SELECT id,order_code,status,total,created_at,expires_at FROM orders WHERE user_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+          `SELECT o.id,o.order_code,o.status,o.total,o.created_at,o.expires_at,
+                  item.image,item.product_name,
+                  NOT EXISTS (SELECT 1 FROM shipments WHERE order_id=o.id) AS no_shipment
+           FROM orders o
+           LEFT JOIN order_items item ON item.id=(
+             SELECT id FROM order_items WHERE order_id=o.id ORDER BY id LIMIT 1
+           )
+           WHERE o.user_id=? ORDER BY o.created_at DESC,o.id DESC LIMIT ? OFFSET ?`,
           [req.user.id, q.pageSize, (q.page - 1) * q.pageSize],
         )
-      ).rows,
+      ).rows.map(({ no_shipment, ...order }) => ({
+        ...order,
+        canCancel: Boolean(no_shipment) && cancellableOrderStatuses.includes(order.status),
+      })),
       200,
       { ...q, total },
     );

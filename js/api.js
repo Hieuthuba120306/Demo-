@@ -287,12 +287,31 @@
         group.textContent = "";
         if (api.user) {
           group.appendChild(makeLink("Tài khoản", "account.html", "account"));
+          var logout = document.createElement("button");
+          logout.type = "button";
+          logout.dataset.logout = "";
+          logout.className = "account-link account-link--login";
+          logout.textContent = "Đăng xuất";
+          logout.addEventListener("click", async function () {
+            logout.disabled = true;
+            try {
+              await api.logout();
+              location.href = "account.html#login";
+              group.querySelector(".account-link--login")?.focus();
+            } catch (error) {
+              if (window.WonderlabUI && document.querySelector("[data-page-message]"))
+                window.WonderlabUI.message(error.message, true);
+              else window.alert(error.message);
+              logout.disabled = false;
+            }
+          });
+          group.appendChild(logout);
         } else {
           group.appendChild(
-            makeLink("Đăng ký", "account.html#register", "register"),
+            makeLink("Đăng nhập", "account.html#login", "login"),
           );
           group.appendChild(
-            makeLink("Đăng nhập", "account.html#login", "login"),
+            makeLink("Đăng ký", "account.html#register", "register"),
           );
         }
       };

@@ -29,6 +29,233 @@
   margin-block: 8px 16px;
   overflow-wrap: anywhere;
 }
+.account-section {
+  border-top: 1px solid var(--c-border);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.account-section h3 {
+  margin-bottom: 12px;
+}
+.account-section .commerce-field,
+.account-section [data-address-form] {
+  margin-block: 12px;
+}
+.account-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.account-list li {
+  padding: 10px 0;
+}
+.account-list li + li {
+  border-top: 1px solid var(--c-border);
+}
+.account-list .commerce-actions {
+  margin-top: 8px;
+}
+.account-dashboard {
+  display: grid;
+  grid-template-columns: minmax(215px, 255px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.account-sidebar {
+  padding: 18px;
+}
+.account-sidebar h2 {
+  margin-bottom: 4px;
+}
+.account-sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+.account-sidebar nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--r-control);
+  color: var(--c-brand);
+  text-decoration: none;
+  font-weight: 600;
+}
+.account-sidebar nav a:hover,
+.account-panel .c-btn--ghost:hover:not(:disabled) {
+  background: #eaf2fc;
+}
+.account-sidebar nav a[aria-current="page"] {
+  background: var(--c-brand);
+  color: var(--c-surface);
+}
+.account-panel > .account-section:first-of-type {
+  margin-top: 12px;
+}
+.account-panel :is(button, a):focus-visible,
+.account-sidebar a:focus-visible,
+[data-orders-content] :is(button, a):focus-visible {
+  outline: 3px solid var(--c-brand);
+  outline-offset: 3px;
+}
+.account-panel .c-btn--primary:hover:not(:disabled),
+[data-orders-content] .c-btn--primary:hover:not(:disabled) {
+  background: var(--c-brand-strong);
+}
+.order-row,
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.order-row {
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.order-row:hover,
+.order-row:focus-within {
+  border-color: var(--c-brand);
+  background: #f5f9ff;
+}
+.order-row p {
+  margin-block: 4px;
+}
+.order-status {
+  display: inline-block;
+  width: fit-content;
+  margin: 4px 8px 4px 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e7f0ff;
+  color: #174782;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.order-status[data-status="PENDING_PAYMENT"] {
+  background: #fff0c2;
+  color: #704400;
+}
+.order-status[data-status="DELIVERED"] {
+  background: #dcf4e5;
+  color: #145738;
+}
+.order-status:is([data-status="CANCELLED"], [data-status="EXPIRED"]) {
+  background: #fce7e3;
+  color: #942e24;
+}
+.order-image {
+  flex: 0 0 auto;
+  width: clamp(56px, 11vw, 88px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-control);
+  background: var(--c-surface);
+}
+.order-item {
+  margin-block: 12px;
+  flex-wrap: wrap;
+}
+.order-actions {
+  margin-top: 10px;
+}
+.order-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.order-detail-header h2 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.order-detail-header .c-btn {
+  flex-shrink: 0;
+}
+.order-product-name {
+  font-weight: 700;
+}
+.account-product-row,
+.account-product-link,
+.account-address-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.account-list .account-recent-row {
+  position: relative;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  padding-inline: 10px;
+}
+.account-recent-row:hover,
+.account-recent-row:focus-within {
+  background: #eaf2fc;
+}
+.account-recent-row .account-product-link {
+  min-width: 0;
+  flex: 1;
+  flex-wrap: nowrap;
+  overflow-wrap: anywhere;
+}
+.account-recent-row .account-product-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.account-recent-row .wishlist-heart {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+.account-recent-row .wishlist-heart[aria-pressed="false"]:not(:hover) {
+  background: var(--c-surface);
+}
+.account-product-row .commerce-actions {
+  margin: 0 0 0 auto;
+}
+.commerce-card .account-address-phone {
+  margin-block: 6px 2px;
+  font-size: 0.875em;
+  color: var(--muted, #5f6b76);
+}
+.commerce-card .account-address-line {
+  margin-top: 0;
+}
+.wishlist-heart {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d78898;
+  border-radius: 50%;
+  background: #fff1f4;
+  color: #a62747;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wishlist-heart:hover {
+  background: #f9d5df;
+  border-color: #a62747;
+}
+.order-link:hover,
+.account-list a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .account-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .account-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
 .commerce-form {
   display: grid;
   gap: 16px;
@@ -97,7 +324,7 @@
 .order-row {
   margin-bottom: 16px;
 }
-.order-row a {
+.order-row .order-link {
   color: var(--c-brand);
   font-weight: 700;
 }
@@ -139,6 +366,13 @@
 .account-link:focus-visible {
   outline: 3px solid var(--c-accent);
   outline-offset: 2px;
+}
+button.account-link {
+  cursor: pointer;
+  font-family: inherit;
+}
+button.account-link:disabled {
+  cursor: wait;
 }
 .site-head__top {
   grid-template-columns: auto minmax(0, 1fr) auto auto;

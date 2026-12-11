@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tài khoản — WONDERLAB</title>
 <meta name="description" content="Tài khoản tại WONDERLAB.">
@@ -126,9 +126,62 @@
 <label class="auth-check"><input type="checkbox" name="acceptTerms" required> <span>Tôi đồng ý với các <button class="auth-terms-link" type="button" aria-haspopup="dialog" aria-controls="terms-dialog" data-open-terms>Điều khoản của WonderLab</button>.</span></label>
 <button class="c-btn c-btn--primary" type="submit" data-register-submit>Tạo tài khoản</button></fieldset></form>
 <p class="auth-switch" data-register-switch>Đã có tài khoản? <a href="#login" data-auth-switch="login">Đăng nhập</a></p></section></div>
-<section class="commerce-card" data-profile hidden><h2>Xin chào, <span data-account-name></span></h2><p data-account-email></p><p data-account-phone hidden></p>
-<div class="commerce-actions"><a class="c-btn c-btn--primary" href="orders.html">Đơn hàng của tôi</a><a class="c-btn c-btn--ghost" href="cart.html">Giỏ hàng</a><button class="c-btn c-btn--ghost" data-logout type="button">Đăng xuất</button></div>
-</section></div></main>
+<div class="account-dashboard" data-profile hidden>
+<aside class="commerce-card account-sidebar">
+  <h2><span data-account-name></span></h2>
+  <p data-account-email></p>
+  <nav aria-label="Menu tài khoản">
+    <a href="#personal" data-account-tab="personal" aria-current="page">Thông tin cá nhân</a>
+    <a href="#orders" data-account-tab="orders">Đơn hàng</a>
+    <a href="#wishlist" data-account-tab="wishlist">Danh sách yêu thích</a>
+  </nav>
+</aside>
+<section class="commerce-card account-panel" data-account-panel="personal">
+<h2>Thông tin cá nhân</h2>
+<form data-personal-form class="account-section">
+  <div class="auth-row">
+    <label class="commerce-field">Họ và tên lót<input name="lastName" autocomplete="family-name" maxlength="100" required></label>
+    <label class="commerce-field">Tên<input name="firstName" autocomplete="given-name" maxlength="50" required></label>
+  </div>
+  <label class="commerce-field">Số điện thoại<input name="phone" type="tel" autocomplete="tel" required></label>
+  <button class="c-btn c-btn--primary" type="submit">Lưu thông tin</button>
+</form>
+<section class="account-section">
+  <h3>Địa chỉ giao hàng</h3>
+  <div data-address-list></div>
+  <div data-address-add-home>
+    <button class="c-btn c-btn--ghost" type="button" data-address-add>Thêm địa chỉ</button>
+  </div>
+  <form data-address-form hidden>
+    <div class="auth-row">
+      <label class="commerce-field">Người nhận<input name="recipientName" maxlength="100" required></label>
+      <label class="commerce-field">Số điện thoại<input name="phone" type="tel" autocomplete="shipping tel" required></label>
+    </div>
+    <label class="commerce-field">Số nhà và tên đường<input name="addressLine" autocomplete="shipping address-line1" maxlength="200" required></label>
+    <div class="auth-row">
+      <label class="commerce-field">Phường/Xã<input name="ward" autocomplete="shipping address-level2" maxlength="100" required></label>
+      <label class="commerce-field">Tỉnh/Thành phố<input name="province" autocomplete="shipping address-level1" maxlength="100" required></label>
+    </div>
+    <div class="commerce-actions">
+      <button class="c-btn c-btn--primary" type="submit">Lưu địa chỉ</button>
+      <button class="c-btn c-btn--ghost" type="button" data-address-cancel>Hủy</button>
+    </div>
+  </form>
+</section>
+<section class="account-section">
+  <h3>Sản phẩm đã xem</h3>
+  <div data-recent-products></div>
+</section>
+</section>
+<section class="commerce-card account-panel" data-account-panel="orders" hidden>
+  <h2>Đơn hàng của tôi</h2>
+  <div data-account-orders aria-live="polite"></div>
+</section>
+<section class="commerce-card account-panel" data-account-panel="wishlist" hidden>
+  <h2>Danh sách yêu thích</h2>
+  <div data-wishlist></div>
+</section>
+</div></div></main>
 <dialog class="terms-dialog" id="terms-dialog" aria-labelledby="terms-title" data-terms-dialog>
 <div class="terms-dialog__head">
 <h2 id="terms-title">Điều khoản sử dụng WonderLab</h2>
@@ -327,5 +380,8 @@
 
 <script src="js/ui.js"></script>
 <script src="js/account.js"></script>
+<script src="js/catalogue-meta.js"></script>
+<script src="js/product-data.js"></script>
+<script src="js/account-details.js"></script>
 </body>
 </html>

@@ -16,16 +16,7 @@
     if (!result.data.length)
       root.appendChild(ui.el("p", "Bạn chưa có đơn hàng."));
     result.data.forEach(function (order) {
-      var row = ui.el("article", undefined, "commerce-card order-row");
-      var link = ui.el("a", order.orderCode);
-      link.href = "orders.html?id=" + encodeURIComponent(order.id);
-      row.append(
-        link,
-        ui.el("p", ui.status(order.status)),
-        ui.el("strong", ui.money(order.total)),
-        ui.el("p", new Date(order.createdAt).toLocaleString("vi-VN")),
-      );
-      root.appendChild(row);
+      root.appendChild(ui.orderCard(order, list));
     });
     var nav = ui.el("nav");
     nav.setAttribute("aria-label", "Trang đơn hàng");
@@ -64,6 +55,19 @@
       }, 5000);
     }
   }
+  function field(label, value) {
+    const line = ui.el("p");
+    line.append(ui.el("strong", label + ":"), " ", value);
+    return line;
+  }
+  function reviewLink(item) {
+    const link = ui.el("a", "Đánh giá", "c-btn c-btn--ghost");
+    link.href = item
+      ? "product-detail.html?sp=" + encodeURIComponent(item.productSlug) + "#review-form-card"
+      : "#order-review";
+    if (item) link.setAttribute("aria-label", "Đánh giá " + item.productName);
+    return link;
+  }
   async function detail() {
     var order = (await api.request("/orders/" + encodeURIComponent(id))).data;
     var snapshot = JSON.stringify(order);
@@ -75,18 +79,23 @@
     root.textContent = "";
     document.querySelector("h1").textContent = "Chi tiết đơn hàng";
     var panel = ui.el("section", undefined, "commerce-card");
-    panel.appendChild(ui.el("h2", order.orderCode));
+    const canReview = order.status === "DELIVERED" && order.items.length > 0;
+    const singleReview = canReview && order.items.length === 1;
+    const header = ui.el("div", undefined, "order-detail-header");
+    header.append(ui.el("h2", order.orderCode));
+    if (order.canCancel) header.append(ui.cancelOrderButton(order, detail));
+    if (canReview) header.append(reviewLink(singleReview ? order.items[0] : null));
+    panel.append(header);
     panel.append(
-      ui.el("p", "Đơn hàng: " + ui.status(order.status)),
-      ui.el("p", "Thanh toán: " + ui.status(order.payment.status)),
-      ui.el("p", "Giao hàng: " + ui.carrier(order.shippingMethod)),
+      field("Trạng thái đơn hàng", ui.orderStatus(order.status)),
+      field("Thanh toán", ui.status(order.payment.status)),
+      field("Giao hàng", ui.carrier(order.shippingMethod)),
     );
     var address = order.shippingAddress;
     panel.appendChild(
-      ui.el(
-        "p",
-        "Giao đến: " +
-          [
+      field(
+        "Giao đến",
+        [
             address.recipientName,
             address.phone,
             address.addressLine,
@@ -95,29 +104,34 @@
           ].join(", "),
       ),
     );
+    const orderProducts = ui.el("section");
+    if (order.status === "DELIVERED") {
+      orderProducts.id = "order-review";
+      orderProducts.tabIndex = -1;
+      orderProducts.append(ui.el("h3", "Đánh giá sản phẩm đã mua"));
+    }
     order.items.forEach(function (item) {
-      panel.appendChild(
-        ui.el(
-          "p",
-          item.productName +
-            " × " +
-            item.quantity +
-            " — " +
-            ui.money(item.lineTotal),
-        ),
+      const row = ui.el("div", undefined, "order-item");
+      const description = ui.el("p");
+      description.append(
+        ui.el("strong", item.productName),
+        " × " + item.quantity + " — " + ui.money(item.lineTotal),
       );
+      row.append(ui.orderImage(item.image), description);
+      if (canReview && !singleReview) row.append(reviewLink(item));
+      orderProducts.appendChild(row);
     });
+    panel.appendChild(orderProducts);
     panel.append(
-      ui.el("p", "Giảm giá: " + ui.money(order.discountAmount)),
-      ui.el("p", "Phí giao hàng: " + ui.money(order.shippingFee)),
+      field("Giảm giá", ui.money(order.discountAmount)),
+      field("Phí giao hàng", ui.money(order.shippingFee)),
       ui.el("strong", "Tổng cộng: " + ui.money(order.total), "checkout-total"),
     );
     if (order.shipment)
       panel.appendChild(
-        ui.el(
-          "p",
-          "Vận chuyển: " +
-            ui.status(order.shipment.status) +
+        field(
+          "Vận chuyển",
+          ui.status(order.shipment.status) +
             (order.shipment.trackingNumber
               ? " · Mã vận đơn: " + order.shipment.trackingNumber
               : ""),
@@ -134,16 +148,12 @@
       image.height = 340;
       payment.append(
         image,
-        ui.el("p", "Ngân hàng: " + order.payment.bank),
-        ui.el("p", "Số tài khoản: " + order.payment.accountNumber),
-        ui.el("p", "Chủ tài khoản: " + order.payment.accountName),
-        ui.el("p", "Số tiền: " + ui.money(order.payment.amount)),
-        ui.el("p", "Nội dung: " + order.payment.transferContent),
-        ui.el(
-          "p",
-          "Hạn thanh toán: " +
-            new Date(order.expiresAt).toLocaleString("vi-VN"),
-        ),
+        field("Ngân hàng", order.payment.bank),
+        field("Số tài khoản", order.payment.accountNumber),
+        field("Chủ tài khoản", order.payment.accountName),
+        field("Số tiền", ui.money(order.payment.amount)),
+        field("Nội dung", order.payment.transferContent),
+        field("Hạn thanh toán", new Date(order.expiresAt).toLocaleString("vi-VN")),
         ui.el(
           "p",
           "Vui lòng chuyển đúng số tiền và nội dung. Trạng thái tự cập nhật sau khi ngân hàng xác nhận.",
@@ -151,24 +161,9 @@
       );
       root.appendChild(payment);
     }
-    if (order.status === "PENDING_PAYMENT") {
-      var cancel = ui.el(
-        "button",
-        "Hủy đơn chưa thanh toán",
-        "c-btn c-btn--ghost",
-      );
-      cancel.type = "button";
-      cancel.addEventListener("click", async function () {
-        cancel.disabled = true;
-        try {
-          await api.request("/orders/" + id + "/cancel", "POST", {});
-          await detail();
-        } catch (error) {
-          showError(error);
-          cancel.disabled = false;
-        }
-      });
-      panel.appendChild(cancel);
+    if (orderProducts.id && location.hash === "#order-review") {
+      orderProducts.focus();
+      orderProducts.scrollIntoView();
     }
     poll(order);
   }

@@ -141,6 +141,39 @@ test("identity guards registration, passwords, session ownership, CSRF and logou
   const {
     data: { csrfToken },
   } = await login.json();
+  const personal = {
+    lastName: "Nguyễn",
+    firstName: "An",
+    phone: "0987654321",
+  };
+  const sessionHeaders = { Cookie: cookie, "X-CSRF-Token": csrfToken };
+  assert.equal((await send("/auth/profile", "PATCH", personal)).status, 401);
+  assert.equal(
+    (await send("/auth/profile", "PATCH", personal, { Cookie: cookie })).status,
+    403,
+  );
+  assert.equal(
+    (
+      await send(
+        "/auth/profile",
+        "PATCH",
+        { ...personal, role: "ADMIN" },
+        sessionHeaders,
+      )
+    ).status,
+    422,
+  );
+  const updated = await send("/auth/profile", "PATCH", personal, sessionHeaders);
+  assert.equal(updated.status, 200);
+  const { data: updatedUser } = await updated.json();
+  assert.equal(updatedUser.name, "Nguyễn An");
+  assert.equal(updatedUser.phone, personal.phone);
+  assert.equal(updatedUser.role, "CUSTOMER");
+  const addresses = await send("/addresses", "GET", undefined, sessionHeaders);
+  const { data: savedAddresses } = await addresses.json();
+  assert.equal(savedAddresses.length, 1);
+  assert.equal(savedAddresses[0].addressType, "BILLING");
+  assert.equal(savedAddresses[0].phone, profile.phone);
   assert.equal(
     (await send("/auth/me", "GET", undefined, { Cookie: cookie })).status,
     200,

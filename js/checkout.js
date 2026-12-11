@@ -211,7 +211,7 @@
   } catch (error) {
     ui.message(error.message, true);
   }
-  addressSelect.addEventListener("change", function () {
+  async function selectAddress() {
     var a = addresses.find(function (item) {
       return item.id === addressSelect.value;
     });
@@ -231,8 +231,9 @@
           carrierCodes: a.carrierCodes || {},
         })
       : null;
-    changeMethod();
-  });
+    await changeMethod();
+  }
+  addressSelect.addEventListener("change", selectAddress);
   method.addEventListener("change", changeMethod);
   provinceSelect.addEventListener("change", function () {
     invalidate();
@@ -332,7 +333,13 @@
       button.disabled = false;
     }
   });
-  await changeMethod();
+  const defaultAddress = addresses.find((address) => address.isDefault);
+  if (defaultAddress) {
+    addressSelect.value = defaultAddress.id;
+    await selectAddress();
+  } else {
+    await changeMethod();
+  }
   paintSummary();
   lockPendingIntent();
   if (!cart.items.length && !pendingIntent) {

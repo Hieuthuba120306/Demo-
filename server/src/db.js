@@ -2,6 +2,7 @@ import mysql from "mysql2/promise";
 import { randomUUID } from "node:crypto";
 const booleanColumns = new Set([
   "is_active",
+  "is_default",
   "category_active",
   "verified",
   "pk",

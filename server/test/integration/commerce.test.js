@@ -83,6 +83,22 @@ async function webhook(order, changes = {}, headers) {
     body: raw,
   });
 }
+test("a customer can switch only their own default shipping address", async () => {
+  assert.equal(addressA.isDefault, true);
+  assert.equal(addressB.isDefault, true);
+  const second = (await ctx.request("/addresses", "POST", shippingAddress, a)).body.data;
+  assert.equal(second.isDefault, false);
+  const setDefault = (address, user) =>
+    ctx.request("/addresses/" + address.id + "/default", "PUT", undefined, user);
+  assert.equal((await setDefault(addressA, b)).status, 404);
+  assert.equal((await setDefault(addressA, a)).status, 204);
+  assert.equal((await setDefault(second, a)).status, 204);
+  const { body } = await ctx.request("/addresses", "GET", undefined, a);
+  assert.deepEqual(body.data.filter((item) => item.isDefault).map((item) => item.id), [second.id]);
+  assert.equal((await ctx.request("/addresses/" + second.id, "DELETE", undefined, a)).status, 204);
+  const remaining = await ctx.request("/addresses", "GET", undefined, a);
+  assert.deepEqual(remaining.body.data.filter((item) => item.isDefault).map((item) => item.id), [addressA.id]);
+});
 test("cart, address ownership and checkout use DB prices; duplicate attempts create one order", async () => {
   assert.equal(
     (
@@ -240,11 +256,12 @@ test("SePay verifies signature, rejects wrong transfers and processes repeats ex
   ).body.data;
   assert.equal(updated.status, "CONFIRMED");
   assert.equal(updated.payment.status, "PAID");
-  assert.equal(
-    (await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, a))
-      .status,
-    409,
-  );
+  assert.equal(updated.canCancel, true);
+  const cancelled = await ctx.request("/orders/" + order.id + "/cancel", "POST", {}, a);
+  assert.equal(cancelled.status, 200);
+  assert.equal(cancelled.body.data.status, "CANCELLED");
+  assert.equal(cancelled.body.data.payment.status, "NEEDS_REVIEW");
+  assert.equal(cancelled.body.data.canCancel, false);
   assert.equal(
     (
       await ctx.pool.query(

@@ -57,8 +57,15 @@ export async function getOrder(client, id, userId = null) {
   const shipment =
     (await client.query("SELECT * FROM shipments WHERE order_id=?", [id]))
       .rows[0] ?? null;
-  return { ...order, items, payment: paymentDto(payment, order), shipment };
+  return {
+    ...order,
+    items,
+    payment: paymentDto(payment, order),
+    shipment,
+    canCancel: !shipment && cancellableOrderStatuses.includes(order.status),
+  };
 }
+export const cancellableOrderStatuses = ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING"];
 export async function checkout(
   pool,
   config,
@@ -227,7 +234,7 @@ async function releaseOrder(client, order, status) {
       order.voucher_id,
     ]);
   await client.query(
-    "UPDATE voucher_redemptions SET status='RELEASED' WHERE order_id=? AND status='RESERVED'",
+    "UPDATE voucher_redemptions SET status='RELEASED' WHERE order_id=? AND status IN ('RESERVED','CONSUMED')",
     [order.id],
   );
   await client.query(
@@ -250,9 +257,16 @@ export async function cancelOrder(pool, id, userId) {
     if (!order) notFound();
     if (order.status === "CANCELLED" || order.status === "EXPIRED")
       return getOrder(client, id, userId);
-    if (order.status !== "PENDING_PAYMENT")
-      fail(409, "CANNOT_CANCEL", "Chỉ hủy được đơn chưa thanh toán.");
+    if (
+      !cancellableOrderStatuses.includes(order.status) ||
+      (await client.query("SELECT 1 FROM shipments WHERE order_id=?", [id])).rowCount
+    )
+      fail(409, "CANNOT_CANCEL", "Chỉ hủy trực tiếp được đơn chưa tạo vận đơn.");
     await releaseOrder(client, order, "CANCELLED");
+    await client.query(
+      "UPDATE payments SET status='NEEDS_REVIEW' WHERE order_id=? AND status='PAID'",
+      [id],
+    );
     return getOrder(client, id, userId);
   });
 }

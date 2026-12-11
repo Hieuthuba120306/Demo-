@@ -14,9 +14,6 @@
       document.querySelector("[data-account-name]").textContent = api.user.name;
       document.querySelector("[data-account-email]").textContent =
         api.user.email;
-      var phone = document.querySelector("[data-account-phone]");
-      phone.textContent = api.user.phone ? "Điện thoại: " + api.user.phone : "";
-      phone.hidden = !api.user.phone;
       if (api.mergeError)
         ui.message(
           "Đã đăng nhập nhưng chưa chuyển được giỏ hàng trước đó vào tài khoản (" +
@@ -33,7 +30,7 @@
     );
   function returnPath() {
     var value = new URLSearchParams(location.search).get("returnTo");
-    if (!value) return "orders.html";
+    if (!value) return "account.html";
     var target = new URL(value, location.origin);
     return target.origin === location.origin &&
       [
@@ -43,7 +40,7 @@
         "/product-detail.html",
       ].includes(target.pathname)
       ? target.pathname + target.search
-      : "orders.html";
+      : "account.html";
   }
   document
     .querySelector("[data-login-form]")
@@ -561,21 +558,6 @@
       button.disabled = false;
     }
   });
-  document
-    .querySelector("[data-logout]")
-    .addEventListener("click", async function (event) {
-      var button = event.currentTarget;
-      button.disabled = true;
-      try {
-        await api.logout();
-        render();
-        ui.message("Bạn đã đăng xuất.");
-      } catch (error) {
-        ui.message(error.message, true);
-      } finally {
-        button.disabled = false;
-      }
-    });
   window.addEventListener("wonderlab:session", render);
   forms.querySelectorAll("[data-auth-fields]").forEach(function (fieldset) {
     fieldset.disabled = !api.online;

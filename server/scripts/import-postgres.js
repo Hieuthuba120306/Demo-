@@ -11,6 +11,8 @@ export function normalizeTransferRow(row, columns) {
   return Object.fromEntries(
     columns.map((column) => {
       let value = row[column.column_name];
+      if (value === undefined && column.column_name === "is_default")
+        value = false;
       if (value === undefined)
         throw new Error(`Missing transfer column ${column.column_name}`);
       if (value !== null) {
@@ -18,7 +20,7 @@ export function normalizeTransferRow(row, columns) {
           value = new Date(value).toISOString();
         else if (
           column.data_type === "tinyint" &&
-          column.column_name === "is_active"
+          ["is_active", "is_default"].includes(column.column_name)
         )
           value = Boolean(Number(value));
         else if (["bigint", "int"].includes(column.data_type)) {

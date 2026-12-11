@@ -68,6 +68,19 @@
   }
   setAll("[data-crumb]", product.name);
   document.title = product.name + " — WONDERLAB";
+  if (api?.user && /^[a-z0-9-]{1,120}$/.test(productId)) {
+    try {
+      const key = "wonderlab.recent.v1." + api.user.id;
+      const saved = JSON.parse(localStorage.getItem(key) || "[]");
+      const previous = Array.isArray(saved) ? saved : [];
+      localStorage.setItem(
+        key,
+        JSON.stringify([productId, ...previous.filter((id) => id !== productId)].slice(0, 12)),
+      );
+    } catch {
+      // Product viewing still works when browser storage is unavailable.
+    }
+  }
 
   /* gallery --------------------------------------------------------------- */
   var mainImage = document.getElementById("gallery-main");
@@ -647,6 +660,16 @@ document.dispatchEvent(
   var toggleBtn = document.querySelector("[data-toggle-review-form]");
   var closeBtns = document.querySelectorAll("[data-close-review-form]");
 
+  if (formCard && location.hash === "#review-form-card") {
+    var reviewTab = document.getElementById("tab-danhgia");
+    if (reviewTab) {
+      selectTab(reviewTab, false);
+      formCard.hidden = false;
+      formCard.querySelector("input[name='title']")?.focus();
+      formCard.scrollIntoView({ block: "center" });
+    }
+  }
+
   if (toggleBtn && formCard) {
     toggleBtn.addEventListener("click", function () {
       formCard.hidden = !formCard.hidden;
@@ -712,6 +735,10 @@ document.dispatchEvent(
       var commentVal = (reviewForm.querySelector("[name='comment']").value || "").trim();
       var scoreVal = Number(ratingInput ? ratingInput.value : 5) || 5;
 
+      if (location.hash === "#review-form-card" && !api?.online) {
+        window.WonderlabCart.showToast("Chưa kết nối được cửa hàng. Vui lòng thử lại để gửi đánh giá.");
+        return;
+      }
       if (api && api.online) {
         var button = reviewForm.querySelector('[type="submit"]');
         button.disabled = true;
