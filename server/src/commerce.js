@@ -1,4 +1,4 @@
-import { insertReturning, updateReturning } from "./db.js";
+import { insertReturning } from "./db.js";
 import { Router } from "express";
 import { z } from "zod";
 import { transaction } from "./db.js";
@@ -9,6 +9,7 @@ import {
   parsePatch,
   uuid,
   slug,
+  money,
   text,
   pageSchema,
   requireAuth,
@@ -16,9 +17,33 @@ import {
 } from "./http.js";
 import { patchRow } from "./catalogue.js";
 import { lockCart, getCart, claimIntent, finishIntent } from "./cart.js";
-import { checkout, getOrder, cancelOrder, cancellableOrderStatuses } from "./orders.js";
+import {
+  checkout,
+  getOrder,
+  cancelOrder,
+  adminUpdateOrderStatus,
+  cancellableOrderStatuses,
+} from "./orders.js";
 import { validVoucher, voucherSchema } from "./vouchers.js";
 import { countryCodes } from "./auth.js";
+
+const voucherPatchSchema = z
+  .object({
+    code: text(40)
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .transform((v) => v.toUpperCase())
+      .optional(),
+    discountType: z.enum(["PERCENT", "FIXED"]).optional(),
+    discountValue: money.min(1).optional(),
+    minOrderAmount: money.optional(),
+    maxDiscountAmount: money.min(1).nullable().optional(),
+    usageLimit: z.number().int().min(1).nullable().optional(),
+    perUserLimit: z.number().int().min(1).nullable().optional(),
+    startsAt: z.iso.datetime({ offset: true }).optional(),
+    endsAt: z.iso.datetime({ offset: true }).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict();
 
 export const addressSchema = z
   .object({
@@ -193,8 +218,6 @@ export function commerceRoutes(
           [req.user.id],
       )
     ).rows;
-    // Old checkout versions could save the same address repeatedly. Keep the
-    // default/newest copy in the response so every address screen stays tidy.
     const seen = new Set();
     const unique = rows.filter((address) => {
       const key = [
@@ -393,22 +416,53 @@ export function commerceRoutes(
     ok(res, await cancelOrder(pool, uuid.parse(req.params.id), req.user.id));
   });
   r.get("/admin/orders", requireAdmin, async (req, res) => {
-    const q = pageSchema.parse(req.query);
-    ok(
-      res,
-      (
-        await pool.query(
-          "SELECT * FROM orders ORDER BY created_at DESC LIMIT ? OFFSET ?",
-          [q.pageSize, (q.page - 1) * q.pageSize],
-        )
-      ).rows,
-      200,
-      {
-        ...q,
-        total: (await pool.query("SELECT count(*) AS count FROM orders"))
-          .rows[0].count,
-      },
-    );
+    const q = pageSchema
+      .extend({
+        q: z.string().max(120).optional(),
+        status: z
+          .enum([
+            "PENDING_PAYMENT",
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELLED",
+            "EXPIRED",
+          ])
+          .optional(),
+      })
+      .strict()
+      .parse(req.query);
+    const where = [];
+    const values = [];
+    if (q.status) {
+      where.push("o.status = ?");
+      values.push(q.status);
+    }
+    if (q.q && q.q.trim()) {
+      const term = "%" + q.q.trim() + "%";
+      where.push(
+        "(o.order_code LIKE ? OR JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.recipient_name')) LIKE ? OR JSON_UNQUOTE(JSON_EXTRACT(o.shipping_address,'$.phone')) LIKE ?)",
+      );
+      values.push(term, term, term);
+    }
+    const clause = where.length ? " WHERE " + where.join(" AND ") : "";
+    const total = (
+      await pool.query("SELECT count(*) AS count FROM orders o" + clause, values)
+    ).rows[0].count;
+    const rows = (
+      await pool.query(
+        `SELECT o.*, p.gateway AS payment_gateway, p.status AS payment_status
+         FROM orders o
+         LEFT JOIN payments p ON p.id = (
+           SELECT id FROM payments WHERE order_id=o.id ORDER BY created_at DESC LIMIT 1
+         )` +
+          clause +
+          " ORDER BY o.created_at DESC LIMIT ? OFFSET ?",
+        [...values, q.pageSize, (q.page - 1) * q.pageSize],
+      )
+    ).rows;
+    ok(res, rows, 200, { page: q.page, pageSize: q.pageSize, total });
   });
   r.get("/admin/orders/:id", requireAdmin, async (req, res) =>
     ok(res, await getOrder(pool, uuid.parse(req.params.id))),
@@ -416,23 +470,18 @@ export function commerceRoutes(
   r.patch("/admin/orders/:id/status", requireAdmin, async (req, res) => {
     const id = uuid.parse(req.params.id),
       b = z
-        .object({ status: z.literal("PROCESSING") })
+        .object({
+          status: z.enum([
+            "CONFIRMED",
+            "PROCESSING",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELLED",
+          ]),
+        })
         .strict()
         .parse(req.body);
-    const result = await updateReturning(
-      pool,
-      "UPDATE orders SET status=? WHERE id=? AND status='CONFIRMED'",
-      [b.status, id],
-      "SELECT * FROM orders WHERE id=?",
-      [id],
-    );
-    if (!result.rowCount)
-      fail(
-        409,
-        "INVALID_TRANSITION",
-        "Chỉ chuẩn bị giao đơn đã thanh toán và xác nhận.",
-      );
-    ok(res, result.rows[0]);
+    ok(res, await adminUpdateOrderStatus(pool, id, b.status));
   });
   r.get("/admin/vouchers", requireAdmin, async (req, res) => {
     const q = pageSchema.strict().parse(req.query);
@@ -440,7 +489,9 @@ export function commerceRoutes(
       res,
       (
         await pool.query(
-          "SELECT * FROM vouchers ORDER BY created_at DESC LIMIT ? OFFSET ?",
+          `SELECT v.*,
+                  (SELECT COUNT(*) FROM voucher_redemptions vr WHERE vr.voucher_id=v.id AND vr.status IN ('RESERVED','CONSUMED')) AS used_count
+           FROM vouchers v ORDER BY v.created_at DESC LIMIT ? OFFSET ?`,
           [q.pageSize, (q.page - 1) * q.pageSize],
         )
       ).rows,
@@ -482,8 +533,22 @@ export function commerceRoutes(
   });
   r.patch("/admin/vouchers/:id", requireAdmin, async (req, res) => {
     const id = uuid.parse(req.params.id),
-      b = z.object({ isActive: z.boolean() }).strict().parse(req.body);
-    ok(res, await patchRow(pool, "vouchers", id, b, { isActive: "is_active" }));
+      b = parsePatch(voucherPatchSchema, req.body);
+    ok(
+      res,
+      await patchRow(pool, "vouchers", id, b, {
+        code: "code",
+        discountType: "discount_type",
+        discountValue: "discount_value",
+        minOrderAmount: "min_order_amount",
+        maxDiscountAmount: "max_discount_amount",
+        usageLimit: "usage_limit",
+        perUserLimit: "per_user_limit",
+        startsAt: "starts_at",
+        endsAt: "ends_at",
+        isActive: "is_active",
+      }),
+    );
   });
   r.get("/admin/payment-events", requireAdmin, async (req, res) => {
     const q = pageSchema.strict().parse(req.query);

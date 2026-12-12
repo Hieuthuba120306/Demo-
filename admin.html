@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quản trị — WonderLab</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/sections.css" />
+    <link rel="stylesheet" href="css/commerce.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <nav class="nav" aria-label="Điều hướng chính">
+          <a class="brand" href="index.html">
+            <img class="brand__logo" src="assets/img/logo-wonderlab.png" alt="WonderLab" />
+            <span class="brand__name">WonderLab</span>
+          </a>
+          <div class="nav__links" id="navLinks">
+            <a href="index.html">Trang chủ</a>
+            <a href="products.html">Sản phẩm</a>
+            <a href="hot-deal.html">Hot Deal</a>
+            <a href="blog.html">Blog</a>
+            <a href="about.html">Về chúng tôi</a>
+            <a href="3d-experience.html">Trải nghiệm 3D</a>
+          </div>
+          <div class="nav__actions">
+            <button class="nav__toggle" type="button" aria-label="Mở menu" aria-expanded="false">
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="commerce-page">
+      <section class="commerce-hero">
+        <div class="container">
+          <span class="commerce-kicker">Quản trị cửa hàng</span>
+          <h1>Bảng điều hành WonderLab</h1>
+          <p>
+            Theo dõi doanh thu, xử lý đơn hàng, quản lý sản phẩm, danh mục, nhóm khuyến mãi, voucher và tài khoản khách hàng.
+          </p>
+        </div>
+      </section>
+
+      <div class="container">
+        <div class="commerce-message" data-page-message role="status"></div>
+
+        <nav class="admin-tabs" aria-label="Khu vực quản trị" data-admin-tabs>
+          <button type="button" class="is-active" data-tab="overview">Tổng quan</button>
+          <button type="button" data-tab="orders">Đơn hàng</button>
+          <button type="button" data-tab="products">Sản phẩm & Nhóm</button>
+          <button type="button" data-tab="categories">Danh mục</button>
+          <button type="button" data-tab="vouchers">Voucher & KM</button>
+          <button type="button" data-tab="customers">Khách hàng</button>
+        </nav>
+
+        <!-- TAB 1: TỔNG QUAN -->
+        <section class="admin-panel is-active" data-panel="overview">
+          <div class="admin-stats" data-dashboard-stats></div>
+          <div class="admin-grid">
+            <article class="commerce-card">
+              <h2>Doanh thu 7 ngày gần nhất</h2>
+              <div class="admin-bars" data-daily-chart></div>
+            </article>
+            <article class="commerce-card">
+              <h2>Đơn hàng theo trạng thái</h2>
+              <div data-status-chart></div>
+            </article>
+            <article class="commerce-card">
+              <h2>Sản phẩm chờ giao (Đang chuẩn bị)</h2>
+              <div data-pending-products></div>
+            </article>
+            <article class="commerce-card">
+              <h2>Sản phẩm bán chạy</h2>
+              <div data-top-products></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 2: ĐƠN HÀNG -->
+        <section class="admin-panel" data-panel="orders">
+          <div class="commerce-card" style="margin-bottom:1rem">
+            <div class="admin-form__row" style="align-items:end">
+              <div class="commerce-field" style="flex:2">
+                <label for="order-search">Tìm kiếm đơn hàng</label>
+                <input id="order-search" type="search" placeholder="Mã đơn (DH...), tên người nhận hoặc SĐT..." />
+              </div>
+              <div class="commerce-field">
+                <label for="order-status-filter">Trạng thái đơn</label>
+                <select id="order-status-filter">
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="PENDING_PAYMENT">Chờ thanh toán</option>
+                  <option value="CONFIRMED">Đã xác nhận</option>
+                  <option value="PROCESSING">Đang chuẩn bị</option>
+                  <option value="SHIPPED">Đang giao</option>
+                  <option value="DELIVERED">Đã giao</option>
+                  <option value="CANCELLED">Đã hủy</option>
+                  <option value="EXPIRED">Hết hạn</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:.5rem">
+                <button type="button" class="c-btn c-btn--primary" id="order-filter-btn">Lọc đơn</button>
+                <button type="button" class="c-btn c-btn--ghost" id="order-reset-btn">Đặt lại</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Khách nhận</th>
+                  <th>Trạng thái</th>
+                  <th>Thanh toán</th>
+                  <th>Tổng tiền</th>
+                  <th>Ngày đặt</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody data-admin-orders></tbody>
+            </table>
+          </div>
+          <div class="commerce-card" data-admin-order-detail hidden></div>
+        </section>
+
+        <!-- TAB 3: SẢN PHẨM & NHÓM SẢN PHẨM -->
+        <section class="admin-panel" data-panel="products">
+          <div class="admin-split">
+            <div>
+              <div class="commerce-card" style="margin-bottom:1rem">
+                <div class="admin-form__row" style="align-items:end">
+                  <div class="commerce-field">
+                    <label for="product-search">Tìm sản phẩm</label>
+                    <input id="product-search" type="search" placeholder="Nhập tên sản phẩm..." />
+                  </div>
+                  <div class="commerce-field">
+                    <label for="product-group-filter">Lọc theo nhóm</label>
+                    <select id="product-group-filter">
+                      <option value="">Tất cả nhóm sản phẩm</option>
+                    </select>
+                  </div>
+                  <button type="button" class="c-btn c-btn--ghost" id="product-search-btn">Tìm</button>
+                </div>
+              </div>
+
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th>Danh mục / Nhóm</th>
+                      <th>Giá bán / Giá gốc</th>
+                      <th>Tồn kho</th>
+                      <th>Trạng thái</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody data-admin-products></tbody>
+                </table>
+              </div>
+            </div>
+
+            <form class="commerce-card admin-form" data-product-form>
+              <h2 data-product-form-title>Thêm sản phẩm</h2>
+              <input type="hidden" name="id" />
+              <div class="commerce-field">
+                <label for="p-name">Tên sản phẩm</label>
+                <input id="p-name" name="name" required />
+              </div>
+              <div class="commerce-field">
+                <label for="p-slug">Slug URL</label>
+                <input id="p-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="p-category">Danh mục</label>
+                  <select id="p-category" name="categoryId" required></select>
+                </div>
+                <div class="commerce-field">
+                  <label for="p-group">Nhóm sản phẩm / Bộ sưu tập</label>
+                  <input id="p-group" name="group" list="product-group-list" placeholder="VD: Hot Deal, Combo Giáng sinh..." />
+                  <datalist id="product-group-list">
+                    <option value="Hot Deal"></option>
+                    <option value="Combo Giáng sinh"></option>
+                    <option value="Khám phá khoa học"></option>
+                    <option value="Thủ công sáng tạo"></option>
+                    <option value="Trò chơi gia đình"></option>
+                  </datalist>
+                </div>
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="p-price">Giá bán hiện tại (đ)</label>
+                  <input id="p-price" name="price" type="number" min="1" required />
+                </div>
+                <div class="commerce-field">
+                  <label for="p-original-price">Giá gốc trước giảm (đ, bỏ trống nếu không sale)</label>
+                  <input id="p-original-price" name="originalPrice" type="number" min="1" placeholder="VD: 350000" />
+                </div>
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="p-stock">Tồn kho</label>
+                  <input id="p-stock" name="stock" type="number" min="0" required />
+                </div>
+                <div class="commerce-field">
+                  <label for="p-weight">Khối lượng (g)</label>
+                  <input id="p-weight" name="weight" type="number" min="1" value="500" />
+                </div>
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="p-length">Dài (cm)</label>
+                  <input id="p-length" name="length" type="number" min="1" value="25" />
+                </div>
+                <div class="commerce-field">
+                  <label for="p-width">Rộng (cm)</label>
+                  <input id="p-width" name="width" type="number" min="1" value="20" />
+                </div>
+                <div class="commerce-field">
+                  <label for="p-height">Cao (cm)</label>
+                  <input id="p-height" name="height" type="number" min="1" value="10" />
+                </div>
+              </div>
+              <div class="commerce-field">
+                <label for="p-image">Đường dẫn ảnh chính (assets/... hoặc img/...)</label>
+                <input id="p-image" name="image" placeholder="assets/img/..." />
+              </div>
+              <div class="commerce-field">
+                <label for="p-summary">Mô tả ngắn</label>
+                <textarea id="p-summary" name="summary" rows="3"></textarea>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button class="c-btn c-btn--primary" type="submit">Lưu sản phẩm</button>
+                <button class="c-btn c-btn--ghost" type="button" data-product-reset>Làm mới form</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 4: DANH MỤC -->
+        <section class="admin-panel" data-panel="categories">
+          <div class="admin-split">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Tên danh mục</th>
+                    <th>Slug</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-admin-categories></tbody>
+              </table>
+            </div>
+            <form class="commerce-card admin-form" data-category-form>
+              <h2 data-category-form-title>Thêm danh mục</h2>
+              <input type="hidden" name="id" />
+              <div class="commerce-field">
+                <label for="c-name">Tên danh mục</label>
+                <input id="c-name" name="name" required />
+              </div>
+              <div class="commerce-field">
+                <label for="c-slug">Slug URL</label>
+                <input id="c-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button class="c-btn c-btn--primary" type="submit">Lưu danh mục</button>
+                <button class="c-btn c-btn--ghost" type="button" data-category-reset>Làm mới form</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 5: VOUCHER & KHUYẾN MÃI -->
+        <section class="admin-panel" data-panel="vouchers">
+          <div class="admin-split">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã</th>
+                    <th>Mức giảm</th>
+                    <th>Đơn tối thiểu</th>
+                    <th>Đã dùng / Giới hạn</th>
+                    <th>Hiệu lực</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-admin-vouchers></tbody>
+              </table>
+            </div>
+            <form class="commerce-card admin-form" data-voucher-form>
+              <h2 data-voucher-form-title>Tạo voucher mới</h2>
+              <input type="hidden" name="id" />
+              <div class="commerce-field">
+                <label for="v-code">Mã voucher (in hoa, không dấu cách)</label>
+                <input id="v-code" name="code" required style="text-transform:uppercase" placeholder="VD: WONDER10" />
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="v-type">Loại giảm</label>
+                  <select id="v-type" name="discountType">
+                    <option value="PERCENT">Phần trăm (%)</option>
+                    <option value="FIXED">Số tiền cố định (đ)</option>
+                  </select>
+                </div>
+                <div class="commerce-field">
+                  <label for="v-value">Giá trị giảm</label>
+                  <input id="v-value" name="discountValue" type="number" min="1" required />
+                </div>
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="v-min">Đơn tối thiểu (đ)</label>
+                  <input id="v-min" name="minOrderAmount" type="number" min="0" value="0" />
+                </div>
+                <div class="commerce-field">
+                  <label for="v-max">Giảm tối đa (đ, để trống nếu không giới hạn)</label>
+                  <input id="v-max" name="maxDiscountAmount" type="number" min="1" />
+                </div>
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="v-limit">Tổng lượt dùng tối đa</label>
+                  <input id="v-limit" name="usageLimit" type="number" min="1" placeholder="Không giới hạn" />
+                </div>
+                <div class="commerce-field">
+                  <label for="v-per-user">Lượt tối đa / khách</label>
+                  <input id="v-per-user" name="perUserLimit" type="number" min="1" value="1" />
+                </div>
+              </div>
+              <div class="admin-form__row">
+                <div class="commerce-field">
+                  <label for="v-start">Bắt đầu từ</label>
+                  <input id="v-start" name="startsAt" type="datetime-local" required />
+                </div>
+                <div class="commerce-field">
+                  <label for="v-end">Kết thúc lúc</label>
+                  <input id="v-end" name="endsAt" type="datetime-local" required />
+                </div>
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button class="c-btn c-btn--primary" type="submit">Lưu voucher</button>
+                <button class="c-btn c-btn--ghost" type="button" data-voucher-reset>Làm mới form</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 6: KHÁCH HÀNG -->
+        <section class="admin-panel" data-panel="customers">
+          <div class="commerce-card" style="margin-bottom:1rem">
+            <div class="admin-form__row" style="align-items:end">
+              <div class="commerce-field" style="flex:2">
+                <label for="customer-search">Tìm khách hàng</label>
+                <input id="customer-search" type="search" placeholder="Tên khách hàng hoặc email..." />
+              </div>
+              <button type="button" class="c-btn c-btn--ghost" id="customer-search-btn">Tìm khách</button>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Khách hàng</th>
+                  <th>Email</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày tạo</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody data-admin-customers></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__bottom">
+          <div>© <span id="year"></span> WonderLab — Khu vực quản trị</div>
+          <div class="footer__links">
+            <a href="admin-packaging.html">Quy cách đóng gói</a>
+            <a href="index.html">Về cửa hàng</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>

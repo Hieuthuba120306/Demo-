@@ -22,6 +22,7 @@ import { christmasDrawSchema, issueChristmasVoucher } from "./vouchers.js";
 import { ensureGiftReceipt } from "./gift-ownership.js";
 import { customerDataRoutes } from "./customer-data.js";
 import { packagingRoutes } from "./packaging.js";
+import { adminDashboardRoutes } from "./admin-dashboard.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const pages = [
   "index.html",
@@ -36,6 +37,7 @@ const pages = [
   "checkout.html",
   "orders.html",
   "admin-packaging.html",
+  "admin.html",
 ];
 export function createApp(pool, config, options = {}) {
   const app = express();
@@ -129,6 +131,7 @@ export function createApp(pool, config, options = {}) {
   app.use("/api/v1/admin", requireAdmin);
   app.use("/api/v1/admin", customerAdminRoutes(pool));
   app.use("/api/v1/admin/packaging", packagingRoutes(pool));
+  app.use("/api/v1", adminDashboardRoutes(pool));
   app.use("/api/v1", catalogueRoutes(pool));
   app.use("/api/v1", shippingRoutes(pool, config, carriers, shipping));
   app.post("/api/v1/christmas-draw", async (req, res) => {
