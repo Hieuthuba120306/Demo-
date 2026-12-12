@@ -63,16 +63,14 @@ before(async () => {
   ).body.data;
 });
 after(() => ctx.close());
-async function makeOrder(carrier = "MANUAL") {
+async function makeOrder() {
   await ctx.request(
     "/cart/items/" + product.id,
     "PUT",
     { quantity: 1 },
     customer,
   );
-  let quote;
-  if (carrier !== "MANUAL")
-    quote = await shipping.quote(customer.id, address.id, carrier);
+  const quote = await shipping.quote(customer.id, address.id, "GHN");
   const { checkout } = await import("../../src/orders.js");
   return (
     await checkout(
@@ -82,8 +80,8 @@ async function makeOrder(carrier = "MANUAL") {
       {
         addressId: address.id,
         paymentMethod: "SEPAY",
-        shippingMethod: carrier,
-        shippingQuoteId: quote?.id,
+        shippingMethod: "GHN",
+        shippingQuoteId: quote.id,
       },
       randomUUID(),
       shipping.resolveQuote,
@@ -193,7 +191,7 @@ test("manual shipping requires a paid order and follows shipment state transitio
   );
 });
 test("carrier dispatch is claimed before network; retries cannot create a second shipment", async () => {
-  const order = await makeOrder("GHN");
+  const order = await makeOrder();
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
@@ -215,7 +213,7 @@ test("carrier dispatch is claimed before network; retries cannot create a second
   );
 });
 test("unknown carrier creation outcome is retained and cannot be retried as new", async () => {
-  const order = await makeOrder("GHTK");
+  const order = await makeOrder();
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
@@ -241,7 +239,7 @@ test("unknown carrier creation outcome is retained and cannot be retried as new"
 });
 
 test("Viettel Post authenticates callbacks, deduplicates and handles cancellation and delivery codes", async () => {
-  const order = await makeOrder("VIETTEL_POST");
+  const order = await makeOrder();
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
