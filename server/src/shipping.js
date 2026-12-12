@@ -166,7 +166,7 @@ export function createShipping(pool, config, carriers) {
         if (!body.shippingQuoteId) {
           return {
             carrier: body.shippingMethod,
-            fee: 0,
+            fee: 30000,
             quoteId: null,
             parcel: null,
           };
