@@ -63,7 +63,7 @@ before(async () => {
   ).body.data;
 });
 after(() => ctx.close());
-async function makeOrder() {
+async function makeOrder(carrier = "MANUAL") {
   await ctx.request(
     "/cart/items/" + product.id,
     "PUT",
@@ -72,7 +72,7 @@ async function makeOrder() {
   );
   const quote = await shipping.quote(customer.id, address.id, "GHN");
   const { checkout } = await import("../../src/orders.js");
-  return (
+  const order = (
     await checkout(
       ctx.pool,
       ctx.config,
@@ -87,6 +87,14 @@ async function makeOrder() {
       shipping.resolveQuote,
     )
   ).order;
+  if (carrier !== "GHN") {
+    await ctx.pool.query("UPDATE orders SET shipping_method=? WHERE id=?", [
+      carrier,
+      order.id,
+    ]);
+    order.shipping_method = carrier;
+  }
+  return order;
 }
 test("carrier quotes are bound to owner, address, exact cart and expiry", async () => {
   await ctx.request(
@@ -191,7 +199,7 @@ test("manual shipping requires a paid order and follows shipment state transitio
   );
 });
 test("carrier dispatch is claimed before network; retries cannot create a second shipment", async () => {
-  const order = await makeOrder();
+  const order = await makeOrder("GHN");
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
@@ -213,7 +221,7 @@ test("carrier dispatch is claimed before network; retries cannot create a second
   );
 });
 test("unknown carrier creation outcome is retained and cannot be retried as new", async () => {
-  const order = await makeOrder();
+  const order = await makeOrder("GHTK");
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
@@ -239,7 +247,7 @@ test("unknown carrier creation outcome is retained and cannot be retried as new"
 });
 
 test("Viettel Post authenticates callbacks, deduplicates and handles cancellation and delivery codes", async () => {
-  const order = await makeOrder();
+  const order = await makeOrder("VIETTEL_POST");
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
