@@ -70,7 +70,7 @@
     const selected = voucherSelect.value;
     const gifts = (api.customer?.gifts || []).filter((gift) => gift.available);
     voucherSelect.replaceChildren(new Option(
-      gifts.length ? "Chọn mã ưu đãi của bạn" : "Bạn chưa có mã ưu đãi cá nhân",
+      gifts.length ? "Không áp dụng mã" : "Bạn chưa có mã giảm giá khả dụng",
       "",
     ));
     for (const gift of gifts) {
@@ -102,7 +102,9 @@
         (opt) => opt.value.toUpperCase() === code,
       );
       appliedVoucherLabel = matchedOption?.dataset.label || ("Mã " + code);
-      voucherStatus.textContent = "Đã áp dụng mã " + code + " (−" + ui.money(amount) + ").";
+      voucherStatus.textContent = voucherInput && voucherInput.value.trim()
+        ? "Đã áp dụng mã " + code + " (−" + ui.money(amount) + ")."
+        : "";
     } catch (error) {
       if (request === voucherRequest) voucherStatus.textContent = error.message;
     } finally {
@@ -146,6 +148,7 @@
       ? "Thanh toán khi nhận hàng (COD)."
       : "QR Banking chưa được cấu hình trên bản local. Bạn có thể chọn COD.";
   }
+
   function addressBody() {
     var coded = ghnEnabled && method.value === "GHN";
     var codes = {};
@@ -168,6 +171,7 @@
       carrierCodes: codes,
     };
   }
+
   async function saveAddress() {
     var body = addressBody(),
       signature = JSON.stringify(body);
@@ -179,6 +183,7 @@
     savedSignature = signature;
     return addressId;
   }
+
   function paintSummary() {
     form.hidden = !cart.items.length && !pendingIntent;
     summary.textContent = "";
@@ -214,7 +219,7 @@
     });
     summary.appendChild(ui.el("p", "Tạm tính: " + ui.money(cart.subtotal)));
     const saved = ui.el("p", undefined, "checkout-savings");
-    const discountLabel = appliedVoucher ? appliedVoucherLabel : "Giảm giá";
+    const discountLabel = appliedVoucher && (voucherSelect.selectedOptions[0]?.dataset.label || appliedVoucherLabel);
     saved.append(ui.el("strong", discountLabel || "Giảm giá"), ui.el("strong", discount ? "−" + ui.money(discount) : ui.money(0)));
     summary.appendChild(saved);
     var fee = quote ? quote.fee : (ghnEnabled ? null : 30000);
@@ -234,6 +239,7 @@
     );
     lockPendingIntent();
   }
+
   function invalidate() {
     quoteRequest += 1;
     if (quoteTimer) clearTimeout(quoteTimer);
@@ -241,6 +247,7 @@
     quote = null;
     paintSummary();
   }
+
   function shippingAddressReady() {
     return Boolean(
       ghnEnabled &&
@@ -253,6 +260,7 @@
         wardSelect.value,
     );
   }
+
   function queueShippingQuote(delay) {
     if (!ghnEnabled) return;
     if (quoteTimer) clearTimeout(quoteTimer);
@@ -261,6 +269,7 @@
       updateShippingQuote();
     }, delay === undefined ? 350 : delay);
   }
+
   async function updateShippingQuote() {
     if (!shippingAddressReady()) return;
     var request = ++quoteRequest,
@@ -304,6 +313,7 @@
       }
     }
   }
+
   function options(select, rows, placeholder) {
     select.textContent = "";
     select.appendChild(new Option(placeholder, ""));
@@ -311,6 +321,7 @@
       select.appendChild(new Option(row.name, String(row.id)));
     });
   }
+
   function normalizeLocation(value) {
     return String(value || "")
       .normalize("NFD")
@@ -320,6 +331,7 @@
       .replace(/^(thanh pho|tp|tinh|phuong|xa|thi tran|quan|huyen)\s+/, "")
       .replace(/[^a-z0-9]/g, "");
   }
+
   async function loadWards(selected) {
     options(wardSelect, [], "Chọn phường/xã");
     if (!provinceSelect.value) return;
@@ -344,6 +356,7 @@
       if (match) wardSelect.value = String(match.id);
     }
   }
+
   async function changeMethod() {
     invalidate();
     var coded = ghnEnabled && method.value === "GHN";
@@ -389,10 +402,12 @@
     }
     queueShippingQuote();
   }
-  (api.shop.shippingMethods || [{ code: "GHN", enabled: false }]).forEach(function (m) {
+
+  api.shop.shippingMethods.forEach(function (m) {
     var option = new Option(ui.carrier(m.code), m.code);
     method.appendChild(option);
   });
+
   try {
     var seenAddressKeys = new Set();
     addresses = (await api.request("/addresses")).data.filter(function (address) {
@@ -426,6 +441,7 @@
   } catch (error) {
     ui.message(error.message, true);
   }
+
   async function selectAddress() {
     var a = addresses.find(function (item) {
       return item.id === addressSelect.value;
@@ -449,6 +465,7 @@
       : null;
     await changeMethod();
   }
+
   addressSelect.addEventListener("change", selectAddress);
   method.addEventListener("change", changeMethod);
   provinceSelect.addEventListener("change", function () {
@@ -510,6 +527,7 @@
   window.addEventListener("wonderlab:customer", refreshVoucherOptions);
   form.querySelector(".checkout-payment-options").addEventListener("change", lockPendingIntent);
   method.addEventListener("change", lockPendingIntent);
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (submitting || (!pendingIntent && !form.reportValidity())) return;
@@ -577,6 +595,7 @@
       lockPendingIntent();
     }
   });
+
   window.addEventListener("wonderlab:cart", function () {
     if (!api.user || pendingIntent || submitting) return;
     var items = api.cartItems().map(function (item) {
@@ -603,6 +622,7 @@
       "Giỏ hàng đã thay đổi. Hệ thống sẽ tự cập nhật phí giao hàng.",
     );
   });
+
   const defaultAddress = addresses.find((address) => address.isDefault);
   if (defaultAddress) {
     addressSelect.value = defaultAddress.id;
