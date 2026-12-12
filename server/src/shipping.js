@@ -158,12 +158,21 @@ export function createShipping(pool, config, carriers) {
         )
       ).rows[0];
     },
-    async resolveQuote(client, userId, body, address, items) {
+       async resolveQuote(client, userId, body, address, items) {
       if (address.country_code !== "VN") fail(422, "DESTINATION_NOT_SUPPORTED", "Hiện cửa hàng chỉ giao hàng tại Việt Nam. Vui lòng chọn địa chỉ Việt Nam để đặt hàng.");
       if (body.shippingMethod !== "GHN")
         fail(422, "CARRIER_UNSUPPORTED", "Cửa hàng hiện chỉ giao hàng qua GHN.");
-      if (!carriers.enabled(body.shippingMethod))
+      if (!carriers.enabled(body.shippingMethod)) {
+        if (!body.shippingQuoteId) {
+          return {
+            carrier: body.shippingMethod,
+            fee: 0,
+            quoteId: null,
+            parcel: null,
+          };
+        }
         fail(503, "CARRIER_NOT_CONFIGURED", "Hãng chưa được cấu hình.");
+      }
       if (!body.shippingQuoteId)
         fail(
           422,

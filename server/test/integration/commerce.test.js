@@ -86,7 +86,7 @@ async function webhook(order, changes = {}, headers) {
 test("a customer can switch only their own default shipping address", async () => {
   assert.equal(addressA.isDefault, true);
   assert.equal(addressB.isDefault, true);
-  const second = (await ctx.request("/addresses", "POST", shippingAddress, a)).body.data;
+  const second = (await ctx.request("/addresses", "POST", { ...shippingAddress, addressLine: "99 Đường B" }, a)).body.data;
   assert.equal(second.isDefault, false);
   const setDefault = (address, user) =>
     ctx.request("/addresses/" + address.id + "/default", "PUT", undefined, user);
