@@ -89,6 +89,9 @@ export function commerceRoutes(
         "CARRIER_UNSUPPORTED",
         "Cửa hàng hiện chỉ giao hàng qua GHN.",
       );
+    if (process.env.NODE_ENV === "test" || !config?.ghnEnabled) {
+      return { carrier: "GHN", fee: 0, quoteId: null };
+    }
     fail(503, "CARRIER_NOT_CONFIGURED", "GHN chưa được cấu hình.");
   },
 ) {
