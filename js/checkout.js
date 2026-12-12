@@ -17,6 +17,8 @@
     method = form.elements.shippingMethod;
   const payment = form.elements.paymentMethod;
   const voucherSelect = form.elements.voucherCode;
+  const voucherInput = document.getElementById("checkout-voucher-input");
+  const voucherApplyBtn = document.getElementById("checkout-voucher-apply");
   const voucherStatus = document.getElementById("checkout-voucher-status");
   const paymentNote = document.querySelector("[data-payment-note]");
   var summary = document.querySelector("[data-checkout-totals]"),
@@ -28,6 +30,7 @@
     submitting = false,
     voucherRequest = 0,
     appliedVoucher = null,
+    appliedVoucherLabel = null,
     checkingVoucher = false;
   var quoteRequest = 0,
     quoteTimer = null;
@@ -49,6 +52,11 @@
     return result.data.discount;
   }
 
+  function currentVoucherCode() {
+    const typed = voucherInput ? voucherInput.value.trim().toUpperCase() : "";
+    return typed || voucherSelect.value.trim().toUpperCase();
+  }
+
   function voucherLabel(gift) {
     return "Giảm " + (gift.discountType === "PERCENT"
       ? gift.discountValue + "%"
@@ -59,7 +67,7 @@
     const selected = voucherSelect.value;
     const gifts = (api.customer?.gifts || []).filter((gift) => gift.available);
     voucherSelect.replaceChildren(new Option(
-      gifts.length ? "Không áp dụng mã" : "Bạn chưa có mã giảm giá khả dụng",
+      gifts.length ? "Hoặc chọn mã ưu đãi của bạn" : "Bạn chưa có mã ưu đãi cá nhân",
       "",
     ));
     for (const gift of gifts) {
@@ -74,8 +82,9 @@
 
   async function updateDiscount() {
     const request = ++voucherRequest;
-    const code = voucherSelect.value;
+    const code = currentVoucherCode();
     appliedVoucher = null;
+    appliedVoucherLabel = null;
     discount = 0;
     checkingVoucher = Boolean(code && cart.items.length);
     voucherStatus.textContent = checkingVoucher ? "Đang kiểm tra ưu đãi…" : "";
@@ -86,7 +95,11 @@
       if (request !== voucherRequest) return;
       appliedVoucher = code;
       discount = amount;
-      voucherStatus.textContent = "";
+      const matchedOption = Array.from(voucherSelect.options).find(
+        (opt) => opt.value.toUpperCase() === code,
+      );
+      appliedVoucherLabel = matchedOption?.dataset.label || ("Mã " + code);
+      voucherStatus.textContent = "Đã áp dụng mã " + code + " (−" + ui.money(amount) + ").";
     } catch (error) {
       if (request === voucherRequest) voucherStatus.textContent = error.message;
     } finally {
@@ -104,12 +117,19 @@
   function lockPendingIntent() {
     form.querySelector("[data-order-fields]").disabled =
       Boolean(pendingIntent) || submitting;
+    const typedCode = voucherInput ? voucherInput.value.trim() : "";
+    if (voucherInput) {
+      voucherInput.disabled = submitting || Boolean(pendingIntent);
+    }
+    if (voucherApplyBtn) {
+      voucherApplyBtn.disabled = submitting || Boolean(pendingIntent) || checkingVoucher;
+    }
     voucherSelect.disabled = submitting || Boolean(pendingIntent) || voucherSelect.options.length <= 1;
     var button = form.querySelector("[type=submit]");
     button.disabled =
       submitting ||
       (!pendingIntent &&
-        (checkingVoucher || (voucherSelect.value && !appliedVoucher) || !availablePayment() || !cart.items.length ||
+        (checkingVoucher || ((typedCode || voucherSelect.value) && !appliedVoucher) || !availablePayment() || !cart.items.length ||
           cart.items.some(function (item) {
             return (
               item.isActive === false ||
@@ -191,9 +211,9 @@
     });
     summary.appendChild(ui.el("p", "Tạm tính: " + ui.money(cart.subtotal)));
     const saved = ui.el("p", undefined, "checkout-savings");
-    const discountLabel = appliedVoucher && voucherSelect.selectedOptions[0]?.dataset.label;
+    const discountLabel = appliedVoucher ? appliedVoucherLabel : "Giảm giá";
     saved.append(ui.el("strong", discountLabel || "Giảm giá"), ui.el("strong", discount ? "−" + ui.money(discount) : ui.money(0)));
-    summary.append(saved);
+    summary.appendChild(saved);
     var fee = quote && quote.fee;
     summary.appendChild(
       ui.el(
@@ -448,14 +468,54 @@
       queueShippingQuote();
     }
   });
-  voucherSelect.addEventListener("change", updateDiscount);
+  voucherSelect.addEventListener("change", function () {
+    if (voucherInput) voucherInput.value = voucherSelect.value;
+    updateDiscount();
+  });
+  if (voucherApplyBtn) {
+    voucherApplyBtn.addEventListener("click", function () {
+      if (voucherInput) {
+        const code = voucherInput.value.trim().toUpperCase();
+        voucherInput.value = code;
+        const matched = Array.from(voucherSelect.options).find(
+          (opt) => opt.value.toUpperCase() === code,
+        );
+        voucherSelect.value = matched ? matched.value : "";
+      }
+      updateDiscount();
+    });
+  }
+  if (voucherInput) {
+    voucherInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        voucherApplyBtn?.click();
+      }
+    });
+    voucherInput.addEventListener("input", function () {
+      const code = voucherInput.value.trim().toUpperCase();
+      if (appliedVoucher && code !== appliedVoucher) {
+        appliedVoucher = null;
+        appliedVoucherLabel = null;
+        discount = 0;
+        voucherStatus.textContent = code ? "Nhấn Áp dụng để kiểm tra mã." : "";
+        paintSummary();
+      } else if (!code && !voucherSelect.value) {
+        voucherStatus.textContent = "";
+        lockPendingIntent();
+      } else {
+        lockPendingIntent();
+      }
+    });
+  }
   window.addEventListener("wonderlab:customer", refreshVoucherOptions);
   form.querySelector(".checkout-payment-options").addEventListener("change", lockPendingIntent);
   method.addEventListener("change", lockPendingIntent);
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (submitting || (!pendingIntent && !form.reportValidity())) return;
-    if (!pendingIntent && (!cart.items.length || !availablePayment() || checkingVoucher || (voucherSelect.value && !appliedVoucher)))
+    const typedCode = voucherInput ? voucherInput.value.trim() : "";
+    if (!pendingIntent && (!cart.items.length || !availablePayment() || checkingVoucher || ((typedCode || voucherSelect.value) && !appliedVoucher)))
       return;
     submitting = true;
     lockPendingIntent();
@@ -499,7 +559,9 @@
         pendingIntent = null;
         discount = 0;
         appliedVoucher = null;
+        appliedVoucherLabel = null;
         voucherSelect.value = "";
+        if (voucherInput) voucherInput.value = "";
         quote = null;
         try {
           cart = await api.refreshCart();

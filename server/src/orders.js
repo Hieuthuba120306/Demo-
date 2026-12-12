@@ -225,7 +225,6 @@ async function releaseOrder(client, order, status) {
       [order.id],
     )
   ).rows;
-  // Same ordering as checkout avoids deadlocks on overlapping orders.
   for (const item of items)
     await client.query("SELECT id FROM products WHERE id=? FOR UPDATE", [
       item.product_id,
@@ -276,6 +275,57 @@ export async function cancelOrder(pool, id, userId) {
     return getOrder(client, id, userId);
   });
 }
+
+const adminTransitions = {
+  PENDING_PAYMENT: ["CONFIRMED", "CANCELLED"],
+  CONFIRMED: ["PROCESSING", "SHIPPED", "CANCELLED"],
+  PROCESSING: ["SHIPPED", "DELIVERED", "CANCELLED"],
+  SHIPPED: ["DELIVERED", "CANCELLED"],
+};
+
+export async function adminUpdateOrderStatus(pool, id, nextStatus) {
+  return transaction(pool, async (client) => {
+    const order = (
+      await client.query("SELECT * FROM orders WHERE id=? FOR UPDATE", [id])
+    ).rows[0];
+    if (!order) notFound();
+    if (order.status === nextStatus) return getOrder(client, id);
+    const allowed = adminTransitions[order.status] || [];
+    if (!allowed.includes(nextStatus)) {
+      fail(
+        409,
+        "INVALID_TRANSITION",
+        `Không thể chuyển trạng thái đơn từ ${order.status} sang ${nextStatus}.`,
+      );
+    }
+    if (nextStatus === "CANCELLED") {
+      await releaseOrder(client, order, "CANCELLED");
+      await client.query(
+        "UPDATE payments SET status='NEEDS_REVIEW' WHERE order_id=? AND status='PAID'",
+        [id],
+      );
+    } else {
+      await client.query("UPDATE orders SET status=? WHERE id=?", [
+        nextStatus,
+        id,
+      ]);
+      if (nextStatus === "CONFIRMED" && order.voucher_id) {
+        await client.query(
+          "UPDATE voucher_redemptions SET status='CONSUMED' WHERE order_id=? AND status='RESERVED'",
+          [id],
+        );
+      }
+      if (nextStatus === "DELIVERED") {
+        await client.query(
+          "UPDATE payments SET status='PAID', paid_at=COALESCE(paid_at, NOW(3)) WHERE order_id=? AND gateway=? AND status='PENDING'",
+          [id, codGateway],
+        );
+      }
+    }
+    return getOrder(client, id);
+  });
+}
+
 export async function expireOrders(pool) {
   let expired = 0;
   for (let index = 0; index < 50; index++) {
@@ -292,7 +342,6 @@ export async function expireOrders(pool) {
     if (!released) break;
     expired++;
   }
-  // Commit each order independently: workers cannot hold product locks across orders.
   await pool.query("DELETE FROM sessions WHERE expires_at<now()");
   await pool.query("DELETE FROM auth_rate_limits WHERE expires_at<now()");
   await pool.query("DELETE FROM shipping_quotes WHERE expires_at<now()");

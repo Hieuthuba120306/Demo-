@@ -24,6 +24,7 @@ const resourcePath = z
   .refine((v) => !v.includes(".."));
 const detailsSchema = z
   .object({
+    group: text(100).optional(),
     age: text(80).optional(),
     material: text(200).optional(),
     parts: text(200).optional(),
@@ -53,8 +54,10 @@ const productSchema = z
     slug,
     name: text(200),
     categoryId: uuid,
+    group: text(100).nullable().optional(),
     summary: z.string().max(2000).default(""),
     price: money.min(1),
+    originalPrice: money.min(1).nullable().optional(),
     stock: z.number().int().min(0).max(1000000),
     weight: z.number().int().min(1).max(100000).nullable().optional(),
     length: z.number().int().min(1).max(200).nullable().optional(),
@@ -346,24 +349,26 @@ export function catalogueRoutes(pool) {
       ),
     ),
   );
-  router.post("/admin/products", requireAdmin, async (req, res) => {
+    router.post("/admin/products", requireAdmin, async (req, res) => {
     const b = productSchema.parse(req.body);
+    const details = { ...b.details, ...(b.group ? { group: b.group } : {}) };
     const p = await transaction(pool, async (c) => {
       const {
         rows: [row],
       } = await insertReturning(
         c,
         "products",
-        "slug,name,category_id,summary,price,stock,details,is_active,weight,length,width,height",
-        "?,?,?,?,?,?,?,?,?,?,?,?",
+        "slug,name,category_id,summary,price,original_price,stock,details,is_active,weight,length,width,height",
+        "?,?,?,?,?,?,?,?,?,?,?,?,?",
         [
           b.slug,
           b.name,
           b.categoryId,
           b.summary,
           b.price,
+          b.originalPrice ?? null,
           b.stock,
-          b.details,
+          details,
           b.isActive,
           b.weight ?? null,
           b.length ?? null,
@@ -381,12 +386,23 @@ export function catalogueRoutes(pool) {
     });
     ok(res, p, 201);
   });
+
   router.patch("/admin/products/:id", requireAdmin, async (req, res) => {
     const id = uuid.parse(req.params.id),
       b = parsePatch(productSchema, req.body);
     const p = await transaction(pool, async (c) => {
-      const { images, ...fields } = b;
-      let row;
+      const { images, group, ...fields } = b;
+      const existing = (
+        await c.query("SELECT * FROM products WHERE id=? FOR UPDATE", [id])
+      ).rows[0];
+      if (!existing) notFound();
+      if (group !== undefined) {
+        const nextDetails = { ...(existing.details || {}), ...(fields.details || {}) };
+        if (group) nextDetails.group = group;
+        else delete nextDetails.group;
+        fields.details = nextDetails;
+      }
+      let row = existing;
       if (Object.keys(fields).length)
         row = await patchRow(c, "products", id, fields, {
           slug: "slug",
@@ -394,6 +410,7 @@ export function catalogueRoutes(pool) {
           categoryId: "category_id",
           summary: "summary",
           price: "price",
+          originalPrice: "original_price",
           stock: "stock",
           details: "details",
           isActive: "is_active",
@@ -402,12 +419,8 @@ export function catalogueRoutes(pool) {
           width: "width",
           height: "height",
         });
-      else {
-        row = (
-          await c.query("SELECT * FROM products WHERE id=? FOR UPDATE", [id])
-        ).rows[0];
-        if (!row) notFound();
-        if (!images) fail(422, "EMPTY_PATCH", "Cần dữ liệu cập nhật.");
+      else if (!images) {
+        fail(422, "EMPTY_PATCH", "Cần cung cấp dữ liệu cập nhật.");
       }
       if (images) {
         await c.query("DELETE FROM product_images WHERE product_id=?", [id]);
