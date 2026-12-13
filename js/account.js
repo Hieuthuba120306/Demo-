@@ -55,7 +55,7 @@
   var forms = document.querySelector("[data-auth-forms]"),
     profile = document.querySelector("[data-profile]");
   function render() {
-    var incomplete = Boolean(api.user && !api.user.profileComplete);
+    var incomplete = Boolean(api.user && api.user.role !== "ADMIN" && !api.user.profileComplete);
     forms.hidden = Boolean(api.user) && !incomplete;
     profile.hidden = !api.user || incomplete;
     setCompleting(incomplete);
@@ -78,6 +78,7 @@
       true,
     );
   function returnPath() {
+    if (api.user?.role === "ADMIN") return "/admin.html";
     var value = new URLSearchParams(location.search).get("returnTo");
     if (!value) return "account.html";
     var target = new URL(value, location.origin);
@@ -106,7 +107,7 @@
         );
         form.reset();
         render();
-        if (!api.mergeError && api.user.profileComplete)
+        if (api.user.role === "ADMIN" || (!api.mergeError && api.user.profileComplete))
           location.href = returnPath();
       } catch (error) {
         ui.message(error.message, true);

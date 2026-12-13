@@ -59,10 +59,11 @@ const productSchema = z
     price: money.min(1),
     originalPrice: money.min(1).nullable().optional(),
     stock: z.number().int().min(0).max(1000000),
-    weight: z.number().int().min(1).max(100000).nullable().optional(),
-    length: z.number().int().min(1).max(200).nullable().optional(),
-    width: z.number().int().min(1).max(200).nullable().optional(),
-    height: z.number().int().min(1).max(200).nullable().optional(),
+    // Shipping quotes need real packed measurements: required on create, never cleared by a patch.
+    weight: z.number().int().min(1).max(100000),
+    length: z.number().int().min(1).max(200),
+    width: z.number().int().min(1).max(200),
+    height: z.number().int().min(1).max(200),
     details: detailsSchema.default({}),
     images: z.array(resourcePath).max(20).optional(),
     isActive: z.boolean().default(true),
@@ -370,10 +371,10 @@ export function catalogueRoutes(pool) {
           b.stock,
           details,
           b.isActive,
-          b.weight ?? null,
-          b.length ?? null,
-          b.width ?? null,
-          b.height ?? null,
+          b.weight,
+          b.length,
+          b.width,
+          b.height,
         ],
         "*",
       );
@@ -433,6 +434,32 @@ export function catalogueRoutes(pool) {
       return row;
     });
     ok(res, p);
+  });
+
+  router.delete("/admin/products/:id", requireAdmin, async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    const deleted = await transaction(pool, async (c) => {
+      const product = (
+        await c.query("SELECT id,name FROM products WHERE id=? FOR UPDATE", [id])
+      ).rows[0];
+      if (!product) notFound();
+      // Orders and customer reviews keep a hard reference to the product: those products are hidden, not deleted.
+      const { orders, reviews } = (
+        await c.query(
+          "SELECT (SELECT COUNT(DISTINCT order_id) FROM order_items WHERE product_id=?) AS orders, (SELECT COUNT(*) FROM reviews WHERE product_id=?) AS reviews",
+          [id, id],
+        )
+      ).rows[0];
+      if (Number(orders) || Number(reviews))
+        fail(
+          409,
+          "PRODUCT_IN_USE",
+          `Không thể xóa “${product.name}” vì đã có ${Number(orders) ? Number(orders) + " đơn hàng" : Number(reviews) + " đánh giá"} gắn với sản phẩm này. Hãy dùng nút “Ẩn” để ngừng bán.`,
+        );
+      await c.query("DELETE FROM products WHERE id=?", [id]);
+      return product;
+    });
+    ok(res, { id: deleted.id, deleted: true });
   });
   return router;
 }

@@ -12,6 +12,8 @@ COPY img ./img
 COPY ["ASSET 3D optimized", "./ASSET 3D optimized"]
 COPY vue-demo/src/model-map.js ./vue-demo/src/model-map.js
 COPY *.html ./
+# Admin image uploads are written here at runtime; compose mounts a volume on it.
+RUN mkdir -p assets/img/uploads && chown node:node assets/img/uploads
 USER node
 EXPOSE 4180
 CMD ["node", "server/scripts/docker-start.js"]

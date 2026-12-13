@@ -695,6 +695,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 111300,
     "originalPrice": 159000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Ghi nhớ vị trí và lật hai thẻ để tìm cặp giống nhau.",
     "video": "assets/videos/trang-2/animal-memory.mp4",
     "images": [
@@ -792,6 +793,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 139300,
     "originalPrice": 199000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Nối hình thú giống nhau thành đường domino dài.",
     "video": "assets/videos/trang-2/picture-domino.mp4",
     "images": [
@@ -889,6 +891,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 174300,
     "originalPrice": 249000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Gieo xúc xắc, đếm bước và đưa quân về đích.",
     "video": "assets/videos/trang-2/ludo-game.mp4",
     "images": [
@@ -985,6 +988,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "6–8 tuổi",
     "price": 289000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Rút thanh gỗ rồi xếp lên đỉnh mà vẫn giữ tháp đứng.",
     "video": "assets/videos/trang-2/balance-tower.mp4",
     "images": [
@@ -1081,6 +1085,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "9–12 tuổi",
     "price": 359000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Mua bán giả lập, tính tổng và quản lý ngân sách khi chơi.",
     "video": "assets/videos/trang-3/math-market.mp4",
     "images": [
@@ -2151,6 +2156,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "9–12 tuổi",
     "price": 459000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Thu thập thẻ động vật và tính điểm theo lượt.",
     "video": "assets/videos/trang-1/board-game.mp4",
     "images": [
@@ -2883,6 +2889,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–6 tuổi",
     "price": 269000,
     "category": "Xếp hình & logic",
+    "group": "Montessori",
     "summary": "Thả các khối gỗ đa giác vào đúng ô cửa để rèn luyện tư duy không gian.",
     "video": "assets/videos/trang-3/shape-sorter-cube.mp4",
     "images": [
@@ -3067,6 +3074,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–6 tuổi",
     "price": 249000,
     "category": "Vẽ & sáng tạo",
+    "group": "Montessori",
     "summary": "Xếp chồng các vòm cung tạo cây cầu, đường hầm hoặc kiến trúc nghệ thuật.",
     "video": "assets/videos/trang-3/rainbow-stacker.mp4",
     "images": [
@@ -3343,6 +3351,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–6 tuổi",
     "price": 429000,
     "category": "Xếp hình & logic",
+    "group": "Montessori",
     "summary": "Tích hợp bánh răng xoay, thả khối, lật hình và mê cung luồn hạt.",
     "video": "assets/videos/trang-3/wooden-activity-cube.mp4",
     "images": [
@@ -3711,6 +3720,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–8 tuổi",
     "price": 279000,
     "category": "Xếp hình & logic",
+    "group": "Montessori",
     "summary": "Khung gỗ vững chãi với 100 hạt đếm sắc màu hỗ trợ bé học cộng trừ.",
     "video": "assets/videos/trang-4/classic-wooden-abacus.mp4",
     "images": [
@@ -4723,6 +4733,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–8 tuổi",
     "price": 189000,
     "category": "Xếp hình & logic",
+    "group": "Montessori",
     "summary": "Mặt số to rõ cùng kim giờ và phút có khớp xoay giúp bé nhận biết thời gian.",
     "video": "assets/videos/trang-5/wooden-learning-clock.mp4",
     "images": [
@@ -4815,6 +4826,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–6 tuổi",
     "price": 179000,
     "category": "Vẽ & sáng tạo",
+    "group": "Montessori",
     "summary": "Xâu các hạt gỗ hình khối tròn, trụ qua sợi dây đầu kim gỗ trơn nhẵn an toàn.",
     "video": "assets/videos/trang-5/wooden-lacing-beads.mp4",
     "images": [
@@ -5091,6 +5103,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–8 tuổi",
     "price": 299000,
     "category": "Board game",
+    "group": "Trò chơi gia đình",
     "summary": "Xếp các ki gỗ thẳng hàng và lăn bóng gỗ ngắm đích, rèn sự khéo léo.",
     "video": "assets/videos/trang-5/wooden-bowling-set.mp4",
     "images": [
@@ -5183,6 +5196,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–6 tuổi",
     "price": 419000,
     "category": "Lắp ráp & STEM",
+    "group": "Montessori",
     "summary": "Tích hợp bánh răng cơ khí, chốt khóa then, công tắc bấm và đồng hồ hẹn giờ.",
     "video": "assets/videos/trang-5/sensory-busy-board.mp4",
     "images": [
@@ -5551,6 +5565,7 @@ window.WONDERLAB_PRODUCTS = {
     "age": "4–8 tuổi",
     "price": 259000,
     "category": "Xếp hình & logic",
+    "group": "Montessori",
     "summary": "Xếp lồng các hộp rỗng vào nhau hoặc chồng cao thành ngọn tháp cân bằng.",
     "video": "assets/videos/trang-5/nesting-cubes-set.mp4",
     "images": [
@@ -5644,6 +5659,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 389350,
     "originalPrice": 599000,
     "category": "Combo quà tặng",
+    "group": "Mùa Noel 2026",
     "summary": "Dựng làng Noel, đưa quà bằng cáp treo rồi cùng nhau giao quà đến từng nhà.",
     "images": [
       "assets/img/products/north-pole-post-combo.webp",
@@ -5722,6 +5738,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 187850,
     "originalPrice": 289000,
     "category": "Lắp ráp & STEM",
+    "group": "Mùa Noel 2026",
     "summary": "Dựng hai trụ rồi quay tay để đưa giỏ quà về Bưu Điện Bắc Cực.",
     "images": [
       "assets/img/products/santa-gift-cableway.webp"
@@ -5796,6 +5813,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 116350,
     "originalPrice": 179000,
     "category": "Vẽ & sáng tạo",
+    "group": "Mùa Noel 2026",
     "summary": "Gấp, cài và trang trí một bưu điện cùng ba ngôi nhà phủ tuyết.",
     "images": [
       "assets/img/products/christmas-village-craft.webp"
@@ -5870,6 +5888,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 161850,
     "originalPrice": 249000,
     "category": "Board game",
+    "group": "Mùa Noel 2026",
     "summary": "Cùng chọn đường và giao đủ ba phần quà đúng địa chỉ trước khi hết lượt.",
     "images": [
       "assets/img/products/christmas-gift-delivery.webp"
@@ -5944,6 +5963,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 343850,
     "originalPrice": 529000,
     "category": "Combo quà tặng",
+    "group": "Mùa Noel 2026",
     "summary": "Cân nguyên liệu mô hình, trang trí bánh gỗ rồi soạn khay bánh đúng theo đơn Noel.",
     "images": [
       "assets/img/products/gingerbread-workshop-combo.webp",
@@ -6020,6 +6040,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 161850,
     "originalPrice": 249000,
     "category": "Lắp ráp & STEM",
+    "group": "Mùa Noel 2026",
     "summary": "Đặt khối bánh mô hình lên hai đĩa và tìm cách để cân nằm ngang.",
     "images": [
       "assets/img/products/gingerbread-kitchen-scale.webp"
@@ -6093,6 +6114,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 116350,
     "originalPrice": 179000,
     "category": "Vẽ & sáng tạo",
+    "group": "Mùa Noel 2026",
     "summary": "Phối lớp nỉ trang trí trên ba mẫu bánh gỗ hình người, tim và sao.",
     "images": [
       "assets/img/products/gingerbread-cookie-craft.webp"
@@ -6166,6 +6188,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 129350,
     "originalPrice": 199000,
     "category": "Board game",
+    "group": "Mùa Noel 2026",
     "summary": "Đọc thẻ đơn để soạn đúng loại, đúng số và đúng mẫu bánh trước khi hết lượt.",
     "images": [
       "assets/img/products/gingerbread-order-game.webp"
@@ -6239,6 +6262,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 402350,
     "originalPrice": 619000,
     "category": "Combo quà tặng",
+    "group": "Mùa Noel 2026",
     "summary": "Phối dải màu cực quang, nối các ngôi sao rồi chiếu hình lên tường để tạo một bầu trời đêm.",
     "images": [
       "assets/img/products/aurora-station-combo.webp",
@@ -6315,6 +6339,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 129350,
     "originalPrice": 199000,
     "category": "Lắp ráp & STEM",
+    "group": "Mùa Noel 2026",
     "summary": "Chồng các tấm màu trong suốt để quan sát dải màu đổi qua từng lớp.",
     "images": [
       "assets/img/products/aurora-color-slider.webp"
@@ -6388,6 +6413,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 148850,
     "originalPrice": 229000,
     "category": "Xếp hình & logic",
+    "group": "Mùa Noel 2026",
     "summary": "Đặt chốt sao lên bảng và luồn dây để tái tạo các hình chòm sao theo mẫu.",
     "images": [
       "assets/img/products/winter-constellation-board.webp"
@@ -6461,6 +6487,7 @@ window.WONDERLAB_PRODUCTS = {
     "price": 194350,
     "originalPrice": 299000,
     "category": "Lắp ráp & STEM",
+    "group": "Mùa Noel 2026",
     "summary": "Thay đĩa hình và thay khoảng cách đến tường để quan sát bóng lớn lên hay nhỏ đi.",
     "images": [
       "assets/img/products/star-shadow-lantern.webp"

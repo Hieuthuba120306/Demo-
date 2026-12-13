@@ -35,6 +35,10 @@ before(async () => {
         price: 100000,
         stock: 20,
         categoryId: category.id,
+        weight: 500,
+        length: 20,
+        width: 15,
+        height: 8,
       },
       admin,
     )

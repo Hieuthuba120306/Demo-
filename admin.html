@@ -4,254 +4,226 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Quản trị — WonderLab</title>
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/sections.css" />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/commerce.css" />
     <link rel="stylesheet" href="css/admin.css" />
   </head>
-  <body>
-    <header class="site-header">
-      <div class="container">
-        <nav class="nav" aria-label="Điều hướng chính">
-          <a class="brand" href="index.html">
-            <img class="brand__logo" src="assets/img/logo-wonderlab.png" alt="WonderLab" />
-            <span class="brand__name">WonderLab</span>
-          </a>
-          <div class="nav__links" id="navLinks">
-            <a href="index.html">Trang chủ</a>
-            <a href="products.html">Sản phẩm</a>
-            <a href="hot-deal.html">Hot Deal</a>
-            <a href="blog.html">Blog</a>
-            <a href="about.html">Về chúng tôi</a>
-            <a href="3d-experience.html">Trải nghiệm 3D</a>
-          </div>
-          <div class="nav__actions">
-            <button class="nav__toggle" type="button" aria-label="Mở menu" aria-expanded="false">
-              <span></span><span></span><span></span>
-            </button>
-          </div>
-        </nav>
+  <body class="admin-page">
+    <svg class="admin-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 3h8v10H3Z M13 3h8v6h-8Z M13 11h8v10h-8Z M3 15h8v6H3Z" /></symbol>
+      <symbol id="i-orders" viewBox="0 0 24 24"><path d="M6 2h12l2 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z M4 6h16 M9 10a3 3 0 0 0 6 0" /></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5Z M3 7l9 5 9-5 M12 12v10" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z M9 6v12" /></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8" /></symbol>
+      <symbol id="i-money" viewBox="0 0 24 24"><path d="M2 6h20v12H2Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M6 9v.01 M18 15v.01" /></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M1 4h14v12H1Z M15 8h4l4 4v4h-8 M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M21 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z M12 9v4 M12 17h.01" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.3-4.3 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 3 5 5-12 12-6 1 1-6Z M14 5l5 5" /></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2 M7 3v6h10V3 M7 21v-8h10v8" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12 M6 18 18 6" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" /></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18 M10.6 10.6a2 2 0 0 0 2.8 2.8 M9.9 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a20 20 0 0 1-3 3.5 M6.6 6.6A22 22 0 0 0 2 12s4 7 10 7c1.6 0 3.1-.5 4.4-1.2" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.5 6.2L3 16 M3 21v-5h5" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4" /></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><path d="M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M10 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M21 15l-5-5L5 21" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6" /></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5 M4 20 21 3 M21 16v5h-5 M15 15l6 6 M4 4l5 5" /></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9 4.5 4h15L21 9 M3 9v11h18V9 M3 9h18 M9 20v-6h6v6" /></symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+    <header class="site-head">
+      <div class="container site-head__top">
+        <a class="brand" href="index.html" aria-label="WONDERLAB — trang chủ">
+          <video class="brand__logo" autoplay muted loop playsinline poster="assets/img/logo-wonderlab.png" aria-hidden="true">
+            <source src="assets/img/video-logo.mp4" type="video/mp4" />
+            <img src="assets/img/logo-wonderlab.png" alt="" />
+          </video>
+        </a>
+        <form class="search" role="search" action="products.html" method="get" data-search-form>
+          <label class="sr-only" for="q">Tìm sản phẩm</label>
+          <input class="search__input" id="q" name="q" type="search" placeholder="Tìm kiếm" autocomplete="off" />
+          <button class="search__btn" type="submit" aria-label="Tìm sản phẩm">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.4-3.4"></path>
+            </svg>
+          </button>
+        </form>
       </div>
     </header>
 
-    <main class="commerce-page">
-      <section class="commerce-hero">
-        <div class="container">
-          <span class="commerce-kicker">Quản trị cửa hàng</span>
-          <h1>Bảng điều hành WonderLab</h1>
-          <p>
-            Theo dõi doanh thu, xử lý đơn hàng, quản lý sản phẩm, danh mục, nhóm khuyến mãi, voucher và tài khoản khách hàng.
-          </p>
-        </div>
-      </section>
-
-      <div class="container">
-        <div class="commerce-message" data-page-message role="status"></div>
-
-        <nav class="admin-tabs" aria-label="Khu vực quản trị" data-admin-tabs>
-          <button type="button" class="is-active" data-tab="overview">Tổng quan</button>
-          <button type="button" data-tab="orders">Đơn hàng</button>
-          <button type="button" data-tab="products">Sản phẩm & Nhóm</button>
-          <button type="button" data-tab="categories">Danh mục</button>
-          <button type="button" data-tab="vouchers">Voucher & KM</button>
-          <button type="button" data-tab="customers">Khách hàng</button>
-        </nav>
-
-        <!-- TAB 1: TỔNG QUAN -->
-        <section class="admin-panel is-active" data-panel="overview">
-          <div class="admin-stats" data-dashboard-stats></div>
-          <div class="admin-grid">
-            <article class="commerce-card">
-              <h2>Doanh thu 7 ngày gần nhất</h2>
-              <div class="admin-bars" data-daily-chart></div>
-            </article>
-            <article class="commerce-card">
-              <h2>Đơn hàng theo trạng thái</h2>
-              <div data-status-chart></div>
-            </article>
-            <article class="commerce-card">
-              <h2>Sản phẩm chờ giao (Đang chuẩn bị)</h2>
-              <div data-pending-products></div>
-            </article>
-            <article class="commerce-card">
-              <h2>Sản phẩm bán chạy</h2>
-              <div data-top-products></div>
-            </article>
+    <main id="main" class="admin-main">
+      <div class="admin-shell">
+        <aside class="admin-sidebar">
+          <p class="admin-sidebar__title">Quản trị cửa hàng</p>
+          <nav class="admin-tabs" aria-label="Khu vực quản trị" data-admin-tabs>
+            <button type="button" class="is-active" aria-current="page" data-tab="overview"><svg aria-hidden="true"><use href="#i-dashboard" /></svg><span>Tổng quan</span></button>
+            <button type="button" data-tab="orders"><svg aria-hidden="true"><use href="#i-orders" /></svg><span>Đơn hàng</span></button>
+            <button type="button" data-tab="products"><svg aria-hidden="true"><use href="#i-box" /></svg><span>Sản phẩm &amp; Nhóm</span></button>
+            <button type="button" data-tab="categories"><svg aria-hidden="true"><use href="#i-folder" /></svg><span>Danh mục</span></button>
+            <button type="button" data-tab="vouchers"><svg aria-hidden="true"><use href="#i-ticket" /></svg><span>Voucher &amp; KM</span></button>
+            <button type="button" data-tab="customers"><svg aria-hidden="true"><use href="#i-users" /></svg><span>Khách hàng</span></button>
+            <button type="button" data-tab="packaging"><svg aria-hidden="true"><use href="#i-truck" /></svg><span>Đóng gói</span></button>
+          </nav>
+          <div class="admin-sidebar__links">
+            <a href="index.html">← Về cửa hàng</a>
           </div>
-        </section>
+        </aside>
 
-        <!-- TAB 2: ĐƠN HÀNG -->
-        <section class="admin-panel" data-panel="orders">
-          <div class="commerce-card" style="margin-bottom:1rem">
-            <div class="admin-form__row" style="align-items:end">
-              <div class="commerce-field" style="flex:2">
-                <label for="order-search">Tìm kiếm đơn hàng</label>
-                <input id="order-search" type="search" placeholder="Mã đơn (DH...), tên người nhận hoặc SĐT..." />
+        <div class="admin-content">
+          <div class="commerce-message" data-page-message role="status" hidden></div>
+
+          <!-- TỔNG QUAN -->
+          <section class="admin-panel is-active" data-panel="overview" aria-labelledby="h-overview">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-overview">Tổng quan</h1>
+                <p data-greeting>Tình hình kinh doanh của WonderLab.</p>
               </div>
-              <div class="commerce-field">
-                <label for="order-status-filter">Trạng thái đơn</label>
-                <select id="order-status-filter">
-                  <option value="">Tất cả trạng thái</option>
-                  <option value="PENDING_PAYMENT">Chờ thanh toán</option>
-                  <option value="CONFIRMED">Đã xác nhận</option>
-                  <option value="PROCESSING">Đang chuẩn bị</option>
-                  <option value="SHIPPED">Đang giao</option>
-                  <option value="DELIVERED">Đã giao</option>
-                  <option value="CANCELLED">Đã hủy</option>
-                  <option value="EXPIRED">Hết hạn</option>
-                </select>
-              </div>
-              <div style="display:flex;gap:.5rem">
-                <button type="button" class="c-btn c-btn--primary" id="order-filter-btn">Lọc đơn</button>
-                <button type="button" class="c-btn c-btn--ghost" id="order-reset-btn">Đặt lại</button>
-              </div>
+              <button type="button" class="c-btn c-btn--ghost" data-refresh-dashboard><svg aria-hidden="true"><use href="#i-refresh" /></svg>Làm mới</button>
+            </header>
+            <div class="admin-stats" data-dashboard-stats></div>
+            <div class="admin-grid">
+              <article class="admin-card admin-card--wide">
+                <h2>Doanh thu 7 ngày gần nhất</h2>
+                <div class="admin-bars" data-daily-chart></div>
+              </article>
+              <article class="admin-card">
+                <h2>Đơn hàng theo trạng thái</h2>
+                <div class="admin-bars" data-status-chart></div>
+              </article>
+              <article class="admin-card">
+                <h2>Sản phẩm chờ giao</h2>
+                <ol class="admin-list" data-pending-products></ol>
+              </article>
+              <article class="admin-card">
+                <h2>Sản phẩm bán chạy</h2>
+                <ol class="admin-list admin-list--ranked" data-top-products></ol>
+              </article>
             </div>
-          </div>
+          </section>
 
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Mã đơn</th>
-                  <th>Khách nhận</th>
-                  <th>Trạng thái</th>
-                  <th>Thanh toán</th>
-                  <th>Tổng tiền</th>
-                  <th>Ngày đặt</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody data-admin-orders></tbody>
-            </table>
-          </div>
-          <div class="commerce-card" data-admin-order-detail hidden></div>
-        </section>
-
-        <!-- TAB 3: SẢN PHẨM & NHÓM SẢN PHẨM -->
-        <section class="admin-panel" data-panel="products">
-          <div class="admin-split">
-            <div>
-              <div class="commerce-card" style="margin-bottom:1rem">
-                <div class="admin-form__row" style="align-items:end">
-                  <div class="commerce-field">
-                    <label for="product-search">Tìm sản phẩm</label>
-                    <input id="product-search" type="search" placeholder="Nhập tên sản phẩm..." />
-                  </div>
-                  <div class="commerce-field">
-                    <label for="product-group-filter">Lọc theo nhóm</label>
-                    <select id="product-group-filter">
-                      <option value="">Tất cả nhóm sản phẩm</option>
-                    </select>
-                  </div>
-                  <button type="button" class="c-btn c-btn--ghost" id="product-search-btn">Tìm</button>
-                </div>
+          <!-- ĐƠN HÀNG -->
+          <section class="admin-panel" data-panel="orders" aria-labelledby="h-orders">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-orders">Đơn hàng</h1>
+                <p>Xác nhận, chuẩn bị và giao đơn. Bấm vào mã đơn để xem chi tiết.</p>
               </div>
-
-              <div class="admin-table-wrap">
-                <table class="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Sản phẩm</th>
-                      <th>Danh mục / Nhóm</th>
-                      <th>Giá bán / Giá gốc</th>
-                      <th>Tồn kho</th>
-                      <th>Trạng thái</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody data-admin-products></tbody>
-                </table>
-              </div>
+            </header>
+            <div class="admin-toolbar">
+              <label class="admin-search">
+                <span class="sr-only">Tìm kiếm đơn hàng</span>
+                <svg aria-hidden="true"><use href="#i-search" /></svg>
+                <input id="order-search" type="search" placeholder="Mã đơn, tên người nhận hoặc SĐT…" autocomplete="off" />
+              </label>
             </div>
-
-            <form class="commerce-card admin-form" data-product-form>
-              <h2 data-product-form-title>Thêm sản phẩm</h2>
-              <input type="hidden" name="id" />
-              <div class="commerce-field">
-                <label for="p-name">Tên sản phẩm</label>
-                <input id="p-name" name="name" required />
-              </div>
-              <div class="commerce-field">
-                <label for="p-slug">Slug URL</label>
-                <input id="p-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="p-category">Danh mục</label>
-                  <select id="p-category" name="categoryId" required></select>
-                </div>
-                <div class="commerce-field">
-                  <label for="p-group">Nhóm sản phẩm / Bộ sưu tập</label>
-                  <input id="p-group" name="group" list="product-group-list" placeholder="VD: Hot Deal, Combo Giáng sinh..." />
-                  <datalist id="product-group-list">
-                    <option value="Hot Deal"></option>
-                    <option value="Combo Giáng sinh"></option>
-                    <option value="Khám phá khoa học"></option>
-                    <option value="Thủ công sáng tạo"></option>
-                    <option value="Trò chơi gia đình"></option>
-                  </datalist>
-                </div>
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="p-price">Giá bán hiện tại (đ)</label>
-                  <input id="p-price" name="price" type="number" min="1" required />
-                </div>
-                <div class="commerce-field">
-                  <label for="p-original-price">Giá gốc trước giảm (đ, bỏ trống nếu không sale)</label>
-                  <input id="p-original-price" name="originalPrice" type="number" min="1" placeholder="VD: 350000" />
-                </div>
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="p-stock">Tồn kho</label>
-                  <input id="p-stock" name="stock" type="number" min="0" required />
-                </div>
-                <div class="commerce-field">
-                  <label for="p-weight">Khối lượng (g)</label>
-                  <input id="p-weight" name="weight" type="number" min="1" value="500" />
-                </div>
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="p-length">Dài (cm)</label>
-                  <input id="p-length" name="length" type="number" min="1" value="25" />
-                </div>
-                <div class="commerce-field">
-                  <label for="p-width">Rộng (cm)</label>
-                  <input id="p-width" name="width" type="number" min="1" value="20" />
-                </div>
-                <div class="commerce-field">
-                  <label for="p-height">Cao (cm)</label>
-                  <input id="p-height" name="height" type="number" min="1" value="10" />
-                </div>
-              </div>
-              <div class="commerce-field">
-                <label for="p-image">Đường dẫn ảnh chính (assets/... hoặc img/...)</label>
-                <input id="p-image" name="image" placeholder="assets/img/..." />
-              </div>
-              <div class="commerce-field">
-                <label for="p-summary">Mô tả ngắn</label>
-                <textarea id="p-summary" name="summary" rows="3"></textarea>
-              </div>
-              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button class="c-btn c-btn--primary" type="submit">Lưu sản phẩm</button>
-                <button class="c-btn c-btn--ghost" type="button" data-product-reset>Làm mới form</button>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        <!-- TAB 4: DANH MỤC -->
-        <section class="admin-panel" data-panel="categories">
-          <div class="admin-split">
+            <div class="admin-chips" role="group" aria-label="Lọc theo trạng thái" data-order-status-chips>
+              <button type="button" class="is-active" data-status="" aria-pressed="true">Tất cả</button>
+              <button type="button" data-status="PENDING_PAYMENT" aria-pressed="false">Chờ thanh toán</button>
+              <button type="button" data-status="CONFIRMED" aria-pressed="false">Đã xác nhận</button>
+              <button type="button" data-status="PROCESSING" aria-pressed="false">Đang chuẩn bị</button>
+              <button type="button" data-status="SHIPPED" aria-pressed="false">Đang giao</button>
+              <button type="button" data-status="DELIVERED" aria-pressed="false">Hoàn tất</button>
+              <button type="button" data-status="CANCELLED" aria-pressed="false">Đã hủy</button>
+              <button type="button" data-status="EXPIRED" aria-pressed="false">Hết hạn</button>
+            </div>
             <div class="admin-table-wrap">
-              <table class="admin-table">
+              <table class="admin-table admin-table--single-line">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Người nhận</th>
+                    <th>Trạng thái</th>
+                    <th>Thanh toán</th>
+                    <th class="is-num">Tổng tiền</th>
+                    <th>Ngày đặt</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-admin-orders></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SẢN PHẨM -->
+          <section class="admin-panel" data-panel="products" aria-labelledby="h-products">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-products">Sản phẩm</h1>
+                <p data-product-summary>Quản lý hàng hóa, giá bán, tồn kho và hình ảnh.</p>
+              </div>
+              <button type="button" class="c-btn c-btn--primary" data-create-product><svg aria-hidden="true"><use href="#i-plus" /></svg>Thêm sản phẩm</button>
+            </header>
+            <div class="admin-toolbar">
+              <label class="admin-search">
+                <span class="sr-only">Tìm sản phẩm</span>
+                <svg aria-hidden="true"><use href="#i-search" /></svg>
+                <input id="product-search" type="search" placeholder="Tìm theo tên sản phẩm…" autocomplete="off" />
+              </label>
+              <label class="admin-select">
+                <span class="sr-only">Lọc theo danh mục</span>
+                <select id="product-category-filter"><option value="">Tất cả danh mục</option></select>
+              </label>
+              <label class="admin-select">
+                <span class="sr-only">Lọc theo nhóm</span>
+                <select id="product-group-filter"><option value="">Tất cả nhóm</option></select>
+              </label>
+              <label class="admin-select">
+                <span class="sr-only">Lọc theo tình trạng</span>
+                <select id="product-state-filter">
+                  <option value="">Mọi tình trạng</option>
+                  <option value="active">Đang bán</option>
+                  <option value="hidden">Đã ẩn</option>
+                  <option value="low">Sắp hết hàng (≤ 5)</option>
+                  <option value="out">Hết hàng</option>
+                </select>
+              </label>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--single-line">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục / Nhóm</th>
+                    <th class="is-num">Giá bán</th>
+                    <th class="is-num">Tồn kho</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-admin-products></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- DANH MỤC -->
+          <section class="admin-panel" data-panel="categories" aria-labelledby="h-categories">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-categories">Danh mục</h1>
+                <p>Danh mục giúp khách tìm sản phẩm trên cửa hàng.</p>
+              </div>
+              <button type="button" class="c-btn c-btn--primary" data-create-category><svg aria-hidden="true"><use href="#i-plus" /></svg>Thêm danh mục</button>
+            </header>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--single-line">
                 <thead>
                   <tr>
                     <th>Tên danh mục</th>
-                    <th>Slug</th>
+                    <th>Đường dẫn (slug)</th>
+                    <th class="is-num">Số sản phẩm</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                   </tr>
@@ -259,138 +231,407 @@
                 <tbody data-admin-categories></tbody>
               </table>
             </div>
-            <form class="commerce-card admin-form" data-category-form>
-              <h2 data-category-form-title>Thêm danh mục</h2>
-              <input type="hidden" name="id" />
-              <div class="commerce-field">
-                <label for="c-name">Tên danh mục</label>
-                <input id="c-name" name="name" required />
-              </div>
-              <div class="commerce-field">
-                <label for="c-slug">Slug URL</label>
-                <input id="c-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
-              </div>
-              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button class="c-btn c-btn--primary" type="submit">Lưu danh mục</button>
-                <button class="c-btn c-btn--ghost" type="button" data-category-reset>Làm mới form</button>
-              </div>
-            </form>
-          </div>
-        </section>
+          </section>
 
-        <!-- TAB 5: VOUCHER & KHUYẾN MÃI -->
-        <section class="admin-panel" data-panel="vouchers">
-          <div class="admin-split">
+          <!-- VOUCHER -->
+          <section class="admin-panel" data-panel="vouchers" aria-labelledby="h-vouchers">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-vouchers">Voucher &amp; khuyến mãi</h1>
+                <p>Tạo mã giảm giá, đặt thời hạn và giới hạn lượt dùng.</p>
+              </div>
+              <button type="button" class="c-btn c-btn--primary" data-create-voucher><svg aria-hidden="true"><use href="#i-plus" /></svg>Thêm voucher</button>
+            </header>
             <div class="admin-table-wrap">
-              <table class="admin-table">
+              <table class="admin-table admin-table--single-line">
                 <thead>
                   <tr>
                     <th>Mã</th>
                     <th>Mức giảm</th>
-                    <th>Đơn tối thiểu</th>
-                    <th>Đã dùng / Giới hạn</th>
-                    <th>Hiệu lực</th>
+                    <th class="is-num">Đơn tối thiểu</th>
+                    <th>Đã dùng</th>
+                    <th>Thời gian</th>
                     <th>Trạng thái</th>
-                    <th></th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
                 <tbody data-admin-vouchers></tbody>
               </table>
             </div>
-            <form class="commerce-card admin-form" data-voucher-form>
-              <h2 data-voucher-form-title>Tạo voucher mới</h2>
-              <input type="hidden" name="id" />
-              <div class="commerce-field">
-                <label for="v-code">Mã voucher (in hoa, không dấu cách)</label>
-                <input id="v-code" name="code" required style="text-transform:uppercase" placeholder="VD: WONDER10" />
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="v-type">Loại giảm</label>
-                  <select id="v-type" name="discountType">
-                    <option value="PERCENT">Phần trăm (%)</option>
-                    <option value="FIXED">Số tiền cố định (đ)</option>
-                  </select>
-                </div>
-                <div class="commerce-field">
-                  <label for="v-value">Giá trị giảm</label>
-                  <input id="v-value" name="discountValue" type="number" min="1" required />
-                </div>
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="v-min">Đơn tối thiểu (đ)</label>
-                  <input id="v-min" name="minOrderAmount" type="number" min="0" value="0" />
-                </div>
-                <div class="commerce-field">
-                  <label for="v-max">Giảm tối đa (đ, để trống nếu không giới hạn)</label>
-                  <input id="v-max" name="maxDiscountAmount" type="number" min="1" />
-                </div>
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="v-limit">Tổng lượt dùng tối đa</label>
-                  <input id="v-limit" name="usageLimit" type="number" min="1" placeholder="Không giới hạn" />
-                </div>
-                <div class="commerce-field">
-                  <label for="v-per-user">Lượt tối đa / khách</label>
-                  <input id="v-per-user" name="perUserLimit" type="number" min="1" value="1" />
-                </div>
-              </div>
-              <div class="admin-form__row">
-                <div class="commerce-field">
-                  <label for="v-start">Bắt đầu từ</label>
-                  <input id="v-start" name="startsAt" type="datetime-local" required />
-                </div>
-                <div class="commerce-field">
-                  <label for="v-end">Kết thúc lúc</label>
-                  <input id="v-end" name="endsAt" type="datetime-local" required />
-                </div>
-              </div>
-              <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button class="c-btn c-btn--primary" type="submit">Lưu voucher</button>
-                <button class="c-btn c-btn--ghost" type="button" data-voucher-reset>Làm mới form</button>
-              </div>
-            </form>
-          </div>
-        </section>
+          </section>
 
-        <!-- TAB 6: KHÁCH HÀNG -->
-        <section class="admin-panel" data-panel="customers">
-          <div class="commerce-card" style="margin-bottom:1rem">
-            <div class="admin-form__row" style="align-items:end">
-              <div class="commerce-field" style="flex:2">
-                <label for="customer-search">Tìm khách hàng</label>
-                <input id="customer-search" type="search" placeholder="Tên khách hàng hoặc email..." />
+          <!-- KHÁCH HÀNG -->
+          <section class="admin-panel" data-panel="customers" aria-labelledby="h-customers">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-customers">Khách hàng</h1>
+                <p data-customer-summary>Tài khoản khách hàng và quản trị viên.</p>
               </div>
-              <button type="button" class="c-btn c-btn--ghost" id="customer-search-btn">Tìm khách</button>
+            </header>
+            <div class="admin-toolbar">
+              <label class="admin-search">
+                <span class="sr-only">Tìm khách hàng</span>
+                <svg aria-hidden="true"><use href="#i-search" /></svg>
+                <input id="customer-search" type="search" placeholder="Tên hoặc email khách hàng…" autocomplete="off" />
+              </label>
             </div>
-          </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Khách hàng</th>
-                  <th>Email</th>
-                  <th>Vai trò</th>
-                  <th>Trạng thái</th>
-                  <th>Ngày tạo</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody data-admin-customers></tbody>
-            </table>
-          </div>
-        </section>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--single-line">
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-admin-customers></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ĐÓNG GÓI -->
+          <section class="admin-panel" data-panel="packaging" aria-labelledby="h-packaging">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-packaging">Quy cách đóng gói</h1>
+                <p>Hãng vận chuyển (GHN) chỉ báo được phí ship khi mọi sản phẩm trong giỏ có cân nặng và kích thước hộp. Sản phẩm thiếu số đo vẫn bán được nhưng phải giao thủ công.</p>
+              </div>
+            </header>
+            <div class="admin-card admin-pack-summary">
+              <div class="admin-progress">
+                <strong data-packaging-summary>Đang tải…</strong>
+                <div class="admin-progress__track"><div class="admin-progress__fill" data-packaging-progress></div></div>
+              </div>
+            </div>
+            <details class="admin-card admin-pack-csv">
+              <summary><strong>Nhập hàng loạt bằng file CSV</strong> <span class="admin-hint">— tiện khi cần điền số đo cho nhiều sản phẩm cùng lúc</span></summary>
+              <ol class="admin-steps">
+                <li>
+                  <span>Tải file mẫu có sẵn danh sách sản phẩm.</span>
+                  <button class="c-btn c-btn--ghost c-btn--sm" type="button" data-packaging-export><svg aria-hidden="true"><use href="#i-download" /></svg>Tải file CSV</button>
+                </li>
+                <li>
+                  <span>Mở bằng Excel/Google Sheets, điền cột <code>weight_grams</code>, <code>length_cm</code>, <code>width_cm</code>, <code>height_cm</code>, rồi chọn file đã điền.</span>
+                  <label class="c-btn c-btn--ghost c-btn--sm admin-upload-btn"><svg aria-hidden="true"><use href="#i-folder" /></svg>Chọn file đã điền<input type="file" accept=".csv,text/csv" data-packaging-file class="sr-only" /></label>
+                </li>
+                <li>
+                  <span>Kiểm tra kết quả rồi lưu.</span>
+                  <button class="c-btn c-btn--primary c-btn--sm" type="button" data-packaging-apply disabled><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu vào database</button>
+                </li>
+              </ol>
+              <p class="admin-hint">Dòng để trống cả bốn số đo sẽ được bỏ qua. Số lẻ được làm tròn lên.</p>
+              <p class="admin-hint" data-packaging-preview aria-live="polite"></p>
+            </details>
+            <div class="admin-toolbar">
+              <label class="admin-search">
+                <span class="sr-only">Tìm sản phẩm cần đóng gói</span>
+                <svg aria-hidden="true"><use href="#i-search" /></svg>
+                <input type="search" placeholder="Tìm theo tên sản phẩm…" data-packaging-search autocomplete="off" />
+              </label>
+            </div>
+            <div class="admin-chips" role="group" aria-label="Lọc theo số đo" data-packaging-chips>
+              <button type="button" class="is-active" data-filter="" aria-pressed="true">Tất cả</button>
+              <button type="button" data-filter="missing" aria-pressed="false">Còn thiếu số đo</button>
+              <button type="button" data-filter="ready" aria-pressed="false">Đã đủ</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--single-line">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th class="is-num">Cân nặng</th>
+                    <th class="is-num">Dài × Rộng × Cao</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-packaging-rows></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
+
+    <!-- HỘP THOẠI: CHI TIẾT ĐƠN -->
+    <dialog class="admin-dialog admin-dialog--wide" id="order-dialog" aria-labelledby="order-dialog-title">
+      <div class="admin-dialog__header">
+        <h2 id="order-dialog-title" data-order-title>Chi tiết đơn</h2>
+        <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="admin-dialog__body" data-admin-order-detail></div>
+    </dialog>
+
+    <!-- HỘP THOẠI: SẢN PHẨM -->
+    <dialog class="admin-dialog admin-dialog--wide" id="product-dialog" aria-labelledby="product-dialog-title">
+      <form class="admin-form" data-product-form>
+        <div class="admin-dialog__header">
+          <h2 id="product-dialog-title" data-product-form-title>Thêm sản phẩm</h2>
+          <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="admin-dialog__body">
+          <p class="commerce-message commerce-message--error" data-form-message role="alert" tabindex="-1" hidden></p>
+          <input type="hidden" name="id" />
+          <div class="admin-product-layout">
+            <div class="admin-product-layout__main">
+              <fieldset class="admin-fieldset">
+                <legend>Thông tin cơ bản</legend>
+                <div class="commerce-field">
+                  <label for="p-name">Tên sản phẩm <abbr title="bắt buộc">*</abbr></label>
+                  <input id="p-name" autofocus name="name" required maxlength="200" placeholder="VD: Bộ xếp hình gỗ 100 chi tiết" />
+                </div>
+                <div class="commerce-field">
+                  <label for="p-slug">Đường dẫn (slug) <abbr title="bắt buộc">*</abbr></label>
+                  <input id="p-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="p-slug-hint" />
+                  <small class="admin-hint" id="p-slug-hint">Tự tạo từ tên sản phẩm. Chỉ chữ thường không dấu, số và dấu gạch ngang.</small>
+                </div>
+                <div class="admin-form__row">
+                  <div class="commerce-field">
+                    <label for="p-category">Danh mục <abbr title="bắt buộc">*</abbr></label>
+                    <select id="p-category" name="categoryId" required></select>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="p-group">Nhóm / Bộ sưu tập</label>
+                    <input id="p-group" name="group" list="product-group-list" placeholder="Chọn hoặc gõ tên nhóm mới" autocomplete="off" />
+                    <datalist id="product-group-list"></datalist>
+                  </div>
+                </div>
+                <div class="commerce-field">
+                  <label for="p-summary">Mô tả ngắn</label>
+                  <textarea id="p-summary" name="summary" rows="3" maxlength="2000" placeholder="Một vài câu giới thiệu hiển thị trên trang sản phẩm"></textarea>
+                </div>
+              </fieldset>
+
+              <fieldset class="admin-fieldset">
+                <legend>Giá &amp; tồn kho</legend>
+                <div class="admin-form__row">
+                  <div class="commerce-field">
+                    <label for="p-price">Giá bán <abbr title="bắt buộc">*</abbr></label>
+                    <div class="admin-input-unit"><input id="p-price" name="price" type="number" min="1" required inputmode="numeric" /><span>đ</span></div>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="p-original-price">Giá gốc</label>
+                    <div class="admin-input-unit"><input id="p-original-price" name="originalPrice" type="number" min="1" inputmode="numeric" placeholder="Nếu đang giảm" /><span>đ</span></div>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="p-stock">Tồn kho <abbr title="bắt buộc">*</abbr></label>
+                    <div class="admin-input-unit"><input id="p-stock" name="stock" type="number" min="0" required inputmode="numeric" /><span>cái</span></div>
+                  </div>
+                </div>
+                <p class="admin-hint" data-price-hint aria-live="polite"></p>
+              </fieldset>
+
+              <details class="admin-fieldset admin-fieldset--details" data-dimension-details>
+                <summary>Kích thước &amp; khối lượng đóng gói <abbr title="bắt buộc">*</abbr> <span class="admin-hint" data-dimension-summary></span></summary>
+                <p class="admin-hint">Đo cả hộp đã đóng gói (không phải riêng món đồ). GHN tính phí ship theo số này.</p>
+                <div class="admin-form__row">
+                  <div class="commerce-field">
+                    <label for="p-weight">Khối lượng <abbr title="bắt buộc">*</abbr></label>
+                    <div class="admin-input-unit"><input id="p-weight" name="weight" type="number" min="1" max="100000" required inputmode="numeric" placeholder="VD: 450" /><span>g</span></div>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="p-length">Dài <abbr title="bắt buộc">*</abbr></label>
+                    <div class="admin-input-unit"><input id="p-length" name="length" type="number" min="1" max="200" required inputmode="numeric" /><span>cm</span></div>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="p-width">Rộng <abbr title="bắt buộc">*</abbr></label>
+                    <div class="admin-input-unit"><input id="p-width" name="width" type="number" min="1" max="200" required inputmode="numeric" /><span>cm</span></div>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="p-height">Cao <abbr title="bắt buộc">*</abbr></label>
+                    <div class="admin-input-unit"><input id="p-height" name="height" type="number" min="1" max="200" required inputmode="numeric" /><span>cm</span></div>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="admin-product-layout__side">
+              <fieldset class="admin-fieldset">
+                <legend>Hình ảnh</legend>
+                <p class="admin-hint">Ảnh đầu tiên là ảnh chính. Bấm <strong>Chọn ảnh</strong> để lấy từ thư viện hoặc tải ảnh mới từ máy.</p>
+                <div class="admin-gallery" data-product-gallery></div>
+                <button type="button" class="c-btn c-btn--ghost c-btn--wide" data-pick-images><svg aria-hidden="true"><use href="#i-image" /></svg>Chọn ảnh</button>
+              </fieldset>
+              <fieldset class="admin-fieldset">
+                <legend>Hiển thị</legend>
+                <label class="admin-switch">
+                  <input type="checkbox" name="isActive" checked />
+                  <span class="admin-switch__track" aria-hidden="true"></span>
+                  <span>Đang bán trên cửa hàng</span>
+                </label>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+        <div class="admin-dialog__footer">
+          <button class="c-btn c-btn--danger admin-footer-start" type="button" data-delete-product hidden><svg aria-hidden="true"><use href="#i-trash" /></svg>Xóa sản phẩm</button>
+          <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
+          <button class="c-btn c-btn--primary" type="submit"><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu sản phẩm</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- HỘP THOẠI: THƯ VIỆN ẢNH -->
+    <dialog class="admin-dialog admin-dialog--wide admin-media" id="media-dialog" aria-labelledby="media-dialog-title">
+      <div class="admin-dialog__header">
+        <h2 id="media-dialog-title">Thư viện ảnh</h2>
+        <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="admin-dialog__body">
+        <div class="admin-toolbar">
+          <label class="admin-search">
+            <span class="sr-only">Tìm ảnh</span>
+            <svg aria-hidden="true"><use href="#i-search" /></svg>
+            <input type="search" placeholder="Tìm theo tên file…" data-media-search autocomplete="off" />
+          </label>
+          <label class="admin-select">
+            <span class="sr-only">Thư mục</span>
+            <select data-media-folder><option value="">Tất cả thư mục</option></select>
+          </label>
+          <label class="c-btn c-btn--primary admin-upload-btn">
+            <svg aria-hidden="true"><use href="#i-upload" /></svg>Tải ảnh lên
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-media-file class="sr-only" />
+          </label>
+        </div>
+        <div class="admin-dropzone" data-media-dropzone>
+          <svg aria-hidden="true"><use href="#i-upload" /></svg>
+          <span>Kéo &amp; thả ảnh vào đây để tải lên (PNG, JPG, WEBP, GIF — tối đa 5 MB)</span>
+        </div>
+        <p class="admin-hint" data-media-status aria-live="polite"></p>
+        <div class="admin-media__grid" data-media-grid role="listbox" aria-label="Danh sách ảnh" aria-multiselectable="true"></div>
+      </div>
+      <div class="admin-dialog__footer">
+        <span class="admin-hint" data-media-count>Chưa chọn ảnh nào</span>
+        <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
+        <button class="c-btn c-btn--primary" type="button" data-media-confirm disabled><svg aria-hidden="true"><use href="#i-check" /></svg>Dùng ảnh đã chọn</button>
+      </div>
+    </dialog>
+
+    <!-- HỘP THOẠI: DANH MỤC -->
+    <dialog class="admin-dialog" id="category-dialog" aria-labelledby="category-dialog-title">
+      <form class="admin-form" data-category-form>
+        <div class="admin-dialog__header">
+          <h2 id="category-dialog-title" data-category-form-title>Thêm danh mục</h2>
+          <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="admin-dialog__body">
+          <p class="commerce-message commerce-message--error" data-form-message role="alert" tabindex="-1" hidden></p>
+          <input type="hidden" name="id" />
+          <div class="commerce-field">
+            <label for="c-name">Tên danh mục <abbr title="bắt buộc">*</abbr></label>
+            <input id="c-name" autofocus name="name" required maxlength="100" placeholder="VD: Đồ chơi gỗ" />
+          </div>
+          <div class="commerce-field">
+            <label for="c-slug">Đường dẫn (slug) <abbr title="bắt buộc">*</abbr></label>
+            <input id="c-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+            <small class="admin-hint">Tự tạo từ tên danh mục.</small>
+          </div>
+        </div>
+        <div class="admin-dialog__footer">
+          <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
+          <button class="c-btn c-btn--primary" type="submit"><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu danh mục</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- HỘP THOẠI: VOUCHER -->
+    <dialog class="admin-dialog" id="voucher-dialog" aria-labelledby="voucher-dialog-title">
+      <form class="admin-form" data-voucher-form>
+        <div class="admin-dialog__header">
+          <h2 id="voucher-dialog-title" data-voucher-form-title>Thêm voucher</h2>
+          <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="admin-dialog__body">
+          <p class="commerce-message commerce-message--error" data-form-message role="alert" tabindex="-1" hidden></p>
+          <input type="hidden" name="id" />
+          <div class="commerce-field">
+            <label for="v-code">Mã voucher <abbr title="bắt buộc">*</abbr></label>
+            <div class="admin-input-action">
+              <input id="v-code" autofocus name="code" required maxlength="40" class="admin-code-input" placeholder="VD: WONDER10" autocomplete="off" />
+              <button type="button" class="c-btn c-btn--ghost" data-random-code><svg aria-hidden="true"><use href="#i-shuffle" /></svg>Tạo mã</button>
+            </div>
+            <small class="admin-hint">Tự chuyển thành chữ in hoa, không dấu cách.</small>
+          </div>
+          <div class="admin-form__row">
+            <div class="commerce-field">
+              <span class="admin-label" id="v-type-label">Loại giảm</span>
+              <div class="admin-segmented" role="radiogroup" aria-labelledby="v-type-label">
+                <label><input type="radio" name="discountType" value="PERCENT" checked /><span>Phần trăm (%)</span></label>
+                <label><input type="radio" name="discountType" value="FIXED" /><span>Số tiền (đ)</span></label>
+              </div>
+            </div>
+            <div class="commerce-field">
+              <label for="v-value">Giá trị giảm <abbr title="bắt buộc">*</abbr></label>
+              <div class="admin-input-unit"><input id="v-value" name="discountValue" type="number" min="1" required inputmode="numeric" /><span data-discount-unit>%</span></div>
+            </div>
+          </div>
+          <div class="admin-form__row">
+            <div class="commerce-field">
+              <label for="v-min">Đơn tối thiểu</label>
+              <div class="admin-input-unit"><input id="v-min" name="minOrderAmount" type="number" min="0" value="0" inputmode="numeric" /><span>đ</span></div>
+            </div>
+            <div class="commerce-field" data-max-discount-field>
+              <label for="v-max">Giảm tối đa</label>
+              <div class="admin-input-unit"><input id="v-max" name="maxDiscountAmount" type="number" min="1" placeholder="Không giới hạn" inputmode="numeric" /><span>đ</span></div>
+            </div>
+          </div>
+          <div class="admin-form__row">
+            <div class="commerce-field">
+              <label for="v-limit">Tổng lượt dùng</label>
+              <input id="v-limit" name="usageLimit" type="number" min="1" placeholder="Không giới hạn" inputmode="numeric" />
+            </div>
+            <div class="commerce-field">
+              <label for="v-per-user">Lượt / khách</label>
+              <input id="v-per-user" name="perUserLimit" type="number" min="1" value="1" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="admin-form__row">
+            <div class="commerce-field">
+              <label for="v-start">Bắt đầu <abbr title="bắt buộc">*</abbr></label>
+              <input id="v-start" name="startsAt" type="datetime-local" required />
+            </div>
+            <div class="commerce-field">
+              <label for="v-end">Kết thúc <abbr title="bắt buộc">*</abbr></label>
+              <input id="v-end" name="endsAt" type="datetime-local" required />
+            </div>
+          </div>
+          <div class="admin-quick" role="group" aria-label="Chọn nhanh thời hạn">
+            <span class="admin-hint">Thời hạn nhanh:</span>
+            <button type="button" data-voucher-days="7">7 ngày</button>
+            <button type="button" data-voucher-days="30">30 ngày</button>
+            <button type="button" data-voucher-days="90">90 ngày</button>
+          </div>
+          <p class="admin-hint" data-voucher-preview aria-live="polite"></p>
+        </div>
+        <div class="admin-dialog__footer">
+          <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
+          <button class="c-btn c-btn--primary" type="submit"><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu voucher</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- HỘP THOẠI: XÁC NHẬN -->
+    <dialog class="admin-dialog admin-dialog--small" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+      <form method="dialog">
+        <div class="admin-dialog__body">
+          <h2 id="confirm-dialog-title" data-confirm-title>Xác nhận</h2>
+          <p id="confirm-dialog-text" data-confirm-text></p>
+        </div>
+        <div class="admin-dialog__footer">
+          <button class="c-btn c-btn--ghost" value="cancel">Quay lại</button>
+          <button class="c-btn c-btn--primary" value="ok" data-confirm-ok>Đồng ý</button>
+        </div>
+      </form>
+    </dialog>
 
     <footer class="footer">
       <div class="container">
         <div class="footer__bottom">
           <div>© <span id="year"></span> WonderLab — Khu vực quản trị</div>
           <div class="footer__links">
-            <a href="admin-packaging.html">Quy cách đóng gói</a>
             <a href="index.html">Về cửa hàng</a>
           </div>
         </div>
@@ -399,7 +640,8 @@
 
     <script src="js/api.js"></script>
     <script src="js/ui.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/main.js"></script>
     <script src="js/admin.js"></script>
+    <script type="module" src="js/admin-packaging.js"></script>
   </body>
 </html>

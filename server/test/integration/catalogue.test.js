@@ -22,6 +22,10 @@ test("PATCH only updates supplied fields and never reapplies creation defaults",
         price: 100000,
         stock: 5,
         categoryId: category.id,
+        weight: 500,
+        length: 20,
+        width: 15,
+        height: 8,
       },
       admin,
     )
@@ -78,6 +82,10 @@ test("catalogue reads from DB; Admin CRUD and reviews enforce permissions", asyn
       categoryId: category.id,
       price: 150000,
       stock: 5,
+      weight: 500,
+      length: 20,
+      width: 15,
+      height: 8,
     },
     admin,
   );
@@ -124,4 +132,19 @@ test("catalogue reads from DB; Admin CRUD and reviews enforce permissions", asyn
     404,
   );
   await pool.query("DELETE FROM products WHERE id=?", [created.body.data.id]);
+});
+
+test("products cannot be created or left without packed shipping measurements", async () => {
+  const admin = await ctx.user("ADMIN");
+  const category = (await ctx.request("/categories")).body.data[0];
+  const base = { slug: "measure-" + Date.now(), name: "Đồ chơi đo đạc", categoryId: category.id, price: 120000, stock: 2 };
+  assert.equal((await ctx.request("/admin/products", "POST", base, admin)).status, 422);
+  const created = await ctx.request("/admin/products", "POST", { ...base, weight: 400, length: 20, width: 15, height: 6 }, admin);
+  assert.equal(created.status, 201);
+  const id = created.body.data.id;
+  assert.equal((await ctx.request("/admin/products/" + id, "PATCH", { weight: null }, admin)).status, 422);
+  assert.equal((await ctx.request("/admin/products/" + id, "PATCH", { height: 0 }, admin)).status, 422);
+  const kept = (await ctx.request("/admin/products/" + id, "GET", undefined, admin)).body.data;
+  assert.deepEqual([kept.weight, kept.length, kept.width, kept.height], [400, 20, 15, 6]);
+  await ctx.pool.query("DELETE FROM products WHERE id=?", [id]);
 });

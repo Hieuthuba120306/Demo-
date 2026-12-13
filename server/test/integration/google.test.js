@@ -295,3 +295,22 @@ test("existing password accounts link only when Google is authoritative for the 
     "/account.html?google=link_required#login",
   );
 });
+
+test("Google Admin sign-in opens dashboard without requiring a shopping profile", async () => {
+  const email = `admin-google-${crypto.randomUUID()}@gmail.com`;
+  const user = (await insertReturning(pool, "users", "email,name,role", "?,?,'ADMIN'", [email, "Admin Google"], "id")).rows[0];
+  try {
+    const { location, flowCookie } = await start("/orders.html");
+    nextClaims = claimsFor(location, { sub: "admin-" + crypto.randomUUID(), email });
+    const response = await callback({ code: "admin-code", state: location.searchParams.get("state") }, flowCookie);
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get("location"), "/admin.html");
+    const session = cookieOf(response, "wonderlab_session");
+    assert.ok(session);
+    const me = await (await fetch(base + "/api/v1/auth/me", { headers: { Cookie: session } })).json();
+    assert.equal(me.data.user.role, "ADMIN");
+    assert.equal(me.data.user.profileComplete, false);
+  } finally {
+    await pool.query("DELETE FROM users WHERE id=?", [user.id]);
+  }
+});
