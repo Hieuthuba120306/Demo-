@@ -6,8 +6,6 @@ import { readFile } from "node:fs/promises";
 import { createTestPool } from "../test-db.js";
 import { migrate } from "../../scripts/migrate.js";
 import { transaction, insertReturning } from "../../src/db.js";
-import { importSnapshot } from "../../scripts/import-postgres.js";
-import { transferTables } from "../../scripts/transfer-schema.js";
 const pool = createTestPool();
 before(() => migrate(pool));
 after(() => pool.end());
@@ -152,30 +150,7 @@ test("migration resumes recorded statements, serializes runners and refuses chec
   }
 });
 
-test("data import rejects incomplete input and refuses a populated destination without deleting data", async () => {
-  await assert.rejects(
-    importSnapshot(pool, {
-      formatVersion: 1,
-      source: "postgresql",
-      tables: {},
-    }),
-    /incomplete/,
-  );
-  const snapshot = {
-    formatVersion: 1,
-    source: "postgresql",
-    tables: Object.fromEntries(transferTables.map((table) => [table, []])),
-  };
-  const before = (await pool.query("SELECT count(*) AS count FROM products"))
-    .rows[0].count;
-  await assert.rejects(importSnapshot(pool, snapshot), /not empty/);
-  assert.equal(
-    (await pool.query("SELECT count(*) AS count FROM products")).rows[0].count,
-    before,
-  );
-});
-
-test("idempotency keys remain case sensitive after moving from PostgreSQL", async () => {
+test("idempotency keys are case sensitive", async () => {
   const rollback = new Error("rollback case fixture");
   await assert.rejects(
     transaction(pool, async (client) => {

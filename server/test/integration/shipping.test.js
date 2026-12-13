@@ -221,7 +221,7 @@ test("carrier dispatch is claimed before network; retries cannot create a second
   );
 });
 test("unknown carrier creation outcome is retained and cannot be retried as new", async () => {
-  const order = await makeOrder("GHTK");
+  const order = await makeOrder("GHN");
   await ctx.pool.query("UPDATE orders SET status='CONFIRMED' WHERE id=?", [
     order.id,
   ]);
@@ -230,8 +230,8 @@ test("unknown carrier creation outcome is retained and cannot be retried as new"
   ]);
   failCreation = true;
   const beforeCalls = calls;
-  await assert.rejects(shipping.dispatch(order.id, { carrier: "GHTK" }));
-  await assert.rejects(shipping.dispatch(order.id, { carrier: "GHTK" }), {
+  await assert.rejects(shipping.dispatch(order.id, { carrier: "GHN" }));
+  await assert.rejects(shipping.dispatch(order.id, { carrier: "GHN" }), {
     code: "SHIPMENT_REQUIRES_REVIEW",
   });
   assert.equal(calls, beforeCalls + 1);

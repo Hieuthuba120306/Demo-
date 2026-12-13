@@ -1,5 +1,10 @@
 # Khó khăn trong quá trình bổ sung nền tảng TMĐT WONDERLAB
 
+> Nhật ký theo ngày, giữ nguyên để làm báo cáo quá trình. Một số mục đã được thay thế:
+> dự án chuyển từ PostgreSQL sang MySQL (công cụ chuyển dữ liệu đã gỡ sau khi hoàn tất),
+> chỉ còn giao hàng qua GHN (bỏ GHTK, Viettel Post và giao thủ công). Trạng thái hiện tại:
+> [verification.md](verification.md), [database-persistence.md](database-persistence.md).
+
 ## 2026-12-09 — Khảo sát ban đầu
 
 ### 1. Website chưa có backend hoặc database
@@ -207,5 +212,5 @@ Không coi mã tích hợp hoặc response mô phỏng là bằng chứng đã n
   giỏ, đơn hoặc thanh toán. Seed lặp giữ nguyên ID/giá/kho/nội dung đã nhập.
 - Giữ volume PostgreSQL cũ, chỉ dừng container sau khi website đã chạy MySQL. Source/config
   và snapshot cũ lưu riêng trong .local-backups/postgresql-before-mysql, gitignored;
-  không đưa dữ liệu/bí mật này vào báo cáo. Hướng dẫn ở docs/mysql-migration.md.
+  không đưa dữ liệu/bí mật này vào báo cáo. (Hướng dẫn và công cụ chuyển dữ liệu đã gỡ khỏi repo sau khi hoàn tất.)
 - Trạng thái: đã chuyển local thành công; nghiệm thu SePay/hãng thật vẫn chờ credential như mục 14.

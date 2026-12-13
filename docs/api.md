@@ -1,7 +1,9 @@
 # WONDERLAB API v1
 
 Base URL cùng origin website: `/api/v1`. Body JSON; ID là UUID, slug dùng cho URL sản phẩm.
-Các API Admin yêu cầu phiên Admin thực, không chỉ ẩn nút ở frontend.
+Các API Admin yêu cầu phiên Admin thực, không chỉ ẩn nút ở frontend. Ngược lại, tài khoản
+Admin không dùng được giỏ hàng, đơn hàng của khách và `/me/*`: các API này trả
+403 `ADMIN_CANNOT_SHOP`.
 
 ## Request/response và phiên
 
@@ -16,7 +18,7 @@ dùng camelCase, tiền là số nguyên VND. Lỗi:
 {"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ.","details":[{"field":"email","message":"..."}]},"requestId":"<uuid>"}
 ```
 
-400 JSON sai, 401 chưa đăng nhập/phiên hết hạn, 403 sai quyền/Origin/CSRF,
+400 JSON sai, 401 chưa đăng nhập/phiên hết hạn, 403 sai quyền/Origin/CSRF hoặc Admin gọi API mua sắm,
 404 không tìm thấy hoặc không sở hữu dữ liệu, 409 xung đột nghiệp vụ, 413 body quá lớn,
 422 validation/ràng buộc DB, 429 rate limit, 500 lỗi nội bộ, 502 lỗi hãng, 503 thiếu cấu hình/DB.
 Body giới hạn 64 KB. Không nhận role/userId/price/total tự khai khi đặt đơn.
@@ -37,6 +39,7 @@ Webhook SePay dùng xác thực riêng và response riêng của nhà cung cấp
 | GET | /health | Public | process còn chạy |
 | GET | /ready | Public | DB sẵn sàng |
 | GET | /shop | Public | phiên hiện tại, SePay enabled, hãng GHN và trạng thái cấu hình |
+| POST | /christmas-draw | Public + Origin | `{playId, box: 0–2}`; mở hộp quà Noel, cấp voucher XMAS một lần cho mỗi playId; gắn với tài khoản hoặc cookie nhận quà của khách |
 | POST | /auth/register | Public + Origin | lastName, firstName, email, phone (0/+84 + 9–10 số), password (12–128 ký tự), billingAddress {addressLine, ward, province, country (VN, US, GB, JP, KR, SG, TH, AU, FR, DE, CN, CA)}, acceptTerms: true; tạo user + địa chỉ BILLING trong một transaction; 201, chỉ CUSTOMER; 409 nếu email đã đăng ký |
 | POST | /auth/login | Public + Origin | email, password; 200, đặt cookie |
 | GET | /auth/me | Đã đăng nhập | user công khai và csrfToken |
@@ -59,15 +62,18 @@ Hạn mức API chung 3000 lần/IP/15 phút. Bộ đếm chia sẻ qua MySQL.
 
 ## Giỏ hàng, địa chỉ, voucher, đơn hàng
 
-| Method | Path | Input/hành vi (Customer đã đăng nhập) |
+Các API dưới đây cần Customer đã đăng nhập. `/cart*`, `/orders*` và `/me/*` từ chối tài khoản Admin.
+
+| Method | Path | Input/hành vi |
 |---|---|---|
 | GET | /cart | `{data:{items,subtotal}}`; mỗi item có productId, slug, name, price, quantity, stock, image, isActive, categoryActive |
 | PUT | /cart/items/:productId | `{quantity:1..99}` đặt số lượng tuyệt đối; trả giỏ mới |
 | DELETE | /cart/items/:productId | xóa dòng giỏ của phiên hiện tại; trả giỏ mới |
 | POST | /cart/merge | `{items:[{slug,quantity}]}` + Idempotency-Key; nhập giỏ khách một lần |
 | GET | /addresses | địa chỉ của người gọi |
-| POST | /addresses | recipientName, phone, addressLine, ward, province, carrierCodes tùy chọn |
+| POST | /addresses | recipientName, phone, addressLine, ward, province, countryCode (mặc định VN), carrierCodes tùy chọn |
 | PATCH | /addresses/:id | chỉ trường cung cấp; không cho đổi userId |
+| PUT | /addresses/:id/default | đặt địa chỉ giao hàng mặc định |
 | DELETE | /addresses/:id | 204; đơn cũ giữ bản chụp địa chỉ |
 | POST | /vouchers/preview | `{code}`; discount/subtotal hiện tại, chưa giữ lượt voucher |
 | GET | /shipping/locations/GHN | Danh mục tỉnh; thêm ?provinceId=... để lấy phường/xã |
@@ -83,7 +89,7 @@ Input tạo đơn:
 ```json
 {
   "addressId":"<uuid-cua-khach>",
-  "paymentMethod":"SEPAY",
+  "paymentMethod":"SEPAY hoặc COD",
   "shippingMethod":"GHN",
   "voucherCode":"SALE10"
 }
@@ -99,6 +105,18 @@ Gửi lại cùng key/body trả kết quả cũ; cùng key/body khác trả 409
 Tối đa 100 loại sản phẩm/giỏ, số lượng mỗi loại 1–99. Giá/tổng tiền/kho/voucher đều tính
 tại server trong transaction. Phí vận chuyển lấy từ báo giá GHN.
 
+## Dữ liệu cá nhân của khách (`/me`)
+
+| Method | Path | Input/hành vi |
+|---|---|---|
+| GET | /me/state | yêu thích, 12 sản phẩm xem gần đây, quà/voucher đã nhận, bản nháp đánh giá |
+| PUT / DELETE | /me/favorites/:slug | thêm/bỏ yêu thích |
+| POST | /me/recent/:slug | `{}`; ghi lượt xem |
+| POST | /me/import | `{favorites, recent, reviews}` từ trình duyệt; đánh giá thành bản nháp riêng tư |
+| POST | /me/gifts/claim | `{code?}`; gắn quà đã mở trên trình duyệt này (hoặc mã XMAS cụ thể) vào tài khoản |
+| PATCH | /me/review-drafts/:id | sửa bản nháp đánh giá |
+| POST | /me/review-drafts/:id/publish | `{}`; chỉ khi tài khoản có đơn đã giao chứa sản phẩm |
+
 Trạng thái đơn: PENDING_PAYMENT → CONFIRMED → PROCESSING → SHIPPED → DELIVERED.
 Đơn chưa thanh toán có thể CANCELLED hoặc EXPIRED. QR không còn trả sau khi đơn hết hạn/đã
 thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không tự hủy/hoàn tiền qua API Customer.
@@ -107,15 +125,22 @@ thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không
 
 | Method | Path | Input/hành vi |
 |---|---|---|
-| GET | /admin/customers | page, pageSize; không trả passwordHash |
+| GET | /admin/dashboard | số liệu tổng quan: đơn theo trạng thái, khách, sản phẩm, doanh thu (cả theo ngày), vận đơn, sản phẩm bán chạy |
+| GET | /admin/customers | page, pageSize; mỗi khách kèm phone, orderCount, totalSpent, lastOrderAt; không trả passwordHash |
+| GET | /admin/customers/:id | hồ sơ, cách đăng nhập, địa chỉ, 50 đơn gần nhất; 404 nếu không phải CUSTOMER |
 | PATCH | /admin/customers/:id | `{isActive}`; chỉ CUSTOMER, khóa thì xóa phiên, không tự thay role |
 | GET | /admin/categories | gồm cả danh mục đã ẩn |
 | POST | /admin/categories | slug, name, isActive tùy chọn |
 | PATCH | /admin/categories/:id | chỉ trường cung cấp |
 | GET | /admin/products | page, pageSize, q; gồm sản phẩm đã ẩn |
 | GET | /admin/products/:id | lấy sản phẩm theo UUID, gồm đã ẩn |
-| POST | /admin/products | slug, name, categoryId, price > 0, stock; các trường dưới đây tùy chọn |
+| POST | /admin/products | slug, name, categoryId, price > 0, stock, weight, length, width, height; các trường dưới đây |
 | PATCH | /admin/products/:id | cập nhật trường cung cấp; isActive=false để ẩn |
+| DELETE | /admin/products/:id | 204; 409 `PRODUCT_IN_USE` nếu sản phẩm đã có trong đơn hoặc đánh giá (khi đó dùng isActive=false) |
+| GET | /admin/media | ảnh có sẵn trong `assets/img` và `img` để chọn cho sản phẩm |
+| POST | /admin/media | body là bytes ảnh PNG/JPEG/GIF/WebP (tối đa 5 MB), header `X-File-Name`; lưu vào `assets/img/uploads/`, trả đường dẫn. SVG/loại khác → 415 |
+| GET | /admin/packaging | số đo đóng gói của mọi sản phẩm, đánh dấu sản phẩm còn thiếu |
+| POST | /admin/packaging | `{rows, apply}` từ CSV; `apply:false` chỉ kiểm tra, `true` lưu |
 | GET | /admin/orders | page, pageSize; toàn bộ đơn |
 | GET | /admin/orders/:id | chi tiết đơn bất kỳ |
 | PATCH | /admin/orders/:id/status | `{status:"PROCESSING"}` từ CONFIRMED; không tự gán PAID |
@@ -126,10 +151,11 @@ thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không
 | POST | /admin/orders/:id/shipment | `{carrier,trackingNumber?}`; chỉ đơn đã trả tiền, chưa gửi |
 | POST | /admin/orders/:id/shipment/sync | Đồng bộ GHN; cần đối soát UNKNOWN thì `{trackingNumber}` thật của hãng |
 
-Sản phẩm tùy chọn: summary, details, images (đường dẫn nội bộ), isActive,
-weight (gram), length/width/height (cm). `details` hỗ trợ age, material, parts, partsLabel,
+Sản phẩm bắt buộc có số đo đóng gói weight (gram), length/width/height (cm) để báo giá GHN;
+PATCH không xóa được các số đo này. Tùy chọn: summary, details, images (đường dẫn nội bộ), isActive. `details` hỗ trợ age, material, parts, partsLabel,
 brand, video, model, specs (cặp label/value), body (chuỗi hoặc `{h}`/`{ul}`), guide.
-Ảnh/URL thực thi/HTML input không được nhận; không có endpoint upload tùy ý.
+Không nhận URL ảnh bên ngoài, URL thực thi hay HTML. Ảnh mới chỉ vào qua `POST /admin/media`,
+server kiểm tra chữ ký file và tự đặt tên.
 
 Voucher: code, discountType PERCENT/FIXED, discountValue, startsAt/endsAt (ISO có offset),
 minOrderAmount mặc định 0; maxDiscountAmount, usageLimit, perUserLimit có thể null,

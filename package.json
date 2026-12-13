@@ -19,9 +19,7 @@
     "test": "node --test server/test/unit/*.test.js",
     "test:integration": "node --env-file=.env --test --test-concurrency=1 server/test/integration/*.test.js",
     "check": "node server/scripts/check.js",
-    "test:browser": "node --env-file=.env node_modules/@playwright/test/cli.js test",
-    "db:export:postgres": "node server/scripts/export-postgres.js",
-    "db:import:postgres": "node --env-file=.env server/scripts/import-postgres.js"
+    "test:browser": "node --env-file=.env node_modules/@playwright/test/cli.js test"
   },
   "dependencies": {
     "cookie": "^2.0.2",

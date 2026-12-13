@@ -1,10 +1,11 @@
 # Thiết kế MySQL và ERD — WONDERLAB V1
 
-Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng
-`server/db/migrations/001_initial.sql` và `002_binary_identifiers.sql`; toàn bộ schema mới tách khỏi PostgreSQL cũ.
+Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng 10 migration trong `server/db/migrations/`
+(001–010).
 
-Ảnh ERD xuất từ database: [SVG](database-erd.svg), [PNG](database-erd.png). Có 22 bảng,
-25 khóa ngoại; bảng schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
+ERD xuất từ database: [draw.io](database-erd.drawio) ([ảnh](database-erd-drawio-preview.png)),
+[SVG](database-erd.svg), [PNG](database-erd.png). Có 26 bảng, 34 khóa ngoại; bảng
+schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
 Phạm vi: `spec/capability-map.md`; hợp đồng chung: `spec/common.md`.
 
 ## Quy ước
@@ -49,6 +50,15 @@ erDiagram
     orders ||--o| voucher_redemptions : consumes
     payments o|--o{ payment_events : receives
     orders o|--o{ idempotency_keys : result
+    users ||--o{ user_favorites : likes
+    products ||--o{ user_favorites : liked_in
+    users ||--o{ user_recent_products : viewed
+    products ||--o{ user_recent_products : viewed_in
+    vouchers ||--o| gift_draws : awarded_by
+    users o|--o{ gift_draws : claims
+    users ||--o{ offline_review_drafts : drafts
+    products ||--o{ offline_review_drafts : drafted_for
+    reviews o|--o{ offline_review_drafts : published_as
 
     users {
         char36 id PK
@@ -203,6 +213,35 @@ erDiagram
         text comment
         varchar date_label
         datetime imported_at
+    }
+    user_favorites {
+        char36 user_id PK,FK
+        char36 product_id PK,FK
+        datetime created_at
+    }
+    user_recent_products {
+        char36 user_id PK,FK
+        char36 product_id PK,FK
+        datetime viewed_at
+    }
+    gift_draws {
+        char32 play_id PK
+        char36 voucher_id FK,UK
+        char36 user_id FK "NULL khi khách chưa đăng nhập"
+        char64 guest_token_hash
+        tinyint selected_box
+        datetime claimed_at
+    }
+    offline_review_drafts {
+        char36 id PK
+        char36 user_id FK
+        char36 product_id FK
+        char64 source_key
+        integer rating
+        varchar title
+        text comment
+        varchar status
+        char36 review_id FK
     }
     vouchers {
         char36 id PK

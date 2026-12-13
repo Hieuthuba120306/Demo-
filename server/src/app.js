@@ -150,7 +150,7 @@ export function createApp(pool, config, options = {}) {
   app.get("/vue-demo/src/model-map.js", (_req, res) =>
     res.sendFile(path.join(root, "vue-demo/src/model-map.js")),
   );
-  for (const folder of ["assets", "css", "img", "js", "ASSET 3D optimized"])
+  for (const folder of ["assets", "css", "img", "js"])
     app.use(
       "/" + folder,
       express.static(path.join(root, folder), {

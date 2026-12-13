@@ -351,3 +351,25 @@ test("Packaging lives inside Admin and missing measurements are entered from the
     await pool.query("DELETE FROM products WHERE slug=?", [productSlug]);
   }
 });
+
+test("Admin shipment buttons call shipment endpoints that exist", async ({ page }) => {
+  await login(page, "ADMIN");
+  await expect(page.locator(".admin-stat")).toHaveCount(5);
+  const missingOrder = crypto.randomUUID();
+  const results = await page.evaluate(async (id) => {
+    const send = async (path) => {
+      const response = await fetch("/api/v1" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": window.WonderlabAPI.csrfToken },
+        body: JSON.stringify(path.endsWith("/sync") ? {} : { carrier: "GHN" }),
+      });
+      return { status: response.status, message: (await response.json()).error?.message };
+    };
+    return [await send(`/admin/orders/${id}/shipment`), await send(`/admin/orders/${id}/shipment/sync`)];
+  }, missingOrder);
+  for (const result of results) {
+    // The route exists and looked for the order; an unknown route answers "API không tồn tại."
+    expect(result.status).toBe(404);
+    expect(result.message).not.toBe("API không tồn tại.");
+  }
+});

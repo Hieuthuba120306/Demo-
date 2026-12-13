@@ -6,14 +6,16 @@
 - [x] Catalogue, Admin API và review.
 - [x] Giỏ, địa chỉ, voucher và checkout có concurrency tests.
 - [x] SePay VietQR, webhook và kiểm thử tiền sai/gửi lặp/đến muộn.
-- [x] Vận chuyển thủ công và hãng được chọn.
+- [x] Vận chuyển qua GHN.
+- [x] Trang quản trị: sản phẩm & nhóm, danh mục, đơn hàng, voucher, khách hàng, đóng gói.
+- [x] Lưu yêu thích, lịch sử xem, quà tặng, bản nháp đánh giá theo tài khoản (migration 010).
 - [x] Frontend và kiểm thử browser.
 - [x] Tài liệu, khó khăn, rà soát và báo cáo giới hạn thực tế.
 
 ## Nghiệm thu ngoài hệ thống — cần thông tin người dùng
 
 - [ ] Nhập cấu hình SePay/ngân hàng và URL HTTPS public; chạy Test mode nhà cung cấp.
-- [ ] Nhập credential, thông tin kho và dịch vụ của GHN/GHTK/Viettel Post; kiểm thử sandbox từng hãng.
+- [ ] Nhập credential, thông tin kho và dịch vụ GHN; kiểm thử sandbox.
 - [ ] Nhập cân nặng/kích thước thực tế sản phẩm trước khi mở phí tự động.
 - [ ] Kiểm chứng giao dịch/vận đơn live theo môi trường và tài khoản người dùng chọn.
 
