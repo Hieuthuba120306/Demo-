@@ -23,6 +23,7 @@ import { ensureGiftReceipt } from "./gift-ownership.js";
 import { customerDataRoutes } from "./customer-data.js";
 import { packagingRoutes } from "./packaging.js";
 import { adminDashboardRoutes } from "./admin-dashboard.js";
+import { adminMediaRoutes } from "./admin-media.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const pages = [
   "index.html",
@@ -131,6 +132,7 @@ export function createApp(pool, config, options = {}) {
   app.use("/api/v1/admin", requireAdmin);
   app.use("/api/v1/admin", customerAdminRoutes(pool));
   app.use("/api/v1/admin/packaging", packagingRoutes(pool));
+  app.use("/api/v1/admin/media", adminMediaRoutes(options.mediaRoot ?? root));
   app.use("/api/v1", adminDashboardRoutes(pool));
   app.use("/api/v1", catalogueRoutes(pool));
   app.use("/api/v1", shippingRoutes(pool, config, carriers, shipping));

@@ -67,6 +67,7 @@ services:
       - "127.0.0.1:${PORT:-4180}:4180"
     volumes:
       - wonderlab-runtime:/run/wonderlab:ro
+      - wonderlab-uploads:/app/assets/img/uploads
     healthcheck:
       test:
         [
@@ -83,5 +84,6 @@ services:
 
 volumes:
   wonderlab-mysql-data:
+  wonderlab-uploads:
   wonderlab-runtime:
   wonderlab-mysql-root:

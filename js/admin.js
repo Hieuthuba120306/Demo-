@@ -7,438 +7,864 @@
     throw new Error(api.connectionError || "Không kết nối được cửa hàng.");
   if (!ui.requireAdmin()) return;
 
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const FALLBACK_IMAGE = "assets/img/logo-wonderlab.png";
+  const SAFE_IMAGE = /^(?:assets|img)\/[a-zA-Z0-9_./ -]+$/;
+  const MAX_IMAGES = 20;
+  const MAX_UPLOAD = 5 * 1024 * 1024;
+
   let cachedProducts = [];
   let cachedCategories = [];
   let cachedVouchers = [];
   let cachedCustomers = [];
 
-  const orderStatusLabels = {
-    PENDING_PAYMENT: "Chờ thanh toán",
-    CONFIRMED: "Đã xác nhận",
-    PROCESSING: "Đang chuẩn bị",
-    SHIPPED: "Đang giao",
-    DELIVERED: "Đã giao",
-    CANCELLED: "Đã hủy",
-    EXPIRED: "Hết hạn",
-  };
+  /* ---------- small DOM helpers ---------- */
+  function h(tag, props, ...children) {
+    const el = document.createElement(tag);
+    for (const [key, value] of Object.entries(props || {})) {
+      if (value === undefined || value === null || value === false) continue;
+      if (key === "class") el.className = value;
+      else if (key === "dataset") Object.assign(el.dataset, value);
+      else if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
+      else if (key in el && typeof value !== "string") el[key] = value;
+      else el.setAttribute(key, value === true ? "" : value);
+    }
+    for (const child of children.flat()) {
+      if (child === undefined || child === null || child === false) continue;
+      el.append(child instanceof Node ? child : String(child));
+    }
+    return el;
+  }
 
-  function toLocalInput(iso) {
-    if (!iso) return "";
-    const d = new Date(iso);
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const use = document.createElementNS(svg.namespaceURI, "use");
+    use.setAttribute("href", "#i-" + name);
+    svg.append(use);
+    return svg;
+  }
+
+  /** Button with an icon and a visible text label (the label is its accessible name). */
+  function button(label, iconName, variant = "ghost", onClick) {
+    const el = h(
+      "button",
+      { type: "button", class: `c-btn c-btn--${variant} c-btn--sm` },
+      iconName ? icon(iconName) : null,
+      label,
+    );
+    if (onClick) el.addEventListener("click", () => run(onClick, el));
+    return el;
+  }
+
+  function badge(text, tone) {
+    return h("span", { class: "admin-badge", dataset: tone ? { tone } : undefined }, text);
+  }
+
+  function emptyRow(tbody, colSpan, text) {
+    tbody.replaceChildren(
+      h("tr", {}, h("td", { colSpan, class: "admin-empty" }, text)),
+    );
+  }
+
+  function thumb(src) {
+    const img = h("img", {
+      class: "admin-thumb",
+      src: SAFE_IMAGE.test(src || "") ? src : FALLBACK_IMAGE,
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+    });
+    img.addEventListener("error", () => { if (!img.src.endsWith(FALLBACK_IMAGE)) img.src = FALLBACK_IMAGE; }, { once: true });
+    return img;
+  }
+
+  function slugify(text) {
+    return String(text || "")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[đĐ]/g, "d")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 120);
+  }
+
+  function debounce(fn, wait = 300) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), wait);
+    };
+  }
+
+  let messageTimer;
+  function notify(text, isError) {
+    clearTimeout(messageTimer);
+    ui.message(text, isError);
+    if (!isError)
+      messageTimer = setTimeout(() => {
+        const box = $("[data-page-message]");
+        if (box.textContent === text) box.hidden = true;
+      }, 4000);
+  }
+
+  /** Runs an async action, disabling the trigger and reporting failures. */
+  async function run(fn, trigger) {
+    if (trigger) trigger.disabled = true;
+    try {
+      await fn();
+    } catch (error) {
+      notify(error.message, true);
+    } finally {
+      if (trigger && trigger.isConnected) trigger.disabled = false;
+    }
+  }
+
+  function parseAddress(value) {
+    if (!value) return {};
+    if (typeof value !== "string") return value;
+    try {
+      return JSON.parse(value);
+    } catch {
+      return {};
+    }
+  }
+
+  function toLocalInput(value) {
+    if (!value) return "";
+    const d = new Date(value);
     if (Number.isNaN(d.getTime())) return "";
     const pad = (n) => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  function showTab(name) {
-    document
-      .querySelectorAll("[data-admin-tabs] button")
-      .forEach((b) => b.classList.toggle("is-active", b.dataset.tab === name));
-    document
-      .querySelectorAll("[data-panel]")
-      .forEach((p) => p.classList.toggle("is-active", p.dataset.panel === name));
-  }
-  document
-    .querySelector("[data-admin-tabs]")
-    .addEventListener("click", (e) => {
-      if (e.target.dataset.tab) showTab(e.target.dataset.tab);
-    });
+  const shortDate = (value) => {
+    const d = new Date(value);
+    return value && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("vi-VN") : "—";
+  };
 
-  // 1. DASHBOARD
+  /* ---------- dialogs ---------- */
+  function openEditor(kind) {
+    const dialog = document.getElementById(kind + "-dialog");
+    const message = dialog.querySelector("[data-form-message]");
+    if (message) message.hidden = true;
+    dialog.showModal();
+  }
+
+  $$("[data-close-dialog], [data-cancel-dialog]").forEach((el) =>
+    el.addEventListener("click", () => el.closest("dialog").close()),
+  );
+
+  function editorSubmit(save) {
+    return async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const submit = form.querySelector('[type="submit"]');
+      const message = form.querySelector("[data-form-message]");
+      submit.disabled = true;
+      message.hidden = true;
+      try {
+        await save(form.elements);
+      } catch (error) {
+        if (form.closest("dialog").open) {
+          message.textContent = error.message;
+          message.hidden = false;
+          message.focus();
+        } else notify(error.message, true);
+      } finally {
+        submit.disabled = false;
+      }
+    };
+  }
+
+  const confirmDialog = $("#confirm-dialog");
+  function confirmAction(title, text, okLabel = "Đồng ý", danger = false) {
+    $("[data-confirm-title]", confirmDialog).textContent = title;
+    $("[data-confirm-text]", confirmDialog).textContent = text;
+    const ok = $("[data-confirm-ok]", confirmDialog);
+    ok.textContent = okLabel;
+    ok.className = "c-btn " + (danger ? "c-btn--danger" : "c-btn--primary");
+    confirmDialog.returnValue = "";
+    confirmDialog.showModal();
+    return new Promise((resolve) =>
+      confirmDialog.addEventListener("close", () => resolve(confirmDialog.returnValue === "ok"), { once: true }),
+    );
+  }
+
+  /* ---------- tabs ---------- */
+  const tabs = ["overview", "orders", "products", "categories", "vouchers", "customers", "packaging"];
+  function showTab(name, focusPanel) {
+    if (!tabs.includes(name)) name = "overview";
+    $$("[data-admin-tabs] button").forEach((b) => {
+      const active = b.dataset.tab === name;
+      b.classList.toggle("is-active", active);
+      if (active) {
+        b.setAttribute("aria-current", "page");
+        b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+      else b.removeAttribute("aria-current");
+    });
+    $$("[data-panel]").forEach((p) => p.classList.toggle("is-active", p.dataset.panel === name));
+    if (focusPanel) $(`[data-panel="${name}"] h1`).scrollIntoView({ block: "nearest" });
+  }
+  $("[data-admin-tabs]").addEventListener("click", (e) => {
+    const tab = e.target.closest("button[data-tab]");
+    if (!tab) return;
+    showTab(tab.dataset.tab);
+    history.replaceState(null, "", "#" + tab.dataset.tab);
+  });
+  if (location.hash) showTab(location.hash.slice(1));
+
+  /* ---------- status vocab ---------- */
+  const orderStatus = {
+    PENDING_PAYMENT: ["Chờ thanh toán", "warn"],
+    CONFIRMED: ["Đã xác nhận", "info"],
+    PROCESSING: ["Đang chuẩn bị", "info"],
+    SHIPPED: ["Đang giao", "info"],
+    DELIVERED: ["Đã giao", "ok"],
+    CANCELLED: ["Đã hủy", "danger"],
+    EXPIRED: ["Hết hạn", "neutral"],
+  };
+  const paymentTone = { PAID: "ok", PENDING: "warn", NEEDS_REVIEW: "danger", REFUNDED: "neutral", FAILED: "danger", EXPIRED: "neutral" };
+  const orderBadge = (status) => badge(orderStatus[status]?.[0] || status, orderStatus[status]?.[1]);
+
+  /* ================= 1. DASHBOARD ================= */
+  function bar(label, value, ratio, tone) {
+    const fill = h("div", { class: "admin-bar__fill" });
+    fill.style.width = Math.max(3, Math.round(ratio * 100)) + "%";
+    return h(
+      "div",
+      { class: "admin-bar", dataset: tone ? { tone } : undefined },
+      h("span", {}, label),
+      h("div", { class: "admin-bar__track" }, fill),
+      h("strong", {}, value),
+    );
+  }
+
+  function listItems(box, items, emptyText) {
+    box.replaceChildren(
+      ...(items.length
+        ? items.map(([name, meta]) => h("li", {}, h("span", {}, name), h("span", {}, meta)))
+        : [h("li", { class: "admin-empty" }, emptyText)]),
+    );
+  }
+
   async function loadDashboard() {
     const d = (await api.request("/admin/dashboard")).data;
-    const stats = document.querySelector("[data-dashboard-stats]");
-    stats.textContent = "";
-    [
-      ["Doanh thu đã thanh toán", ui.money(d.revenue.total)],
-      ["Tổng đơn hàng", String(d.orders.total)],
-      ["Sản phẩm chờ giao", `${d.pendingDelivery?.totalItems ?? 0} sp (${d.pendingDelivery?.totalOrders ?? 0} đơn)`],
-      ["Khách hàng", String(d.customers.total)],
-      ["Sản phẩm hết hàng", String(d.products.outOfStock || 0)],
-    ].forEach(([label, value]) => {
-      const card = ui.el("div", undefined, "admin-stat");
-      card.append(ui.el("span", label), ui.el("strong", value));
-      stats.appendChild(card);
-    });
-
-    const chart = document.querySelector("[data-daily-chart]");
-    chart.textContent = "";
-    const max = Math.max(
-      1,
-      ...d.dailyRevenue.map((r) => Number(r.revenue)),
-    );
-    if (!d.dailyRevenue.length)
-      chart.appendChild(ui.el("p", "Chưa có giao dịch đã thanh toán trong 7 ngày."));
-    d.dailyRevenue.forEach((r) => {
-      const row = ui.el("div", undefined, "admin-bar"),
-        track = ui.el("div", undefined, "admin-bar__track"),
-        fill = ui.el("div", undefined, "admin-bar__fill");
-      fill.style.width =
-        Math.max(4, Math.round((Number(r.revenue) / max) * 100)) + "%";
-      track.appendChild(fill);
-      row.append(
-        ui.el("span", r.day.slice(5)),
-        track,
-        ui.el("strong", ui.money(r.revenue)),
-      );
-      chart.appendChild(row);
-    });
-
-    const statuses = document.querySelector("[data-status-chart]");
-    statuses.textContent = "";
-    if (!d.orderStatuses.length)
-      statuses.appendChild(ui.el("p", "Chưa có đơn hàng nào."));
-    d.orderStatuses.forEach((s) =>
-      statuses.appendChild(
-        ui.el("p", `${orderStatusLabels[s.status] || s.status}: ${s.count} đơn`),
-      ),
-    );
-
-    const pendingBox = document.querySelector("[data-pending-products]");
-    pendingBox.textContent = "";
-    if (!d.pendingProducts || !d.pendingProducts.length) {
-      pendingBox.appendChild(ui.el("p", "Không có sản phẩm nào đang chờ giao."));
-    } else {
-      d.pendingProducts.forEach((p) =>
-        pendingBox.appendChild(
-          ui.el("p", `${p.productName} — ${p.quantity} sản phẩm (${p.orderCount} đơn)`),
-        ),
-      );
-    }
-
-    const top = document.querySelector("[data-top-products]");
-    top.textContent = "";
-    if (!d.topProducts.length)
-      top.appendChild(ui.el("p", "Chưa có sản phẩm bán chạy."));
-    d.topProducts.forEach((p) =>
-      top.appendChild(
-        ui.el(
-          "p",
-          `${p.productName}: ${p.quantity} sp (${ui.money(p.gross)})`,
+    const goto = (tab, setup) => () => {
+      setup?.();
+      showTab(tab, true);
+      history.replaceState(null, "", "#" + tab);
+    };
+    const stats = [
+      ["Doanh thu đã thanh toán", ui.money(d.revenue.total), "money", "ok"],
+      ["Tổng đơn hàng", String(d.orders.total), "orders", "info", goto("orders", () => setOrderStatus(""))],
+      [
+        "Sản phẩm chờ giao",
+        `${d.pendingDelivery?.totalItems ?? 0} sp · ${d.pendingDelivery?.totalOrders ?? 0} đơn`,
+        "truck",
+        "warn",
+        goto("orders", () => setOrderStatus("PROCESSING")),
+      ],
+      ["Khách hàng", String(d.customers.total), "users", "info", goto("customers")],
+      [
+        "Sản phẩm hết hàng",
+        String(d.products.outOfStock || 0),
+        "alert",
+        d.products.outOfStock ? "danger" : "ok",
+        goto("products", () => {
+          $("#product-state-filter").value = "out";
+          renderProductsTable();
+        }),
+      ],
+    ];
+    $("[data-dashboard-stats]").replaceChildren(
+      ...stats.map(([label, value, iconName, tone, onClick]) =>
+        h(
+          onClick ? "button" : "div",
+          { class: "admin-stat", type: onClick ? "button" : undefined, dataset: { tone }, onclick: onClick },
+          h("span", { class: "admin-stat__icon" }, icon(iconName)),
+          h("span", {}, label),
+          h("strong", {}, value),
         ),
       ),
     );
+
+    const chart = $("[data-daily-chart]");
+    const max = Math.max(1, ...d.dailyRevenue.map((r) => Number(r.revenue)));
+    chart.replaceChildren(
+      ...(d.dailyRevenue.length
+        ? d.dailyRevenue.map((r) =>
+            bar(r.day.slice(8, 10) + "/" + r.day.slice(5, 7), ui.money(r.revenue), Number(r.revenue) / max),
+          )
+        : [h("p", { class: "admin-empty" }, "Chưa có giao dịch đã thanh toán trong 7 ngày.")]),
+    );
+
+    const statusBox = $("[data-status-chart]");
+    const maxCount = Math.max(1, ...d.orderStatuses.map((s) => Number(s.count)));
+    statusBox.replaceChildren(
+      ...(d.orderStatuses.length
+        ? d.orderStatuses.map((s) =>
+            bar(orderStatus[s.status]?.[0] || s.status, `${s.count} đơn`, Number(s.count) / maxCount, orderStatus[s.status]?.[1]),
+          )
+        : [h("p", { class: "admin-empty" }, "Chưa có đơn hàng nào.")]),
+    );
+
+    listItems(
+      $("[data-pending-products]"),
+      (d.pendingProducts || []).map((p) => [p.productName, `${p.quantity} sp · ${p.orderCount} đơn`]),
+      "Không có sản phẩm nào đang chờ giao.",
+    );
+    listItems(
+      $("[data-top-products]"),
+      d.topProducts.map((p) => [p.productName, `${p.quantity} sp · ${ui.money(p.gross)}`]),
+      "Chưa có sản phẩm bán chạy.",
+    );
+
+    const hour = new Date().getHours();
+    const hello = hour < 11 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+    $("[data-greeting]").textContent = `${hello}${api.user?.name ? ", " + api.user.name : ""}! Đây là tình hình kinh doanh hôm nay, ${new Date().toLocaleDateString("vi-VN")}.`;
   }
 
-  // 2. QUẢN LÝ ĐƠN HÀNG
+  $("[data-refresh-dashboard]").addEventListener("click", (e) =>
+    run(async () => {
+      await loadDashboard();
+      notify("Đã cập nhật số liệu.");
+    }, e.currentTarget),
+  );
+
+  /* ================= 2. ĐƠN HÀNG ================= */
+  let orderStatusFilter = "";
+  function setOrderStatus(status) {
+    orderStatusFilter = status;
+    $$("[data-order-status-chips] button").forEach((b) => {
+      const active = b.dataset.status === status;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    return loadOrders().catch((err) => notify(err.message, true));
+  }
+
+  async function refreshAfterOrderChange() {
+    await Promise.all([loadOrders(), loadDashboard()]);
+  }
+
+  async function changeOrderStatus(order, status) {
+    if (status === "CANCELLED") {
+      const yes = await confirmAction(
+        `Hủy đơn ${order.orderCode}?`,
+        "Đơn sẽ chuyển sang Đã hủy và tồn kho được hoàn lại. Không thể hoàn tác.",
+        "Hủy đơn",
+        true,
+      );
+      if (!yes) return false;
+    }
+    await api.request(`/admin/orders/${order.id}/status`, "PATCH", { status });
+    notify(`Đơn ${order.orderCode}: ${orderStatus[status]?.[0] || status}.`);
+    await refreshAfterOrderChange();
+    return true;
+  }
+
+  /** The buttons that move an order to its next step. */
+  function orderActions(order, afterChange) {
+    const done = async (changed) => {
+      if (changed !== false && afterChange) await afterChange();
+    };
+    const list = [];
+    if (order.status === "PENDING_PAYMENT")
+      list.push(button("Xác nhận", "check", "primary", async () => done(await changeOrderStatus(order, "CONFIRMED"))));
+    if (order.status === "CONFIRMED")
+      list.push(button("Chuẩn bị", "box", "primary", async () => done(await changeOrderStatus(order, "PROCESSING"))));
+    if (["CONFIRMED", "PROCESSING"].includes(order.status))
+      list.push(
+        button("Tạo GHN", "truck", order.status === "PROCESSING" ? "primary" : "ghost", async () => {
+          await api.request(`/admin/orders/${order.id}/shipments`, "POST", { carrier: "GHN" });
+          notify(`Đã gửi yêu cầu tạo vận đơn GHN cho ${order.orderCode}.`);
+          await refreshAfterOrderChange();
+          await done();
+        }),
+      );
+    if (order.status === "SHIPPED")
+      list.push(button("Đã giao", "check", "primary", async () => done(await changeOrderStatus(order, "DELIVERED"))));
+    if (["PENDING_PAYMENT", "CONFIRMED", "PROCESSING"].includes(order.status))
+      list.push(button("Hủy đơn", "close", "danger", async () => done(await changeOrderStatus(order, "CANCELLED"))));
+    return list;
+  }
+
   async function loadOrders() {
-    const q = document.getElementById("order-search").value.trim();
-    const status = document.getElementById("order-status-filter").value;
-    const params = new URLSearchParams({ page: "1", pageSize: "50" });
+    const q = $("#order-search").value.trim();
+    const params = new URLSearchParams({ page: "1", pageSize: "100" });
     if (q) params.set("q", q);
-    if (status) params.set("status", status);
-
-    const rows = (await api.request("/admin/orders?" + params.toString())).data;
-    const tbody = document.querySelector("[data-admin-orders]");
-    tbody.textContent = "";
-    if (!rows.length) {
-      const tr = document.createElement("tr");
-      const td = ui.el("td", "Không tìm thấy đơn hàng phù hợp.");
-      td.colSpan = 7;
-      tr.appendChild(td);
-      tbody.appendChild(tr);
-      return;
-    }
-
-    rows.forEach((o) => {
-      const addr = typeof o.shippingAddress === "string"
-        ? JSON.parse(o.shippingAddress)
-        : (o.shippingAddress || {});
-      const recipient = addr.recipientName || "—";
-      const phone = addr.phone || "";
-      const payLabel = (o.paymentGateway === "COD" ? "COD" : "QR") +
-        (o.paymentStatus ? ` (${o.paymentStatus})` : "");
-
-      const tr = document.createElement("tr"),
-        actions = ui.el("td", undefined, "admin-actions");
-      const view = ui.el("button", "Chi tiết", "c-btn c-btn--ghost");
-      view.type = "button";
-      view.addEventListener("click", () => inspectOrder(o.id));
-      actions.appendChild(view);
-
-      if (o.status === "PENDING_PAYMENT") {
-        const confirmBtn = ui.el("button", "Xác nhận", "c-btn c-btn--ghost");
-        confirmBtn.type = "button";
-        confirmBtn.addEventListener("click", () => changeOrderStatus(o.id, "CONFIRMED"));
-        actions.appendChild(confirmBtn);
-      }
-      if (o.status === "CONFIRMED") {
-        const prep = ui.el("button", "Chuẩn bị", "c-btn c-btn--ghost");
-        prep.type = "button";
-        prep.addEventListener("click", () => changeOrderStatus(o.id, "PROCESSING"));
-        actions.appendChild(prep);
-      }
-      if (["CONFIRMED", "PROCESSING"].includes(o.status)) {
-        const ship = ui.el("button", "Tạo GHN", "c-btn c-btn--ghost");
-        ship.type = "button";
-        ship.addEventListener("click", async () => {
-          await api.request(`/admin/orders/${o.id}/shipments`, "POST", {
-            carrier: "GHN",
-          });
-          ui.message("Đã gửi yêu cầu tạo vận đơn GHN.");
-          await loadOrders();
-          await loadDashboard();
-        });
-        actions.appendChild(ship);
-      }
-      if (o.status === "SHIPPED") {
-        const doneBtn = ui.el("button", "Đã giao", "c-btn c-btn--ghost");
-        doneBtn.type = "button";
-        doneBtn.addEventListener("click", () => changeOrderStatus(o.id, "DELIVERED"));
-        actions.appendChild(doneBtn);
-      }
-      if (["PENDING_PAYMENT", "CONFIRMED", "PROCESSING"].includes(o.status)) {
-        const cancelBtn = ui.el("button", "Hủy đơn", "c-btn c-btn--ghost");
-        cancelBtn.type = "button";
-        cancelBtn.addEventListener("click", async () => {
-          if (!confirm(`Xác nhận hủy đơn ${o.orderCode}? Tồn kho sẽ được hoàn lại.`)) return;
-          await changeOrderStatus(o.id, "CANCELLED");
-        });
-        actions.appendChild(cancelBtn);
-      }
-
-      tr.append(
-        ui.el("td", o.orderCode),
-        ui.el("td", phone ? `${recipient} (${phone})` : recipient),
-        ui.el("td", orderStatusLabels[o.status] || o.status),
-        ui.el("td", payLabel),
-        ui.el("td", ui.money(o.total)),
-        ui.el("td", ui.date(o.createdAt)),
-        actions,
-      );
-      tbody.appendChild(tr);
-    });
-  }
-
-  async function changeOrderStatus(orderId, status) {
-    await api.request(`/admin/orders/${orderId}/status`, "PATCH", { status });
-    ui.message(`Đã cập nhật trạng thái đơn sang: ${orderStatusLabels[status] || status}.`);
-    await loadOrders();
-    await loadDashboard();
+    if (orderStatusFilter) params.set("status", orderStatusFilter);
+    const rows = (await api.request("/admin/orders?" + params)).data;
+    const tbody = $("[data-admin-orders]");
+    if (!rows.length) return emptyRow(tbody, 7, "Không có đơn hàng phù hợp.");
+    tbody.replaceChildren(
+      ...rows.map((o) => {
+        const addr = parseAddress(o.shippingAddress);
+        return h(
+          "tr",
+          {},
+          h("td", {}, h("button", { type: "button", class: "admin-link admin-code", onclick: () => run(() => inspectOrder(o.id)) }, o.orderCode)),
+          h(
+            "td",
+            {},
+            h("div", { class: "admin-cell-main" }, h("div", {}, h("strong", {}, addr.recipientName || "—"), h("span", { class: "admin-sub" }, addr.phone || ""))),
+          ),
+          h("td", {}, orderBadge(o.status)),
+          h(
+            "td",
+            {},
+            h("span", { class: "admin-sub" }, o.paymentGateway === "COD" ? "COD " : "QR "),
+            o.paymentStatus ? badge(ui.status(o.paymentStatus), paymentTone[o.paymentStatus]) : null,
+          ),
+          h("td", { class: "is-num" }, h("strong", {}, ui.money(o.total))),
+          h("td", {}, h("div", { class: "admin-cell-main" }, h("div", {}, h("span", {}, shortDate(o.createdAt)), h("span", { class: "admin-sub" }, new Date(o.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }))))),
+          h(
+            "td",
+            {},
+            h("div", { class: "admin-actions" }, button("Chi tiết", "info", "ghost", () => inspectOrder(o.id)), ...orderActions(o)),
+          ),
+        );
+      }),
+    );
   }
 
   async function inspectOrder(id) {
     const o = (await api.request("/admin/orders/" + id)).data;
-    const box = document.querySelector("[data-admin-order-detail]");
-    box.hidden = false;
-    box.textContent = "";
-    const addr = typeof o.shippingAddress === "string"
-      ? JSON.parse(o.shippingAddress)
-      : (o.shippingAddress || {});
+    const box = $("[data-admin-order-detail]");
+    const addr = parseAddress(o.shippingAddress);
+    $("[data-order-title]").textContent = `Đơn ${o.orderCode}`;
+    const refresh = () => inspectOrder(id);
 
-    box.append(
-      ui.el("h3", `Chi tiết đơn ${o.orderCode}`),
-      ui.el(
-        "p",
-        `Trạng thái: ${orderStatusLabels[o.status] || o.status} · Thanh toán: ${o.payment ? o.payment.method + " (" + o.payment.status + ")" : "—"}`,
-      ),
-      ui.el(
-        "p",
-        `Người nhận: ${addr.recipientName || ""} — ${addr.phone || ""} — ${addr.addressLine || ""}, ${addr.ward || ""}, ${addr.province || ""}`,
-      ),
-      ui.el(
-        "p",
-        `Tạm tính: ${ui.money(o.subtotal)} · Giảm giá: −${ui.money(o.discountAmount)} ${o.voucherCode ? "(" + o.voucherCode + ")" : ""} · Phí ship: ${ui.money(o.shippingFee)} · Tổng: ${ui.money(o.total)}`,
-      ),
-    );
-    o.items.forEach((item) =>
-      box.appendChild(
-        ui.el(
-          "p",
-          `• ${item.productName} × ${item.quantity} = ${ui.money(item.lineTotal)}`,
-        ),
-      ),
-    );
-    if (o.shipment) {
-      box.appendChild(
-        ui.el(
-          "p",
-          `Vận đơn ${o.shipment.carrier}: ${o.shipment.trackingNumber || "Đang tạo"} (${o.shipment.status})`,
-        ),
-      );
-      const sync = ui.el("button", "Đồng bộ trạng thái GHN", "c-btn c-btn--ghost");
-      sync.type = "button";
-      sync.addEventListener("click", async () => {
-        await api.request(
-          `/admin/shipments/${o.shipment.id}/refresh`,
-          "POST",
+    const shipment = o.shipment
+      ? h(
+          "section",
           {},
-        );
-        ui.message("Đã đồng bộ vận đơn.");
-        await inspectOrder(id);
-        await loadOrders();
-      });
-      box.appendChild(sync);
-    }
+          h("h3", {}, "Vận chuyển"),
+          h("p", {}, `${ui.carrier(o.shipment.carrier)}`),
+          h("p", {}, "Mã vận đơn: ", h("strong", { class: "admin-code" }, o.shipment.trackingNumber || "Đang tạo")),
+          h("p", {}, badge(ui.status(o.shipment.status), o.shipment.status === "FAILED" ? "danger" : "info")),
+          button("Đồng bộ trạng thái GHN", "refresh", "ghost", async () => {
+            await api.request(`/admin/shipments/${o.shipment.id}/refresh`, "POST", {});
+            notify("Đã đồng bộ vận đơn.");
+            await Promise.all([refresh(), loadOrders()]);
+          }),
+        )
+      : h("section", {}, h("h3", {}, "Vận chuyển"), h("p", { class: "admin-sub" }, "Chưa tạo vận đơn."));
+
+    const itemsTable = h(
+      "div",
+      { class: "admin-table-wrap" },
+      h(
+        "table",
+        { class: "admin-table" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Sản phẩm"), h("th", { class: "is-num" }, "SL"), h("th", { class: "is-num" }, "Thành tiền"))),
+        h(
+          "tbody",
+          {},
+          o.items.map((item) =>
+            h(
+              "tr",
+              {},
+              h("td", {}, item.productName),
+              h("td", { class: "is-num" }, String(item.quantity)),
+              h("td", { class: "is-num" }, ui.money(item.lineTotal)),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    const totalRow = (label, value) => h("div", {}, h("dt", {}, label), h("dd", {}, value));
+    const actions = orderActions(o, refresh);
+
+    box.replaceChildren(
+      h("div", { class: "admin-toolbar" }, orderBadge(o.status), h("span", { class: "admin-sub" }, "Đặt lúc " + ui.date(o.createdAt))),
+      h(
+        "div",
+        { class: "admin-detail-grid" },
+        h(
+          "section",
+          {},
+          h("h3", {}, "Người nhận"),
+          h("p", {}, h("strong", {}, addr.recipientName || "—")),
+          h("p", {}, addr.phone || ""),
+          h("p", { class: "admin-sub" }, [addr.addressLine, addr.ward, addr.district, addr.province].filter(Boolean).join(", ")),
+        ),
+        h(
+          "section",
+          {},
+          h("h3", {}, "Thanh toán"),
+          o.payment
+            ? [h("p", {}, o.payment.method), h("p", {}, badge(ui.status(o.payment.status), paymentTone[o.payment.status]))]
+            : h("p", { class: "admin-sub" }, "—"),
+        ),
+        shipment,
+      ),
+      itemsTable,
+      h(
+        "dl",
+        { class: "admin-totals" },
+        totalRow("Tạm tính", ui.money(o.subtotal)),
+        totalRow("Giảm giá" + (o.voucherCode ? ` (${o.voucherCode})` : ""), "−" + ui.money(o.discountAmount || 0)),
+        totalRow("Phí vận chuyển", ui.money(o.shippingFee || 0)),
+        totalRow("Tổng cộng", ui.money(o.total)),
+      ),
+      ...(actions.length ? [h("div", { class: "admin-toolbar" }, h("span", { class: "admin-sub" }, "Bước tiếp theo:"), ...actions)] : []),
+    );
+    const dialog = $("#order-dialog");
+    if (!dialog.open) dialog.showModal();
   }
 
-  document.getElementById("order-filter-btn").addEventListener("click", () => {
-    loadOrders().catch((err) => ui.message(err.message, true));
+  $("[data-order-status-chips]").addEventListener("click", (e) => {
+    const chip = e.target.closest("button[data-status]");
+    if (chip) setOrderStatus(chip.dataset.status);
   });
-  document.getElementById("order-reset-btn").addEventListener("click", () => {
-    document.getElementById("order-search").value = "";
-    document.getElementById("order-status-filter").value = "";
-    loadOrders().catch((err) => ui.message(err.message, true));
-  });
-  document.getElementById("order-search").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") loadOrders().catch((err) => ui.message(err.message, true));
-  });
+  $("#order-search").addEventListener(
+    "input",
+    debounce(() => loadOrders().catch((err) => notify(err.message, true))),
+  );
 
-  // 3. SẢN PHẨM & NHÓM SẢN PHẨM
+  /* ================= 3. SẢN PHẨM ================= */
+  const productGroup = (p) => p.group || p.details?.group || "";
+
   function renderProductsTable() {
-    const groupFilter = document.getElementById("product-group-filter").value;
-    const rows = groupFilter
-      ? cachedProducts.filter((p) => (p.group || p.details?.group || "") === groupFilter)
-      : cachedProducts;
+    const category = $("#product-category-filter").value;
+    const group = $("#product-group-filter").value;
+    const state = $("#product-state-filter").value;
+    const rows = cachedProducts.filter(
+      (p) =>
+        (!category || p.categoryId === category) &&
+        (!group || productGroup(p) === group) &&
+        (!state ||
+          (state === "active" && p.isActive) ||
+          (state === "hidden" && !p.isActive) ||
+          (state === "low" && p.stock > 0 && p.stock <= 5) ||
+          (state === "out" && p.stock === 0)),
+    );
 
-    const tbody = document.querySelector("[data-admin-products]");
-    tbody.textContent = "";
-    rows.forEach((p) => {
-      const tr = document.createElement("tr"),
-        actions = ui.el("td", undefined, "admin-actions");
-      const edit = ui.el("button", "Sửa", "c-btn c-btn--ghost");
-      edit.type = "button";
-      edit.addEventListener("click", () => fillProductForm(p));
-      const toggle = ui.el(
-        "button",
-        p.isActive ? "Ẩn" : "Hiện",
-        "c-btn c-btn--ghost",
-      );
-      toggle.type = "button";
-      toggle.addEventListener("click", async () => {
-        await api.request("/admin/products/" + p.id, "PATCH", {
-          isActive: !p.isActive,
-        });
-        await loadCatalogue();
-      });
-      actions.append(edit, toggle);
+    const active = cachedProducts.filter((p) => p.isActive).length;
+    const out = cachedProducts.filter((p) => p.stock === 0).length;
+    $("[data-product-summary]").textContent =
+      `${cachedProducts.length} sản phẩm · ${active} đang bán · ${out} hết hàng` +
+      (rows.length !== cachedProducts.length ? ` · đang hiển thị ${rows.length}` : "");
 
-      const groupName = p.group || p.details?.group;
-      const catText = groupName ? `${p.category} · [${groupName}]` : p.category;
-      const priceText = p.originalPrice && p.originalPrice > p.price
-        ? `${ui.money(p.price)} (Gốc: ${ui.money(p.originalPrice)})`
-        : ui.money(p.price);
-
-      tr.append(
-        ui.el("td", p.name),
-        ui.el("td", catText),
-        ui.el("td", priceText),
-        ui.el("td", String(p.stock)),
-        ui.el("td", p.isActive ? "Đang bán" : "Đã ẩn"),
-        actions,
-      );
-      tbody.appendChild(tr);
-    });
+    const tbody = $("[data-admin-products]");
+    if (!rows.length) return emptyRow(tbody, 6, "Không có sản phẩm phù hợp với bộ lọc.");
+    tbody.replaceChildren(
+      ...rows.map((p) => {
+        const onSale = p.originalPrice && p.originalPrice > p.price;
+        const stockCell = p.stock === 0
+          ? badge("Hết hàng", "danger")
+          : p.stock <= 5
+            ? badge(`Còn ${p.stock}`, "warn")
+            : String(p.stock);
+        const groupName = productGroup(p);
+        return h(
+          "tr",
+          {},
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-cell-main" },
+              thumb(p.images?.[0]),
+              h("div", {}, h("strong", { title: p.name }, p.name), h("span", { class: "admin-sub" }, "/" + p.slug)),
+            ),
+          ),
+          h("td", {}, h("div", { class: "admin-cell-main" }, h("div", {}, h("span", {}, p.category || "—"), groupName ? h("span", { class: "admin-sub" }, groupName) : null))),
+          h(
+            "td",
+            { class: "is-num" },
+            h("strong", {}, ui.money(p.price)),
+            onSale ? h("span", { class: "admin-price-old" }, ui.money(p.originalPrice)) : null,
+          ),
+          h("td", { class: "is-num" }, stockCell),
+          h("td", {}, p.isActive ? badge("Đang bán", "ok") : badge("Đã ẩn")),
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-actions" },
+              button("Sửa", "edit", "ghost", () => fillProductForm(p)),
+              button(p.isActive ? "Ẩn" : "Hiện", p.isActive ? "eye-off" : "eye", "ghost", async () => {
+                await api.request("/admin/products/" + p.id, "PATCH", { isActive: !p.isActive });
+                notify(`${p.isActive ? "Đã ẩn" : "Đã hiện"} “${p.name}”.`);
+                await loadCatalogue();
+              }),
+              button("Xóa", "trash", "danger", () => deleteProduct(p)),
+            ),
+          ),
+        );
+      }),
+    );
   }
 
-  function fillProductForm(p) {
-    const form = document.querySelector("[data-product-form]");
-    document.querySelector("[data-product-form-title]").textContent = "Sửa sản phẩm: " + p.name;
-    form.elements.id.value = p.id;
-    form.elements.name.value = p.name;
-    form.elements.slug.value = p.slug;
-    form.elements.categoryId.value = p.categoryId;
-    form.elements.group.value = p.group || p.details?.group || "";
-    form.elements.price.value = p.price;
-    form.elements.originalPrice.value = p.originalPrice || "";
-    form.elements.stock.value = p.stock;
-    form.elements.weight.value = p.weight || 500;
-    form.elements.namedItem("length").value = p.length || 25;
-    form.elements.width.value = p.width || 20;
-    form.elements.height.value = p.height || 10;
-    form.elements.image.value = (p.images && p.images[0]) || "";
-    form.elements.summary.value = p.summary || "";
-    form.scrollIntoView({ behavior: "smooth" });
+  async function fetchAllProducts(q) {
+    const all = [];
+    for (let page = 1; page <= 50; page++) {
+      const params = new URLSearchParams({ page: String(page), pageSize: "100" });
+      if (q) params.set("q", q);
+      const result = await api.request("/admin/products?" + params);
+      all.push(...result.data);
+      if (result.data.length < 100 || all.length >= (result.meta?.total ?? 0)) break;
+    }
+    return all;
   }
 
-  function resetProductForm() {
-    const form = document.querySelector("[data-product-form]");
-    form.reset();
-    form.elements.id.value = "";
-    document.querySelector("[data-product-form-title]").textContent = "Thêm sản phẩm";
+  function fillSelect(select, firstLabel, options) {
+    const current = select.value;
+    select.replaceChildren(
+      ...(firstLabel === null ? [] : [new Option(firstLabel, "")]),
+      ...options.map(([value, label]) => new Option(label, value)),
+    );
+    if (options.some(([value]) => value === current)) select.value = current;
   }
 
   async function loadCatalogue() {
-    const q = document.getElementById("product-search").value.trim();
-    const params = new URLSearchParams({ page: "1", pageSize: "100" });
-    if (q) params.set("q", q);
-
+    const q = $("#product-search").value.trim();
     const [categories, products] = await Promise.all([
       api.request("/admin/categories"),
-      api.request("/admin/products?" + params.toString()),
+      fetchAllProducts(q),
     ]);
     cachedCategories = categories.data;
-    cachedProducts = products.data;
+    cachedProducts = products;
 
-    const select = document.querySelector("[data-product-form]").elements.categoryId;
-    const currentCat = select.value;
-    select.textContent = "";
-    cachedCategories.forEach((c) => select.appendChild(new Option(c.name, c.id)));
-    if (currentCat) select.value = currentCat;
+    const categoryOptions = cachedCategories.map((c) => [c.id, c.isActive ? c.name : c.name + " (đã ẩn)"]);
+    fillSelect($("#p-category"), null, categoryOptions);
+    fillSelect($("#product-category-filter"), "Tất cả danh mục", categoryOptions);
 
-    // Cập nhật bộ lọc nhóm sản phẩm
-    const groups = [...new Set(
-      cachedProducts.map((p) => p.group || p.details?.group).filter(Boolean),
-    )];
-    const groupFilter = document.getElementById("product-group-filter");
-    const currentGroup = groupFilter.value;
-    groupFilter.replaceChildren(new Option("Tất cả nhóm sản phẩm", ""));
-    groups.forEach((g) => groupFilter.add(new Option(g, g)));
-    if (groups.includes(currentGroup)) groupFilter.value = currentGroup;
+    const groups = [...new Set(cachedProducts.map(productGroup).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+    fillSelect($("#product-group-filter"), "Tất cả nhóm", groups.map((g) => [g, g]));
+    // The group filter only means something once at least one product has a group.
+    $("#product-group-filter").closest("label").hidden = !groups.length;
+    $("#product-group-list").replaceChildren(...groups.map((g) => new Option(g)));
 
     renderProductsTable();
-
-    // 4. DANH MỤC
-    const cBody = document.querySelector("[data-admin-categories]");
-    cBody.textContent = "";
-    cachedCategories.forEach((c) => {
-      const tr = document.createElement("tr"),
-        actions = ui.el("td", undefined, "admin-actions");
-      const editBtn = ui.el("button", "Sửa", "c-btn c-btn--ghost");
-      editBtn.type = "button";
-      editBtn.addEventListener("click", () => {
-        const cForm = document.querySelector("[data-category-form]");
-        document.querySelector("[data-category-form-title]").textContent = "Sửa danh mục: " + c.name;
-        cForm.elements.id.value = c.id;
-        cForm.elements.name.value = c.name;
-        cForm.elements.slug.value = c.slug;
-      });
-      const toggle = ui.el(
-        "button",
-        c.isActive ? "Ẩn" : "Hiện",
-        "c-btn c-btn--ghost",
-      );
-      toggle.type = "button";
-      toggle.addEventListener("click", async () => {
-        await api.request("/admin/categories/" + c.id, "PATCH", {
-          isActive: !c.isActive,
-        });
-        await loadCatalogue();
-      });
-      actions.append(editBtn, toggle);
-      tr.append(
-        ui.el("td", c.name),
-        ui.el("td", c.slug),
-        ui.el("td", c.isActive ? "Hiển thị" : "Đã ẩn"),
-        actions,
-      );
-      cBody.appendChild(tr);
-    });
+    renderCategories();
+    window.dispatchEvent(new Event("admin:catalogue-changed"));
   }
 
-  document.getElementById("product-search-btn").addEventListener("click", () => {
-    loadCatalogue().catch((err) => ui.message(err.message, true));
-  });
-  document.getElementById("product-group-filter").addEventListener("change", renderProductsTable);
-  document.querySelector("[data-product-reset]").addEventListener("click", resetProductForm);
+  $("#product-search").addEventListener("input", debounce(() => loadCatalogue().catch((err) => notify(err.message, true))));
+  ["#product-category-filter", "#product-group-filter", "#product-state-filter"].forEach((s) =>
+    $(s).addEventListener("change", renderProductsTable),
+  );
 
-  document
-    .querySelector("[data-product-form]")
-    .addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const f = e.target.elements,
-        id = f.id.value;
-      const img = f.image.value.trim();
+  /* ---- product editor ---- */
+  const productForm = $("[data-product-form]");
+  let productImages = [];
+  let originalImages = "[]";
+  let productSlugTouched = false;
+
+  function renderGallery() {
+    const box = $("[data-product-gallery]");
+    if (!productImages.length) {
+      box.replaceChildren(
+        h(
+          "button",
+          { type: "button", class: "admin-gallery__empty", onclick: pickProductImages },
+          icon("image"),
+          h("span", {}, "Chưa có ảnh. Bấm để chọn hoặc tải ảnh lên."),
+        ),
+      );
+      return;
+    }
+    box.replaceChildren(
+      ...productImages.map((src, index) => {
+        const name = src.split("/").pop();
+        const tools = h("div", { class: "admin-gallery__tools" });
+        if (index > 0)
+          tools.append(
+            h(
+              "button",
+              {
+                type: "button",
+                title: "Đặt làm ảnh chính",
+                "aria-label": `Đặt ${name} làm ảnh chính`,
+                onclick: () => {
+                  productImages.splice(index, 1);
+                  productImages.unshift(src);
+                  renderGallery();
+                },
+              },
+              icon("star"),
+            ),
+          );
+        tools.append(
+          h(
+            "button",
+            {
+              type: "button",
+              title: "Bỏ ảnh này",
+              "aria-label": `Bỏ ảnh ${name}`,
+              dataset: { remove: "" },
+              onclick: () => {
+                productImages.splice(index, 1);
+                renderGallery();
+              },
+            },
+            icon("trash"),
+          ),
+        );
+        return h(
+          "figure",
+          { class: "admin-gallery__item", title: src },
+          h("img", { src, alt: index === 0 ? "Ảnh chính" : `Ảnh ${index + 1}`, loading: "lazy" }),
+          index === 0 ? h("span", { class: "admin-gallery__badge" }, "Ảnh chính") : null,
+          tools,
+        );
+      }),
+    );
+  }
+
+  async function pickProductImages() {
+    const picked = await openMediaPicker({ inUse: productImages, limit: MAX_IMAGES - productImages.length });
+    if (!picked?.length) return;
+    for (const src of picked) if (!productImages.includes(src)) productImages.push(src);
+    productImages = productImages.slice(0, MAX_IMAGES);
+    renderGallery();
+  }
+  $("[data-pick-images]").addEventListener("click", () => run(pickProductImages));
+
+  function updatePriceHint() {
+    const f = productForm.elements;
+    const price = Number(f.price.value), original = Number(f.originalPrice.value);
+    const hint = $("[data-price-hint]");
+    if (price && original && original > price) {
+      const pct = Math.round((1 - price / original) * 100);
+      hint.textContent = `Đang giảm ${pct}% — khách tiết kiệm ${ui.money(original - price)}.`;
+    } else if (price && original && original <= price) {
+      hint.textContent = "Giá gốc phải lớn hơn giá bán thì mới hiển thị là đang giảm giá.";
+    } else hint.textContent = price ? `Giá hiển thị: ${ui.money(price)}` : "";
+  }
+
+  function updateDimensionSummary() {
+    const f = productForm.elements;
+    $("[data-dimension-summary]").textContent =
+      `— ${f.weight.value || "?"} g · ${f.namedItem("length").value || "?"}×${f.width.value || "?"}×${f.height.value || "?"} cm`;
+  }
+
+  productForm.addEventListener("input", (e) => {
+    const f = productForm.elements;
+    if (e.target === f.name && !productSlugTouched) f.slug.value = slugify(f.name.value);
+    if (e.target === f.slug) productSlugTouched = true;
+    if (e.target === f.price || e.target === f.originalPrice) updatePriceHint();
+    if (["weight", "length", "width", "height"].includes(e.target.name)) updateDimensionSummary();
+  });
+
+  /** Permanently deletes a product after confirmation; the server refuses products that have orders or reviews. */
+  async function deleteProduct(p) {
+    const yes = await confirmAction(
+      `Xóa vĩnh viễn “${p.name}”?`,
+      "Sản phẩm, ảnh gắn kèm và sản phẩm này trong giỏ hàng của khách sẽ bị xóa. Không thể hoàn tác. Sản phẩm đã có đơn hàng thì chỉ có thể Ẩn.",
+      "Xóa sản phẩm",
+      true,
+    );
+    if (!yes) return false;
+    await api.request("/admin/products/" + p.id, "DELETE");
+    notify(`Đã xóa sản phẩm “${p.name}”.`);
+    await Promise.all([loadCatalogue(), loadDashboard()]);
+    return true;
+  }
+
+  let editingProduct = null;
+  $("[data-delete-product]").addEventListener("click", async (e) => {
+    const trigger = e.currentTarget;
+    const message = $("[data-form-message]", productForm);
+    trigger.disabled = true;
+    message.hidden = true;
+    try {
+      if (editingProduct && (await deleteProduct(editingProduct))) $("#product-dialog").close();
+    } catch (error) {
+      message.textContent = error.message;
+      message.hidden = false;
+      message.focus();
+    } finally {
+      trigger.disabled = false;
+    }
+  });
+
+  function resetProductForm() {
+    editingProduct = null;
+    // A new product starts with empty, required measurements, so keep them in view.
+    $("[data-dimension-details]").open = true;
+    $("[data-delete-product]").hidden = true;
+    productForm.reset();
+    productForm.elements.id.value = "";
+    productImages = [];
+    originalImages = "[]";
+    productSlugTouched = false;
+    $("[data-product-form-title]").textContent = "Thêm sản phẩm";
+    renderGallery();
+    updatePriceHint();
+    updateDimensionSummary();
+  }
+
+  function fillProductForm(p) {
+    resetProductForm();
+    editingProduct = p;
+    $("[data-delete-product]").hidden = false;
+    const f = productForm.elements;
+    $("[data-product-form-title]").textContent = "Sửa sản phẩm: " + p.name;
+    f.id.value = p.id;
+    f.name.value = p.name;
+    f.slug.value = p.slug;
+    productSlugTouched = true;
+    f.categoryId.value = p.categoryId;
+    f.group.value = productGroup(p);
+    f.price.value = p.price;
+    f.originalPrice.value = p.originalPrice || "";
+    f.stock.value = p.stock;
+    // Leave missing measurements empty instead of inventing them: shipping quotes depend on real numbers.
+    f.weight.value = p.weight ?? "";
+    f.namedItem("length").value = p.length ?? "";
+    f.width.value = p.width ?? "";
+    f.height.value = p.height ?? "";
+    $("[data-dimension-details]").open = !(p.weight && p.length && p.width && p.height);
+    f.summary.value = p.summary || "";
+    f.isActive.checked = p.isActive !== false;
+    productImages = [...(p.images || [])];
+    originalImages = JSON.stringify(productImages);
+    renderGallery();
+    updatePriceHint();
+    updateDimensionSummary();
+    openEditor("product");
+  }
+
+  // The packaging panel asks to edit a product by slug.
+  window.addEventListener("admin:edit-product", (e) => {
+    const product = cachedProducts.find((p) => p.slug === e.detail);
+    if (product) {
+      fillProductForm(product);
+      $("#p-weight").focus();
+    } else notify("Không tìm thấy sản phẩm trong danh sách. Hãy tải lại trang.", true);
+  });
+
+  // Browsers cannot focus an invalid field hidden in a closed <details>: open it first.
+  productForm.addEventListener(
+    "invalid",
+    (e) => {
+      const details = e.target.closest("details");
+      if (details) details.open = true;
+    },
+    true,
+  );
+
+  $("[data-create-product]").addEventListener("click", () => {
+    resetProductForm();
+    openEditor("product");
+  });
+
+  productForm.addEventListener(
+    "submit",
+    editorSubmit(async (f) => {
+      const id = f.id.value;
       const body = {
         name: f.name.value.trim(),
         slug: f.slug.value.trim(),
@@ -447,51 +873,418 @@
         price: Number(f.price.value),
         originalPrice: f.originalPrice.value ? Number(f.originalPrice.value) : null,
         stock: Number(f.stock.value),
-        weight: Number(f.weight.value || 500),
-        length: Number(f.namedItem("length").value || 25),
-        width: Number(f.width.value || 20),
-        height: Number(f.height.value || 10),
+        weight: Number(f.weight.value),
+        length: Number(f.namedItem("length").value),
+        width: Number(f.width.value),
+        height: Number(f.height.value),
         summary: f.summary.value.trim(),
-        ...(img ? { images: [img] } : {}),
+        isActive: f.isActive.checked,
       };
+      // Only send the gallery when it changed, so untouched legacy paths are kept as they are.
+      if (!id || JSON.stringify(productImages) !== originalImages) body.images = productImages;
       if (id) await api.request("/admin/products/" + id, "PATCH", body);
       else await api.request("/admin/products", "POST", body);
-      resetProductForm();
-      ui.message("Đã lưu sản phẩm thành công.");
-      await loadCatalogue();
-      await loadDashboard();
-    });
+      $("#product-dialog").close();
+      notify(`Đã lưu sản phẩm “${body.name}”.`);
+      await Promise.all([loadCatalogue(), loadDashboard()]);
+    }),
+  );
 
-  document.querySelector("[data-category-reset]").addEventListener("click", () => {
-    const f = document.querySelector("[data-category-form]");
-    f.reset();
-    f.elements.id.value = "";
-    document.querySelector("[data-category-form-title]").textContent = "Thêm danh mục";
+  /* ---------- media picker ---------- */
+  const mediaDialog = $("#media-dialog");
+  const mediaGrid = $("[data-media-grid]");
+  const mediaStatus = $("[data-media-status]");
+  const mediaConfirm = $("[data-media-confirm]");
+  let mediaItems = null;
+  let mediaSelection = [];
+  let mediaInUse = new Set();
+  let mediaLimit = MAX_IMAGES;
+  let mediaResolve = null;
+
+  async function loadMedia() {
+    mediaStatus.textContent = "Đang tải thư viện ảnh…";
+    mediaItems = (await api.request("/admin/media")).data;
+    const folders = [...new Set(mediaItems.map((i) => i.folder))].sort();
+    fillSelect($("[data-media-folder]"), "Tất cả thư mục", folders.map((f) => [f, f]));
+    mediaStatus.textContent = "";
+  }
+
+  function updateMediaFooter() {
+    const n = mediaSelection.length;
+    $("[data-media-count]").textContent = n
+      ? `Đã chọn ${n} ảnh${mediaLimit < MAX_IMAGES ? ` (còn chỗ cho ${mediaLimit})` : ""}`
+      : "Chưa chọn ảnh nào — bấm vào ảnh để chọn";
+    mediaConfirm.disabled = !n;
+  }
+
+  function toggleMedia(path, tile) {
+    const at = mediaSelection.indexOf(path);
+    if (at >= 0) mediaSelection.splice(at, 1);
+    else if (mediaSelection.length >= mediaLimit) {
+      mediaStatus.textContent = `Mỗi sản phẩm có tối đa ${MAX_IMAGES} ảnh.`;
+      return;
+    } else mediaSelection.push(path);
+    tile?.setAttribute("aria-selected", String(at < 0));
+    updateMediaFooter();
+  }
+
+  function renderMedia() {
+    const q = $("[data-media-search]").value.trim().toLowerCase();
+    const folder = $("[data-media-folder]").value;
+    const rows = (mediaItems || []).filter(
+      (i) => (!folder || i.folder === folder) && (!q || i.path.toLowerCase().includes(q)),
+    );
+    if (!rows.length) {
+      mediaGrid.replaceChildren(h("p", { class: "admin-empty" }, mediaItems?.length ? "Không có ảnh khớp tìm kiếm." : "Thư viện chưa có ảnh. Hãy tải ảnh lên."));
+      return;
+    }
+    mediaGrid.replaceChildren(
+      ...rows.map((item) => {
+        const tile = h(
+          "button",
+          {
+            type: "button",
+            class: "admin-media__item",
+            role: "option",
+            title: item.path,
+            "aria-selected": String(mediaSelection.includes(item.path)),
+            dataset: { inUse: String(mediaInUse.has(item.path)), path: item.path },
+          },
+          h("img", { src: item.path, alt: "", loading: "lazy", decoding: "async" }),
+          h("span", {}, item.name),
+          h("span", { class: "admin-media__check" }, icon("check")),
+        );
+        tile.addEventListener("click", () => toggleMedia(item.path, tile));
+        tile.addEventListener("dblclick", () => {
+          if (!mediaSelection.includes(item.path)) toggleMedia(item.path, tile);
+          finishMedia(true);
+        });
+        return tile;
+      }),
+    );
+  }
+
+  function finishMedia(accept) {
+    const resolve = mediaResolve;
+    mediaResolve = null;
+    const picked = accept ? [...mediaSelection] : null;
+    if (mediaDialog.open) mediaDialog.close();
+    resolve?.(picked);
+  }
+
+  /** Opens the image library; resolves with the chosen image paths, or null. */
+  async function openMediaPicker({ inUse = [], limit = MAX_IMAGES } = {}) {
+    if (limit <= 0) {
+      notify(`Sản phẩm đã có đủ ${MAX_IMAGES} ảnh. Hãy bỏ bớt ảnh trước khi thêm.`, true);
+      return null;
+    }
+    mediaSelection = [];
+    mediaInUse = new Set(inUse);
+    mediaLimit = limit;
+    mediaStatus.textContent = "";
+    $("[data-media-search]").value = "";
+    updateMediaFooter();
+    mediaDialog.showModal();
+    const result = new Promise((resolve) => (mediaResolve = resolve));
+    try {
+      if (!mediaItems) await loadMedia();
+    } catch (error) {
+      mediaStatus.textContent = error.message;
+    }
+    renderMedia();
+    $("[data-media-search]").focus();
+    return result;
+  }
+
+  mediaDialog.addEventListener("close", () => finishMedia(false));
+  mediaConfirm.addEventListener("click", () => finishMedia(true));
+  $("[data-media-search]").addEventListener("input", debounce(renderMedia, 150));
+  $("[data-media-folder]").addEventListener("change", renderMedia);
+
+  async function uploadFiles(files) {
+    const list = [...files].filter((f) => f && f.size !== undefined);
+    if (!list.length) return;
+    const uploaded = [];
+    const problems = [];
+    for (const [index, file] of list.entries()) {
+      if (!/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) {
+        problems.push(`${file.name}: chỉ nhận PNG, JPG, WEBP, GIF`);
+        continue;
+      }
+      if (file.size > MAX_UPLOAD) {
+        problems.push(`${file.name}: lớn hơn 5 MB`);
+        continue;
+      }
+      mediaStatus.textContent = `Đang tải lên ${index + 1}/${list.length}: ${file.name}…`;
+      try {
+        const response = await fetch("/api/v1/admin/media", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": file.type,
+            "X-File-Name": encodeURIComponent(file.name),
+            ...(api.csrfToken ? { "X-CSRF-Token": api.csrfToken } : {}),
+          },
+          body: file,
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(result?.error?.message || "Không tải được ảnh.");
+        uploaded.push(result.data);
+      } catch (error) {
+        problems.push(`${file.name}: ${error.message}`);
+      }
+    }
+    if (uploaded.length) {
+      mediaItems = [...uploaded, ...(mediaItems || [])];
+      $("[data-media-search]").value = "";
+      $("[data-media-folder]").value = "";
+      for (const item of uploaded)
+        if (mediaSelection.length < mediaLimit && !mediaSelection.includes(item.path)) mediaSelection.push(item.path);
+      const folders = [...new Set(mediaItems.map((i) => i.folder))].sort();
+      fillSelect($("[data-media-folder]"), "Tất cả thư mục", folders.map((f) => [f, f]));
+      renderMedia();
+      updateMediaFooter();
+    }
+    mediaStatus.textContent = [
+      uploaded.length ? `Đã tải lên ${uploaded.length} ảnh và chọn sẵn.` : "",
+      problems.length ? "Lỗi: " + problems.join("; ") : "",
+    ].filter(Boolean).join(" ");
+  }
+
+  $("[data-media-file]").addEventListener("change", async (e) => {
+    await uploadFiles(e.target.files);
+    e.target.value = "";
+  });
+  let dragDepth = 0;
+  mediaDialog.addEventListener("dragenter", (e) => {
+    if (![...(e.dataTransfer?.types || [])].includes("Files")) return;
+    e.preventDefault();
+    dragDepth++;
+    mediaDialog.classList.add("is-dragging");
+  });
+  mediaDialog.addEventListener("dragover", (e) => e.preventDefault());
+  mediaDialog.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) mediaDialog.classList.remove("is-dragging");
+  });
+  mediaDialog.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    mediaDialog.classList.remove("is-dragging");
+    run(() => uploadFiles(e.dataTransfer.files));
+  });
+  // Paste a screenshot straight into the library.
+  mediaDialog.addEventListener("paste", (e) => {
+    const files = [...(e.clipboardData?.files || [])];
+    if (files.length) run(() => uploadFiles(files));
   });
 
-  document
-    .querySelector("[data-category-form]")
-    .addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const f = e.target.elements;
+  /* ================= 4. DANH MỤC ================= */
+  const categoryForm = $("[data-category-form]");
+  let categorySlugTouched = false;
+
+  function renderCategories() {
+    const counts = new Map();
+    cachedProducts.forEach((p) => counts.set(p.categoryId, (counts.get(p.categoryId) || 0) + 1));
+    const tbody = $("[data-admin-categories]");
+    if (!cachedCategories.length) return emptyRow(tbody, 5, "Chưa có danh mục nào.");
+    tbody.replaceChildren(
+      ...cachedCategories.map((c) =>
+        h(
+          "tr",
+          {},
+          h("td", {}, h("strong", {}, c.name)),
+          h("td", { class: "admin-sub" }, "/" + c.slug),
+          h("td", { class: "is-num" }, String(counts.get(c.id) || 0)),
+          h("td", {}, c.isActive ? badge("Hiển thị", "ok") : badge("Đã ẩn")),
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-actions" },
+              button("Sửa", "edit", "ghost", () => {
+                resetCategoryForm();
+                $("[data-category-form-title]").textContent = "Sửa danh mục: " + c.name;
+                categoryForm.elements.id.value = c.id;
+                categoryForm.elements.name.value = c.name;
+                categoryForm.elements.slug.value = c.slug;
+                categorySlugTouched = true;
+                openEditor("category");
+              }),
+              button(c.isActive ? "Ẩn" : "Hiện", c.isActive ? "eye-off" : "eye", "ghost", async () => {
+                if (c.isActive && counts.get(c.id)) {
+                  const yes = await confirmAction(
+                    `Ẩn danh mục “${c.name}”?`,
+                    `${counts.get(c.id)} sản phẩm trong danh mục này sẽ không còn hiển thị với khách.`,
+                    "Ẩn danh mục",
+                  );
+                  if (!yes) return;
+                }
+                await api.request("/admin/categories/" + c.id, "PATCH", { isActive: !c.isActive });
+                notify(`${c.isActive ? "Đã ẩn" : "Đã hiện"} danh mục “${c.name}”.`);
+                await loadCatalogue();
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function resetCategoryForm() {
+    categoryForm.reset();
+    categoryForm.elements.id.value = "";
+    categorySlugTouched = false;
+    $("[data-category-form-title]").textContent = "Thêm danh mục";
+  }
+  categoryForm.addEventListener("input", (e) => {
+    const f = categoryForm.elements;
+    if (e.target === f.name && !categorySlugTouched) f.slug.value = slugify(f.name.value);
+    if (e.target === f.slug) categorySlugTouched = true;
+  });
+  $("[data-create-category]").addEventListener("click", () => {
+    resetCategoryForm();
+    openEditor("category");
+  });
+  categoryForm.addEventListener(
+    "submit",
+    editorSubmit(async (f) => {
       const id = f.id.value;
-      const body = {
-        name: f.name.value.trim(),
-        slug: f.slug.value.trim(),
-      };
+      const body = { name: f.name.value.trim(), slug: f.slug.value.trim() };
       if (id) await api.request("/admin/categories/" + id, "PATCH", body);
       else await api.request("/admin/categories", "POST", body);
-      f.reset();
-      f.elements.id.value = "";
-      document.querySelector("[data-category-form-title]").textContent = "Thêm danh mục";
-      ui.message("Đã lưu danh mục.");
+      $("#category-dialog").close();
+      notify(`Đã lưu danh mục “${body.name}”.`);
       await loadCatalogue();
-    });
+    }),
+  );
 
-  // 5. VOUCHER & KHUYẾN MÃI
+  /* ================= 5. VOUCHER ================= */
+  const voucherForm = $("[data-voucher-form]");
+
+  function voucherState(v) {
+    const now = Date.now();
+    if (!v.isActive) return ["Đã tắt", "neutral"];
+    if (new Date(v.startsAt).getTime() > now) return ["Sắp diễn ra", "info"];
+    if (new Date(v.endsAt).getTime() < now) return ["Hết hạn", "danger"];
+    if (v.usageLimit && (v.usedCount ?? 0) >= v.usageLimit) return ["Hết lượt", "warn"];
+    return ["Đang chạy", "ok"];
+  }
+
+  function discountText(type, value, max) {
+    return type === "PERCENT"
+      ? `${value}%` + (max ? ` (tối đa ${ui.money(max)})` : "")
+      : ui.money(value);
+  }
+
+  async function loadVouchers() {
+    cachedVouchers = (await api.request("/admin/vouchers?page=1&pageSize=100")).data;
+    const tbody = $("[data-admin-vouchers]");
+    if (!cachedVouchers.length) return emptyRow(tbody, 7, "Chưa có voucher nào. Bấm “Thêm voucher” để tạo mã đầu tiên.");
+    tbody.replaceChildren(
+      ...cachedVouchers.map((v) => {
+        const used = v.usedCount ?? 0;
+        const fill = h("div", { class: "admin-progress__fill" });
+        fill.style.width = v.usageLimit ? Math.min(100, Math.round((used / v.usageLimit) * 100)) + "%" : "0";
+        const [stateText, tone] = voucherState(v);
+        return h(
+          "tr",
+          {},
+          h("td", {}, h("strong", { class: "admin-code" }, v.code)),
+          h("td", {}, discountText(v.discountType, v.discountValue, v.maxDiscountAmount)),
+          h("td", { class: "is-num" }, ui.money(v.minOrderAmount || 0)),
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-progress" },
+              h("span", {}, `${used} / ${v.usageLimit ?? "∞"}`),
+              v.usageLimit ? h("div", { class: "admin-progress__track" }, fill) : null,
+            ),
+          ),
+          h("td", {}, `${shortDate(v.startsAt)} → ${shortDate(v.endsAt)}`),
+          h("td", {}, badge(stateText, tone)),
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-actions" },
+              button("Sửa", "edit", "ghost", () => fillVoucherForm(v)),
+              button(v.isActive ? "Tắt" : "Bật", v.isActive ? "eye-off" : "eye", "ghost", async () => {
+                await api.request("/admin/vouchers/" + v.id, "PATCH", { isActive: !v.isActive });
+                notify(`${v.isActive ? "Đã tắt" : "Đã bật"} voucher ${v.code}.`);
+                await loadVouchers();
+              }),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  function updateVoucherForm() {
+    const f = voucherForm.elements;
+    const percent = f.discountType.value === "PERCENT";
+    $("[data-discount-unit]").textContent = percent ? "%" : "đ";
+    f.discountValue.max = percent ? "100" : "";
+    $("[data-max-discount-field]").hidden = !percent;
+    const value = Number(f.discountValue.value);
+    const min = Number(f.minOrderAmount.value || 0);
+    const max = Number(f.maxDiscountAmount.value || 0);
+    const code = f.code.value.trim().toUpperCase();
+    $("[data-voucher-preview]").textContent = value
+      ? `Khách nhập ${code || "mã"} được giảm ${discountText(f.discountType.value, value, percent ? max : 0)}` +
+        (min ? ` cho đơn từ ${ui.money(min)}` : " cho mọi đơn hàng") +
+        (f.startsAt.value && f.endsAt.value
+          ? `, từ ${new Date(f.startsAt.value).toLocaleString("vi-VN")} đến ${new Date(f.endsAt.value).toLocaleString("vi-VN")}.`
+          : ".")
+      : "";
+  }
+
+  function setVoucherDuration(days) {
+    const f = voucherForm.elements;
+    const start = f.startsAt.value ? new Date(f.startsAt.value) : new Date();
+    f.startsAt.value = toLocalInput(start);
+    f.endsAt.value = toLocalInput(new Date(start.getTime() + days * 86400000));
+    updateVoucherForm();
+  }
+
+  voucherForm.addEventListener("input", (e) => {
+    if (e.target.name === "code") {
+      const pos = e.target.selectionStart;
+      e.target.value = e.target.value.toUpperCase().replace(/\s+/g, "");
+      e.target.setSelectionRange(pos, pos);
+    }
+    updateVoucherForm();
+  });
+  voucherForm.addEventListener("change", updateVoucherForm);
+  $$("[data-voucher-days]").forEach((b) =>
+    b.addEventListener("click", () => setVoucherDuration(Number(b.dataset.voucherDays))),
+  );
+  $("[data-random-code]").addEventListener("click", () => {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    voucherForm.elements.code.value = "WL" + [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
+    updateVoucherForm();
+  });
+
+  function resetVoucherForm() {
+    voucherForm.reset();
+    voucherForm.elements.id.value = "";
+    $("[data-voucher-form-title]").textContent = "Thêm voucher";
+    const now = new Date();
+    voucherForm.elements.startsAt.value = toLocalInput(now);
+    voucherForm.elements.endsAt.value = toLocalInput(new Date(now.getTime() + 30 * 86400000));
+    updateVoucherForm();
+  }
+
   function fillVoucherForm(v) {
-    const f = document.querySelector("[data-voucher-form]").elements;
-    document.querySelector("[data-voucher-form-title]").textContent = "Sửa voucher: " + v.code;
+    resetVoucherForm();
+    const f = voucherForm.elements;
+    $("[data-voucher-form-title]").textContent = "Sửa voucher: " + v.code;
     f.id.value = v.id;
     f.code.value = v.code;
     f.discountType.value = v.discountType;
@@ -502,141 +1295,93 @@
     f.perUserLimit.value = v.perUserLimit ?? "";
     f.startsAt.value = toLocalInput(v.startsAt);
     f.endsAt.value = toLocalInput(v.endsAt);
+    updateVoucherForm();
+    openEditor("voucher");
   }
 
-  function resetVoucherForm() {
-    const form = document.querySelector("[data-voucher-form]");
-    form.reset();
-    form.elements.id.value = "";
-    document.querySelector("[data-voucher-form-title]").textContent = "Tạo voucher mới";
-  }
+  $("[data-create-voucher]").addEventListener("click", () => {
+    resetVoucherForm();
+    openEditor("voucher");
+  });
 
-  async function loadVouchers() {
-    cachedVouchers = (await api.request("/admin/vouchers?page=1&pageSize=100")).data;
-    const tbody = document.querySelector("[data-admin-vouchers]");
-    tbody.textContent = "";
-    cachedVouchers.forEach((v) => {
-      const tr = document.createElement("tr"),
-        actions = ui.el("td", undefined, "admin-actions");
-      const editBtn = ui.el("button", "Sửa", "c-btn c-btn--ghost");
-      editBtn.type = "button";
-      editBtn.addEventListener("click", () => fillVoucherForm(v));
-
-      const toggle = ui.el(
-        "button",
-        v.isActive ? "Tắt" : "Bật",
-        "c-btn c-btn--ghost",
-      );
-      toggle.type = "button";
-      toggle.addEventListener("click", async () => {
-        await api.request("/admin/vouchers/" + v.id, "PATCH", {
-          isActive: !v.isActive,
-        });
-        await loadVouchers();
-      });
-      actions.append(editBtn, toggle);
-
-      const usedText = `${v.usedCount ?? 0} / ${v.usageLimit ?? "∞"}`;
-      tr.append(
-        ui.el("td", v.code),
-        ui.el(
-          "td",
-          v.discountType === "PERCENT"
-            ? v.discountValue + "%" + (v.maxDiscountAmount ? ` (tối đa ${ui.money(v.maxDiscountAmount)})` : "")
-            : ui.money(v.discountValue),
-        ),
-        ui.el("td", ui.money(v.minOrderAmount)),
-        ui.el("td", usedText),
-        ui.el("td", `${ui.date(v.startsAt)} → ${ui.date(v.endsAt)}`),
-        ui.el("td", v.isActive ? "Hoạt động" : "Tắt"),
-        actions,
-      );
-      tbody.appendChild(tr);
-    });
-  }
-
-  document.querySelector("[data-voucher-reset]").addEventListener("click", resetVoucherForm);
-
-  document
-    .querySelector("[data-voucher-form]")
-    .addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const f = e.target.elements;
+  voucherForm.addEventListener(
+    "submit",
+    editorSubmit(async (f) => {
       const id = f.id.value;
+      const percent = f.discountType.value === "PERCENT";
+      const start = new Date(f.startsAt.value), end = new Date(f.endsAt.value);
+      if (!(end > start)) throw new Error("Thời gian kết thúc phải sau thời gian bắt đầu.");
       const body = {
         code: f.code.value.trim().toUpperCase(),
         discountType: f.discountType.value,
         discountValue: Number(f.discountValue.value),
         minOrderAmount: Number(f.minOrderAmount.value || 0),
-        maxDiscountAmount: f.maxDiscountAmount.value ? Number(f.maxDiscountAmount.value) : null,
+        maxDiscountAmount: percent && f.maxDiscountAmount.value ? Number(f.maxDiscountAmount.value) : null,
         usageLimit: f.usageLimit.value ? Number(f.usageLimit.value) : null,
         perUserLimit: f.perUserLimit.value ? Number(f.perUserLimit.value) : null,
-        startsAt: new Date(f.startsAt.value).toISOString(),
-        endsAt: new Date(f.endsAt.value).toISOString(),
+        startsAt: start.toISOString(),
+        endsAt: end.toISOString(),
       };
       if (id) await api.request("/admin/vouchers/" + id, "PATCH", body);
       else await api.request("/admin/vouchers", "POST", body);
-      resetVoucherForm();
-      ui.message("Đã lưu voucher.");
+      $("#voucher-dialog").close();
+      notify(`Đã lưu voucher ${body.code}.`);
       await loadVouchers();
-    });
+    }),
+  );
 
-  // 6. KHÁCH HÀNG
+  /* ================= 6. KHÁCH HÀNG ================= */
   function renderCustomers() {
-    const q = document.getElementById("customer-search").value.trim().toLowerCase();
+    const q = $("#customer-search").value.trim().toLowerCase();
     const rows = q
-      ? cachedCustomers.filter(
-          (u) =>
-            u.name.toLowerCase().includes(q) ||
-            u.email.toLowerCase().includes(q),
-        )
+      ? cachedCustomers.filter((u) => (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))
       : cachedCustomers;
-
-    const tbody = document.querySelector("[data-admin-customers]");
-    tbody.textContent = "";
-    rows.forEach((u) => {
-      const tr = document.createElement("tr"),
-        actions = ui.el("td", undefined, "admin-actions");
-      if (u.role !== "ADMIN") {
-        const toggle = ui.el(
-          "button",
-          u.isActive ? "Khóa" : "Mở khóa",
-          "c-btn c-btn--ghost",
+    const locked = cachedCustomers.filter((u) => !u.isActive).length;
+    $("[data-customer-summary]").textContent =
+      `${cachedCustomers.length} tài khoản` + (locked ? ` · ${locked} bị khóa` : "");
+    const tbody = $("[data-admin-customers]");
+    if (!rows.length) return emptyRow(tbody, 6, "Không tìm thấy khách hàng phù hợp.");
+    tbody.replaceChildren(
+      ...rows.map((u) => {
+        const actions = h("div", { class: "admin-actions" });
+        if (u.role !== "ADMIN")
+          actions.append(
+            button(u.isActive ? "Khóa" : "Mở khóa", u.isActive ? "lock" : "unlock", u.isActive ? "danger" : "ghost", async () => {
+              if (u.isActive) {
+                const yes = await confirmAction(
+                  `Khóa tài khoản ${u.name}?`,
+                  "Khách sẽ không thể đăng nhập cho tới khi được mở khóa.",
+                  "Khóa tài khoản",
+                  true,
+                );
+                if (!yes) return;
+              }
+              await api.request("/admin/customers/" + u.id, "PATCH", { isActive: !u.isActive });
+              notify(`${u.isActive ? "Đã khóa" : "Đã mở khóa"} tài khoản ${u.email}.`);
+              await loadCustomers();
+            }),
+          );
+        return h(
+          "tr",
+          {},
+          h("td", {}, h("strong", {}, u.name || "—")),
+          h("td", {}, u.email),
+          h("td", {}, u.role === "ADMIN" ? badge("Quản trị", "info") : badge("Khách hàng")),
+          h("td", {}, u.isActive ? badge("Hoạt động", "ok") : badge("Bị khóa", "danger")),
+          h("td", {}, shortDate(u.createdAt)),
+          h("td", {}, actions),
         );
-        toggle.type = "button";
-        toggle.addEventListener("click", async () => {
-          await api.request("/admin/customers/" + u.id, "PATCH", {
-            isActive: !u.isActive,
-          });
-          await loadCustomers();
-        });
-        actions.appendChild(toggle);
-      }
-      tr.append(
-        ui.el("td", u.name),
-        ui.el("td", u.email),
-        ui.el("td", u.role),
-        ui.el("td", u.isActive ? "Hoạt động" : "Bị khóa"),
-        ui.el("td", ui.date(u.createdAt)),
-        actions,
-      );
-      tbody.appendChild(tr);
-    });
+      }),
+    );
   }
 
   async function loadCustomers() {
     cachedCustomers = (await api.request("/admin/customers?page=1&pageSize=100")).data;
     renderCustomers();
   }
+  $("#customer-search").addEventListener("input", debounce(renderCustomers, 150));
 
-  document.getElementById("customer-search-btn").addEventListener("click", renderCustomers);
-  document.getElementById("customer-search").addEventListener("input", renderCustomers);
-
-  await Promise.all([
-    loadDashboard(),
-    loadOrders(),
-    loadCatalogue(),
-    loadVouchers(),
-    loadCustomers(),
-  ]);
+  resetVoucherForm();
+  renderGallery();
+  await Promise.all([loadDashboard(), loadOrders(), loadCatalogue(), loadVouchers(), loadCustomers()]);
 })().catch((e) => window.WonderlabUI.message(e.message, true));
