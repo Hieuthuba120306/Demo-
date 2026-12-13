@@ -104,19 +104,22 @@ giá/tồn kho sản phẩm đã có. Seed điền số cân nặng/kích thư�
 trống; admin cần cập nhật số đo thực tế trước khi dùng cước live.
 Không seed khách hàng giả hay gán đánh giá mẫu thành đánh giá đã mua.
 
-SePay và từng hãng vận chuyển **tắt theo mặc định**. Đặt hàng bị chặn rõ ràng nếu SePay
-chưa cấu hình, thay vì tạo thanh toán giả. Bật dịch vụ theo [SePay](sepay.md) và
-[vận chuyển](shipping.md). Các chức năng đăng ký/đăng nhập/catalogue/giỏ hàng vẫn dùng được.
+SePay và GHN **tắt theo mặc định**. Khi SePay chưa cấu hình, khách vẫn đặt được đơn COD;
+chọn SePay sẽ bị từ chối rõ ràng thay vì tạo thanh toán giả. Đặt hàng cần báo giá GHN, nên
+phải cấu hình GHN theo [vận chuyển](shipping.md); SePay theo [SePay](sepay.md). Đăng ký,
+đăng nhập, catalogue và giỏ hàng dùng được khi chưa cấu hình hai dịch vụ này.
 
-## Các trang mới
+## Các trang dùng API
 
-- `/account.html`: đăng ký, đăng nhập, đăng xuất, liên kết đơn hàng.
-- `/checkout.html`: địa chỉ, voucher, phí vận chuyển và tạo đơn.
+- `/account.html`: đăng ký, đăng nhập (email hoặc Google), hồ sơ, địa chỉ, yêu thích, quà tặng.
+- `/checkout.html`: địa chỉ, voucher, phí GHN, COD hoặc SePay và tạo đơn.
 - `/orders.html`: lịch sử đơn; `?id=<uuid>` xem đơn và QR thanh toán còn hiệu lực.
+- `/admin.html`: trang quản trị, chỉ cho Admin (tổng quan, đơn hàng, sản phẩm & nhóm, danh mục,
+  voucher, khách hàng, đóng gói). Admin đăng nhập mà mở trang cửa hàng sẽ được chuyển về đây.
 
 Khách chưa đăng nhập có giỏ cục bộ. Khi đăng nhập, giỏ được nhập bằng yêu cầu idempotent;
 chỉ xóa bản cục bộ sau khi server xác nhận. Nếu không đủ tồn kho, thông báo lỗi và giữ bản cũ.
-Admin dùng API được mô tả trong [api.md](api.md); chưa có dashboard Admin đầy đủ.
+Admin quản trị qua `admin.html`; API tương ứng ở [api.md](api.md).
 
 Trang giỏ hàng hỗ trợ nút tăng/giảm, nhập trực tiếp số lượng nguyên 1–99 và xóa sản phẩm.
 Khi API khả dụng, thêm hàng kiểm tra tồn kho và lấy giá hiện tại từ server; trang giỏ
@@ -129,7 +132,7 @@ Khi giỏ tài khoản thay đổi ở tab khác, tóm tắt tự cập nhật v
 giao hàng cũ để người mua kiểm tra lại. Tạo đơn khóa thao tác gửi lặp; khi mất phản hồi,
 giữ mã yêu cầu để thử lại an toàn. Đơn và chi tiết được lưu trong một transaction MySQL,
 giữ bản chụp giá/địa chỉ, trừ tồn kho và xóa giỏ sau khi tạo đơn thành công.
-Lỗi tải checkout có nút thử tải lại. Đặt hàng vẫn cần bật SePay theo cấu hình ở trên.
+Lỗi tải checkout có nút thử tải lại.
 
 ## Kiểm thử
 
@@ -157,11 +160,12 @@ thành đường dẫn Chrome/Chromium đã cài trên máy.
 ## Database và ERD
 
 ```bash
-npm run db:erd
+npm run db:erd          # docs/database-erd.dot, .svg, .png (cần Graphviz `dot`)
+npm run db:erd:drawio   # docs/database-erd.drawio, mở và chỉnh bằng draw.io
 ```
 
-Lệnh xuất ERD cần Graphviz (`dot`), đọc metadata database đã migrate, xuất
-`docs/database-erd.dot`, `.svg`, `.png`. Có thể xem ảnh đã cung cấp mà không cài Graphviz.
+Cả hai lệnh đọc metadata của database đã migrate. ERD Graphviz gom bảng theo nhóm nghiệp vụ;
+bản draw.io có đủ cột và đường nối vuông góc. Có thể xem ảnh đã cung cấp mà không cài Graphviz.
 [Thiết kế và ràng buộc](database-design.md) giải thích PK/FK, unique và chính sách xóa.
 Migration lấy named lock GET_LOCK trên một connection, kiểm tra SHA-256 và ghi tiến độ
 từng statement. DDL MySQL implicit commit nên không hứa rollback toàn bộ migration;
@@ -189,11 +193,6 @@ Không sửa migration đã áp dụng; thêm file có số phiên bản tiếp 
   backup đã kiểm tra khi cần rollback schema; script không tự chạy DROP hoặc reset dữ liệu.
 
 Các giới hạn/tình huống chưa kiểm chứng với nhà cung cấp được ghi ở [kho-khan.md](kho-khan.md).
-
-## Chuyển từ PostgreSQL
-
-Xem [quy trình chuyển dữ liệu](mysql-migration.md). MySQL dùng compose project và volume
-riêng; không dùng volume PostgreSQL cho MySQL. Không chạy seed trước khi import dữ liệu cũ.
 
 ## Đăng nhập với Google
 

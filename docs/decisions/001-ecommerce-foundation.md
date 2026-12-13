@@ -1,7 +1,9 @@
 # ADR-001: Express, PostgreSQL và xác nhận giao dịch tại server
 
 Ngày: 2026-12-09. Trạng thái: Quyết định PostgreSQL đã được thay thế bởi [ADR-002](002-mysql.md).
-Các quyết định Express/auth/tích hợp vẫn áp dụng. Tài liệu này giữ lịch sử lựa chọn ban đầu.
+Vận chuyển sau đó thu gọn còn GHN (bỏ giao thủ công, GHTK, Viettel Post); trang quản trị
+`admin.html` đã được xây dựng. Các quyết định Express/auth/xác nhận giao dịch vẫn áp dụng.
+Tài liệu này giữ lịch sử lựa chọn ban đầu.
 
 ## Bối cảnh
 

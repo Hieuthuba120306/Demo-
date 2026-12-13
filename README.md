@@ -1,161 +1,125 @@
 # WONDERLAB — đồ chơi giáo dục cho trẻ 4–12 tuổi
 
-Website TMĐT của dự án học tập **PTUD_N1**. Frontend HTML/CSS/JavaScript, trình xem 3D
-Vue; backend Express 5 và MySQL 8.4 LTS. Có API sản phẩm, giỏ hàng, đơn hàng, voucher,
-đăng nhập Customer/Admin, SePay VietQR và vận chuyển qua Giao Hàng Nhanh (GHN).
+Website thương mại điện tử của dự án học tập **PTUD_N1**. Frontend HTML/CSS/JavaScript thuần
+(trình xem 3D viết bằng Vue), backend Express 5 + MySQL 8.4 LTS. Có catalogue 72 sản phẩm,
+giỏ hàng, đặt hàng, voucher, tài khoản khách (email hoặc Google), trang quản trị, thanh toán
+SePay VietQR hoặc COD và vận chuyển qua Giao Hàng Nhanh (GHN).
 
-## Pages
+## Tác nhân
 
-| File | Page | Focal point |
-|---|---|---|
-| `index.html` | Trang chủ | Ảnh trẻ đang lắp ráp + câu định hướng theo độ tuổi |
-| `products.html` | Danh sách sản phẩm (60 sản phẩm được nhóm theo danh mục) | Sản phẩm |
-| `product-detail.html` | Chi tiết sản phẩm (`?sp=<slug>` cho 60 sản phẩm) | Thư viện ảnh |
-| `about.html` | Giới thiệu cửa hàng | Ảnh lớp học + phần kể chuyện |
+| Tác nhân | Được làm |
+|---|---|
+| Khách vãng lai | Xem sản phẩm, giỏ hàng lưu trên trình duyệt, đăng ký/đăng nhập |
+| Khách có tài khoản | Như trên, cộng giỏ hàng lưu ở MySQL, đặt hàng, theo dõi đơn, yêu thích, đánh giá sản phẩm đã nhận |
+| Quản trị viên | Chỉ dùng `admin.html`: sản phẩm và danh mục, đơn hàng, voucher, khách hàng, số đo đóng gói. Admin không mua hàng: các trang cửa hàng tự chuyển về `admin.html`, server từ chối giỏ/đơn/dữ liệu mua sắm của tài khoản Admin |
+
+## Các trang
+
+| File | Trang |
+|---|---|
+| `index.html` | Trang chủ |
+| `products.html` | Danh sách sản phẩm: lọc theo danh mục, tuổi, giá, kỹ năng; sắp xếp; trạng thái ghi vào URL |
+| `product-detail.html` | Chi tiết sản phẩm (`?sp=<slug>`): ảnh, video, mô hình 3D, đánh giá |
+| `hot-deal.html` | Sản phẩm đang giảm giá |
+| `3d-experience.html` | Trải nghiệm các sản phẩm có mô hình 3D |
+| `blog.html`, `about.html` | Bài viết và giới thiệu |
+| `cart.html` | Giỏ hàng |
+| `checkout.html` | Đặt hàng: địa chỉ, phí GHN, voucher, COD hoặc SePay |
+| `orders.html` | Đơn của tôi, mã VietQR, trạng thái giao hàng |
+| `account.html` | Đăng nhập, đăng ký, hồ sơ, địa chỉ, yêu thích, quà tặng |
+| `admin.html` | Trang quản trị (chỉ Admin) |
 
 ## Chạy website đầy đủ
 
-Chỉ cần cài và mở Docker Desktop (Windows/macOS) hoặc Docker Engine kèm Compose
-(Linux), Docker Compose từ 2.24 trở lên. Trong thư mục source chạy:
+Cần Docker Desktop (Windows/macOS) hoặc Docker Engine kèm Compose ≥ 2.24 (Linux):
 
 ```bash
 docker compose up --build -d
 ```
 
-Mở **http://localhost:4180** sau khi khởi tạo xong. Không cần `.env`, Node.js hay MySQL
-trên máy. Docker tự tạo mật khẩu ngẫu nhiên, tạo database, migrate và seed danh mục;
-các lần chạy sau giữ nguyên dữ liệu và tồn kho.
+Mở **http://localhost:4180**. Không cần `.env`, Node.js hay MySQL trên máy: Docker tự tạo
+mật khẩu ngẫu nhiên, tạo database, migrate và seed catalogue. Các lần chạy sau giữ nguyên
+dữ liệu. Sau khi sửa code, chạy lại lệnh trên để build image mới.
 
 ```bash
 docker compose ps
 docker compose logs --tail=100 app
-docker compose down
+docker compose down        # giữ dữ liệu; thêm -v sẽ xóa cả database
 ```
 
-`down` giữ dữ liệu trong volume. Không thêm `-v` nếu muốn giữ database và mật khẩu.
-Tạo Admin bằng `docker compose exec app node server/scripts/docker-start.js admin`
-trong terminal tương tác; không có tài khoản Admin mặc định.
+Không có tài khoản Admin mặc định. Tạo bằng
+`docker compose exec app node server/scripts/docker-start.js admin` trong terminal tương tác.
 
-Xem [hướng dẫn Docker, cấu hình tùy chọn và chạy Node trực tiếp](docs/backend-setup.md).
-`.env.example` mô tả cấu hình; không commit `.env`. Chạy local không cần `.env`, nhưng
-muốn nhận phí GHN thì mỗi máy cần tự cấu hình token/Shop ID trong `.env` theo
-[hướng dẫn vận chuyển](docs/shipping.md). SePay và GHN đều tắt theo mặc định. Xem thêm
-[SePay](docs/sepay.md) và [API](docs/api.md).
-
-## Tài liệu database và báo cáo
-
-- [ERD dạng SVG](docs/database-erd.svg) · [PNG](docs/database-erd.png).
-- [Thiết kế database, PK/FK/ràng buộc](docs/database-design.md).
-- [Quyết định kiến trúc MySQL](docs/decisions/002-mysql.md).
-- [Khó khăn và cách xử lý](docs/kho-khan.md).
-- [Kết quả 37 bài kiểm thử và giới hạn nghiệm thu](docs/verification.md).
-- [Phạm vi và đặc tả](docs/spec/capability-map.md) · [tiến độ](docs/tasks/todo.md).
-
-ERD được xuất từ database đã migrate: **22 bảng, 25 khóa ngoại**, chưa tính bảng kỹ thuật
-schema_migrations. `npm run db:erd` xuất lại ảnh nếu có Graphviz.
+Cấu hình tùy chọn, chạy Node trực tiếp và đăng nhập Google: [backend-setup.md](docs/backend-setup.md).
+SePay và GHN tắt theo mặc định; muốn có phí GHN thì mỗi máy tự cấu hình token/Shop ID trong
+`.env` theo [shipping.md](docs/shipping.md). Xem thêm [sepay.md](docs/sepay.md) và [api.md](docs/api.md).
+Không commit `.env`.
 
 ## Kiểm thử
 
 ```bash
-npm test
-npm run test:integration
-npm run test:browser
-npm run check
+npm run check              # cú pháp JavaScript
+npm test                   # unit
+npm run test:integration   # API + MySQL
+npm run test:browser       # Chrome qua Playwright
 ```
 
-Cần TEST_DATABASE_URL riêng kết thúc `_test`; hướng dẫn tạo ở `docs/backend-setup.md`.
-Kiểm thử nhà cung cấp trong suite dùng dữ liệu mô phỏng, không phát sinh tiền/vận đơn thật.
+Cần `TEST_DATABASE_URL` riêng có tên kết thúc bằng `_test` (xem backend-setup.md). Test nhà
+cung cấp dùng dữ liệu mô phỏng, không phát sinh tiền hay vận đơn thật. CI chạy toàn bộ trên
+mỗi PR: [ci.md](docs/ci.md). Kết quả gần nhất: [verification.md](docs/verification.md).
+
+## Tài liệu
+
+- [Thiết kế database](docs/database-design.md) và ERD: [draw.io](docs/database-erd.drawio)
+  ([ảnh xem trước](docs/database-erd-drawio-preview.png)), [SVG](docs/database-erd.svg),
+  [PNG](docs/database-erd.png). Hiện có **26 bảng, 34 khóa ngoại** (không tính `schema_migrations`).
+  Xuất lại bằng `npm run db:erd:drawio` và `npm run db:erd` (cần Graphviz).
+- [Dữ liệu được lưu ở đâu](docs/database-persistence.md): MySQL hay trình duyệt.
+- [API](docs/api.md) · [SePay](docs/sepay.md) · [GHN](docs/shipping.md) · [CI](docs/ci.md).
+- Quyết định kiến trúc: [ADR-001](docs/decisions/001-ecommerce-foundation.md),
+  [ADR-002 MySQL](docs/decisions/002-mysql.md).
+- Lịch sử dự án: [khó khăn và cách xử lý](docs/kho-khan.md), [đặc tả ban đầu](docs/spec/capability-map.md),
+  [kế hoạch](docs/tasks/plan.md) · [tiến độ](docs/tasks/todo.md).
+
+## Cấu trúc thư mục
+
+```
+*.html                 các trang (phục vụ trực tiếp, không có bước build)
+css/style.css          giao diện cửa hàng; css/commerce.css tài khoản/giỏ/checkout; css/admin.css trang quản trị
+js/api.js              client API: phiên, giỏ khách/giỏ MySQL, CSRF
+js/main.js, js/ui.js   header, drawer giỏ, thông báo, kiểm tra quyền trang
+js/product-data.js     dữ liệu catalogue (72 sản phẩm) dùng cho seed và chế độ xem tĩnh
+js/catalogue-meta.js   danh mục, nhóm tuổi, kỹ năng cho bộ lọc
+js/admin*.js           trang quản trị
+assets/                ảnh, video, font tự host, mô hình 3D (assets/models), trình xem 3D đã build (assets/vue-viewer)
+vue-demo/              mã nguồn Vue của trình xem 3D (xem vue-demo/README.md)
+server/src/            Express API
+server/db/migrations/  schema MySQL (010 migration)
+server/scripts/        migrate, seed, tạo Admin, số đo đóng gói, xuất ERD, khởi động Docker
+server/test/           unit, integration, browser
+docs/                  tài liệu
+```
 
 ## Xem giao diện tĩnh
 
-GitHub Pages dùng dữ liệu giao diện có sẵn; localhost chạy Express dùng API và MySQL.
-Nhận xét sẵn có có thể được nhập vào bảng `catalogue_reviews` bằng
-`npm run db:import:catalogue-reviews` sau khi migrate (cần Node và `.env`). API phân biệt
-nguồn `CATALOGUE` với `CUSTOMER`; nhận xét mẫu không được gắn nhãn đã mua.
-Xem [báo cáo đồng bộ dữ liệu](docs/database-sync.md).
-
-`python3 -m http.server 4180` chỉ dùng để xem giao diện mẫu. Tính năng tài khoản,
-đơn hàng và thanh toán cần chạy Express theo hướng dẫn trên.
-
-## Cấu trúc
-
-```
-index.html  products.html  product-detail.html  about.html
-css/style.css        # 00 fonts → 21 motion, toàn bộ token nằm ở :root
-js/main.js           # nav mobile, giỏ khách/giỏ API, drawer, toast
-js/products.js       # lọc, sắp xếp, trạng thái URL, drawer bộ lọc trên mobile
-js/product-detail.js # gallery, tabs, số lượng, thêm vào giỏ
-js/product-data.js   # dữ liệu 60 sản phẩm cho trang chi tiết (?sp=)
-assets/fonts/        # Be Vietnam Pro (woff2, tự host, 3 subset)
-assets/img/          # logo-wonderlab.png + ảnh sản phẩm
-assets/favicon.png   # favicon cắt từ logo
-```
+GitHub Pages phục vụ phần tĩnh từ nhánh `main` và dùng dữ liệu trong `js/product-data.js`.
+Tài khoản, giỏ hàng MySQL, đặt hàng và thanh toán cần chạy Express như trên.
 
 ## Design system
 
-- Bảng màu: `#2457A7` (chính), `#FFC857` (nhấn), `#45B8AC` (phụ), `#FFFDF7` (nền),
-  `#263238` / `#5F6B76` (chữ), `#DCE3EA` (viền). Không gradient, không tím.
-- Font: Be Vietnam Pro, tự host — không phụ thuộc Google Fonts khi demo offline.
-- Bo góc: 16px cho thẻ, 10px cho nút và ô nhập. Khoảng cách theo bước 8px.
-- Teal chỉ dùng làm **nền/khối màu**, không dùng làm màu chữ (tương phản 2.2:1 trên trắng).
-  Vàng chỉ đi với chữ `#263238` (8.5:1). Xanh dương chỉ đi với chữ trắng (7.0:1).
-- Logo: logo chính thức "Bé Khám Phá WONDERLAB" (nhân vật + wordmark nhiều màu).
-  File gốc đã được cắt sát viền và tách nền trắng → `assets/img/logo-wonderlab.png`.
-  Vì logo nhiều màu nên ở footer (nền xanh) logo đặt trên một tấm nền trắng bo góc;
-  favicon là phần đầu nhân vật + kính lúp trên nền kem (`assets/favicon.png`).
+- Màu: `#2457A7` (chính), `#FFC857` (nhấn), `#45B8AC` (phụ), `#FFFDF7` (nền),
+  `#263238` / `#5F6B76` (chữ), `#DCE3EA` (viền).
+- Font Be Vietnam Pro tự host (subset latin + vietnamese), không phụ thuộc Google Fonts.
+- Bo góc 16px cho thẻ, 10px cho nút và ô nhập; khoảng cách theo bước 8px.
+- Teal chỉ làm nền/khối màu (tương phản 2.2:1 trên trắng). Vàng chỉ đi với chữ `#263238`
+  (8.5:1). Xanh dương chỉ đi với chữ trắng (7.0:1).
+- Logo "Bé Khám Phá WONDERLAB" ở `assets/img/logo-wonderlab.png`; favicon `assets/img/favicon.png`.
 
-## Giỏ hàng
+## Ảnh và video
 
-Khách chưa đăng nhập lưu giỏ bằng `localStorage` (`wonderlab_cart_v1`). Sau đăng nhập,
-giỏ được nhập và lưu ở MySQL qua API; giá/kho/tổng tiền được kiểm tra tại server.
-Trang `cart.html` và drawer dùng chung dữ liệu. Đặt đơn ở `checkout.html`, xem VietQR và
-trạng thái ở `orders.html`. Nếu nhập giỏ gặp lỗi, giỏ cũ được giữ để thử lại.
-
-## Bộ lọc
-
-Bộ lọc chạy trên chính markup của danh sách (`data-*`), nên khi tắt JavaScript trang vẫn
-hiển thị đủ 60 sản phẩm. Trạng thái lọc được ghi vào URL:
-`products.html?danh-muc=stem,logic&tuoi=6-8&gia=duoi-300&ky-nang=tu-duy&sort=price-asc&q=robot`
-
-## Ảnh
-
-- Ảnh sản phẩm: ảnh studio tự tạo theo cùng một bố cục (nền kem, góc 3/4), dùng cho 60 sản phẩm.
-- Ảnh đời sống: Pexels — `kaboompics.com` (trang chủ) và `Ksenia Chernaya` (trang giới thiệu);
-  phần credit nằm trong `alt` của ảnh.
-- Thông tin liên hệ trong footer/about là **thông tin mẫu** của bài tập, không phải địa chỉ thật.
-
-## Video sản phẩm
-
-- 60 video nằm trong `assets/videos/trang-1/` đến `trang-5/`, giữ nhóm thư mục từ nguồn.
-- Tên file dùng mã sản phẩm (`<slug>.mp4`); trường `video` trong `product-data.js` và
-  `js/product-data.js` ghép video với đúng sản phẩm, kể cả khi đổi thứ tự danh sách.
-- Video Domino được chuyển từ MOV/HEVC sang MP4/H.264; các MP4 khác giữ nguyên nội dung.
-- Trang danh sách dùng `catalogue-meta.js`, `product-data.js` và `products.js` ở thư mục gốc.
-  Trang chi tiết phát video trong thư viện ảnh hoặc tab Video thực tế.
-- Video sản phẩm chỉ tải khi người xem mở video; có điều khiển phát, âm lượng và toàn màn hình.
-
-## Chức năng giỏ hàng
-
-Website đã bổ sung trang giỏ hàng với các chức năng:
-
-- Thêm sản phẩm từ trang danh sách và trang chi tiết.
-- Tăng số lượng nếu sản phẩm đã tồn tại.
-- Hiển thị tên, hình ảnh, đơn giá và số lượng.
-- Tăng, giảm và xóa sản phẩm.
-- Tính thành tiền từng sản phẩm.
-- Tính tổng số lượng và tổng tiền.
-- Đồng bộ số lượng sản phẩm trên biểu tượng giỏ hàng.
-- Hiển thị thông báo khi giỏ hàng trống.
-
-### Cấu trúc dữ liệu
-
-Giỏ khách dùng khóa localStorage `wonderlab_cart_v1`; giỏ tài khoản dùng bảng
-`carts`/`cart_items`. Không lưu auth token trong localStorage.
-
-### Trang giỏ hàng
-
-cart.html
-
-### Công nghệ
-
-HTML5, CSS3, JavaScript, Express 5 và MySQL; localStorage chỉ cho giỏ khách.
+- Ảnh sản phẩm studio cùng bố cục (nền kem, góc 3/4) trong `assets/img/products/`; ảnh do Admin
+  tải lên nằm ở `assets/img/uploads/` (volume Docker riêng).
+- Ảnh đời sống từ Pexels (kaboompics.com, Ksenia Chernaya); credit nằm trong `alt`.
+- 60 video sản phẩm trong `assets/videos/trang-1/` … `trang-5/`, tên file là slug sản phẩm;
+  chỉ tải khi người xem mở video.
+- Thông tin liên hệ trong footer/about là thông tin mẫu của bài tập.
