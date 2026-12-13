@@ -26,8 +26,6 @@ const config = {
   sepayAuthMode: "hmac",
   sepayWebhookSecret: "automated-test-webhook-secret",
   ghnEnabled: false,
-  ghtkEnabled: false,
-  viettelPostEnabled: false,
 };
 const server = createApp(pool, config).listen(4181, "127.0.0.1");
 for (const signal of ["SIGTERM", "SIGINT"])

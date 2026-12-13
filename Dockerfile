@@ -9,7 +9,6 @@ COPY js ./js
 COPY css ./css
 COPY assets ./assets
 COPY img ./img
-COPY ["ASSET 3D optimized", "./ASSET 3D optimized"]
 COPY vue-demo/src/model-map.js ./vue-demo/src/model-map.js
 COPY *.html ./
 # Admin image uploads are written here at runtime; compose mounts a volume on it.

@@ -6,19 +6,8 @@ const config = {
   ghnEnabled: true,
   ghnToken: "ghn-secret",
   ghnShopId: "10",
-  ghtkEnabled: true,
-  ghtkToken: "ghtk-secret",
-  ghtkPartnerCode: "S10",
-  viettelPostEnabled: true,
-  viettelPostToken: "vtp-secret",
-  viettelPostService: "VHT",
   senderName: "Shop",
   senderPhone: "0901234567",
-  senderAddress: "12 A",
-  senderProvince: "Hà Nội",
-  senderWard: "Phường A",
-  senderProvinceId: 1,
-  senderWardId: 10,
 };
 const parcel = {
   weight: 1000,
@@ -47,70 +36,43 @@ const address = {
   carrier_codes: {
     ghnProvinceId: 1000001,
     ghnWardId: 1000010,
-    vtpProvinceId: 1,
-    vtpWardId: 10,
   },
 };
-test("three carriers use official sandbox endpoints and never collect COD on prepaid orders", async () => {
+test("GHN uses its official sandbox endpoint and never collects COD on prepaid orders", async () => {
   const calls = [];
   const fetcher = async (url, options) => {
     const body = options.body ? JSON.parse(options.body) : null;
     calls.push({ url: String(url), options, body });
-    if (String(url).includes("ghn.vn"))
-      return Response.json({
-        code: 200,
-        data: String(url).includes("/fee")
-          ? { total: 25000 }
-          : { order_code: "GHN123", total_fee: 25000 },
-      });
-    if (String(url).includes("ghtklab"))
-      return Response.json({
-        success: true,
-        ...(String(url).includes("/fee")
-          ? { fee: { fee: 20000, insurance_fee: 5000, delivery: true } }
-          : { order: { label: "GHTK123" } }),
-      });
     return Response.json({
-      status: 200,
-      error: false,
-      data: String(url).includes("getPrice")
-        ? { MONEY_TOTAL: 25000 }
-        : { ORDER_NUMBER: "VTP123" },
+      code: 200,
+      data: String(url).includes("/fee")
+        ? { total: 25000 }
+        : { order_code: "GHN123", total_fee: 25000 },
     });
   };
   const carriers = createCarriers(config, fetcher);
-  for (const carrier of ["GHN", "GHTK", "VIETTEL_POST"]) {
-    assert.equal((await carriers.quote(carrier, address, parcel)).fee, 25000);
-    assert.ok(
-      (await carriers.create(carrier, address, parcel, "DH123")).trackingNumber,
-    );
-  }
+  assert.equal((await carriers.quote("GHN", address, parcel)).fee, 25000);
   assert.equal(
-    calls.find((c) => c.url.includes("/shipping-order/create")).body.cod_amount,
-    0,
+    (await carriers.create("GHN", address, parcel, "DH123")).trackingNumber,
+    "GHN123",
   );
-  assert.equal(
-    calls.find((c) => c.url.includes("/shipment/order")).body.order.pick_money,
-    0,
-  );
-  assert.equal(
-    calls.find((c) => c.url.includes("/shipment/order")).body.order.is_freeship,
-    1,
-  );
-  assert.equal(
-    calls.find((c) => c.url.includes("/createOrder")).body.ORDER_PAYMENT,
-    1,
-  );
-  assert.equal(
-    calls.find((c) => c.url.includes("/createOrder")).body.MONEY_COLLECTION,
-    0,
-  );
-  assert.equal(
-    calls.find((c) => c.url.includes("/shipment/order")).body.products[0]
-      .weight,
-    0.5,
-  );
+  const create = calls.find((c) => c.url.includes("/shipping-order/create"));
+  assert.ok(create.url.startsWith("https://dev-online-gateway.ghn.vn/"));
+  assert.equal(create.body.cod_amount, 0);
+  assert.equal(create.options.headers.Token, "ghn-secret");
+  assert.equal(create.options.headers.ShopId, "10");
   assert.ok(calls.every((c) => c.options.redirect === "error"));
+});
+test("carriers other than GHN are refused without any network call", async () => {
+  const carriers = createCarriers(config, () => {
+    throw Error("must not fetch");
+  });
+  for (const carrier of ["GHTK", "VIETTEL_POST"]) {
+    assert.equal(carriers.enabled(carrier), false);
+    await assert.rejects(carriers.quote(carrier, address, parcel), {
+      code: "CARRIER_UNSUPPORTED",
+    });
+  }
 });
 test("disabled carrier, malformed prices and provider timeouts fail explicitly", async () => {
   const disabled = createCarriers({ ...config, ghnEnabled: false }, () => {
