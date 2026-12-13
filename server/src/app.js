@@ -74,7 +74,8 @@ export function createApp(pool, config, options = {}) {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", ...hashes],
+          // model-viewer's decoder uses WebAssembly; JavaScript eval stays blocked.
+          scriptSrc: ["'self'", "'wasm-unsafe-eval'", ...hashes],
           styleSrc: ["'self'", "'unsafe-inline'"],
           imgSrc: [
             "'self'",
