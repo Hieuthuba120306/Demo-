@@ -5,7 +5,7 @@ Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng
 
 Ảnh ERD xuất từ database: [SVG](database-erd.svg), [PNG](database-erd.png). Có 22 bảng,
 25 khóa ngoại; bảng schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
-Phạm vi: `../spec/capability-map.md`; hợp đồng chung: `../spec/common.md`.
+Phạm vi: `spec/capability-map.md`; hợp đồng chung: `spec/common.md`.
 
 ## Quy ước
 

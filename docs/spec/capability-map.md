@@ -6,7 +6,7 @@ Công nghệ đã chốt: Express, MySQL. Tích hợp SePay VietQR; vận chuy�
 Mã nguồn đã triển khai; GHN cần credential trước khi nghiệm thu với nhà cung cấp thật.
 Đặc tả module: `SPEC-data-model.md`, `SPEC-api-core.md`, `SPEC-identity.md`,
 `SPEC-catalogue.md`, `SPEC-commerce.md`, `SPEC-frontend-integration.md`.
-Quy ước chung: `common.md`. Thiết kế dữ liệu: `../docs/database-design.md`.
+Quy ước chung: `common.md`. Thiết kế dữ liệu: `../database-design.md`.
 
 ## Hiện trạng trước khi bổ sung
 

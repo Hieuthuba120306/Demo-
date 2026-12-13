@@ -5,7 +5,7 @@ Trạng thái: Đã triển khai trong mã nguồn. Thuộc module `data-model`;
 ## Mục tiêu
 
 Thiết kế MySQL cho toàn bộ thực thể TMĐT, có PK/FK và quy tắc nhất quán.
-Thiết kế chi tiết/ERD ở `../docs/database-design.md` là hợp đồng dữ liệu của module.
+Thiết kế chi tiết/ERD ở `../database-design.md` là hợp đồng dữ liệu của module.
 
 ## Đầu ra, cấu trúc và lệnh
 

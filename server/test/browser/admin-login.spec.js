@@ -289,8 +289,7 @@ test("Packaging lives inside Admin and missing measurements are entered from the
   try {
     await login(page, "ADMIN");
     await expect(page.locator(".admin-stat")).toHaveCount(5);
-    await page.goto("/admin-packaging.html");
-    await expect(page).toHaveURL(/\/admin\.html#packaging$/);
+    await page.goto("/admin.html#packaging");
     const panel = page.locator('[data-panel="packaging"]');
     await expect(panel).toBeVisible();
     await expect(panel.locator("[data-packaging-summary]")).toContainText("sản phẩm đang bán đã đủ số đo");

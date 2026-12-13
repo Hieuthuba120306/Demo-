@@ -8,7 +8,7 @@
 | Lịch sử đã xem | Bảng user_recent_products + API /me/recent; dữ liệu cũ trong trình duyệt được nhập tự động cho đúng tài khoản | — |
 | Quà/voucher đã nhận | Bảng gift_draws ghi hộp đã chọn, người nhận hoặc cookie nhận quà của khách. Đăng nhập trên cùng trình duyệt tự gắn quà; trang Tài khoản › Quà tặng hiển thị mã trên mọi thiết bị và cho nhận thủ công bằng mã. Mã đã gắn tài khoản không dùng được cho tài khoản khác | 3 voucher XMAS cũ được backfill nhưng không có người nhận (không suy ra được); có thể nhận lại bằng mã trên trình duyệt đã bốc |
 | Đánh giá offline | Nhập thành bản nháp riêng tư (offline_review_drafts), sửa được, chỉ đăng công khai khi tài khoản có đơn đã giao chứa sản phẩm | — |
-| Số đo vận chuyển | Trang admin-packaging.html và lệnh npm run db:packaging (xuất CSV, kiểm tra, --apply để lưu). Báo giá hãng vận chuyển vẫn bị chặn với PACKAGE_NOT_CONFIGURED khi thiếu; giao thủ công không bị ảnh hưởng | Cần nhập số đo thực tế của 72 sản phẩm |
+| Số đo vận chuyển | Tab Đóng gói trong admin.html và lệnh npm run db:packaging (xuất CSV, kiểm tra, --apply để lưu). Báo giá hãng vận chuyển vẫn bị chặn với PACKAGE_NOT_CONFIGURED khi thiếu; giao thủ công không bị ảnh hưởng | Cần nhập số đo thực tế của 72 sản phẩm |
 | Quốc gia của địa chỉ | API thêm/sửa địa chỉ nhận countryCode (cùng danh sách với đăng ký); form tài khoản có ô Quốc gia; checkout gửi VN rõ ràng và vô hiệu hóa địa chỉ quốc tế; báo giá/đặt hàng trả DESTINATION_NOT_SUPPORTED cho địa chỉ ngoài VN | — |
 | 100+ khách hàng | Giữ nguyên theo yêu cầu | — |
 

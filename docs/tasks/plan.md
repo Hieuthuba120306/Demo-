@@ -16,4 +16,4 @@ Checkpoint: tests logic trước implementation; integration trên MySQL thật 
 quyền truy cập và cạnh tranh; browser cho luồng Customer; không tuyên bố live provider khi chưa test.
 
 Chuyển MySQL: schema/driver/query → kiểm thử cạnh tranh → export/import đối chiếu
-→ ERD/docs → khởi động lại server. Chi tiết: spec/SPEC-mysql-migration.md.
+→ ERD/docs → khởi động lại server. Chi tiết: docs/spec/SPEC-mysql-migration.md.

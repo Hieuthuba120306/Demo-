@@ -188,7 +188,7 @@ Không sửa migration đã áp dụng; thêm file có số phiên bản tiếp 
 - Sao lưu trước migration production. Thử thay đổi trên DB staging và khôi phục từ bản
   backup đã kiểm tra khi cần rollback schema; script không tự chạy DROP hoặc reset dữ liệu.
 
-Các giới hạn/tình huống chưa kiểm chứng với nhà cung cấp được ghi ở [kho-khan.md](../kho-khan.md).
+Các giới hạn/tình huống chưa kiểm chứng với nhà cung cấp được ghi ở [kho-khan.md](kho-khan.md).
 
 ## Chuyển từ PostgreSQL
 

@@ -6,7 +6,7 @@
 
 - Bằng chứng: mã nguồn hiện có là các trang HTML/JavaScript; README mô tả giỏ hàng demo bằng localStorage; chưa có cấu hình server/database/migration.
 - Ảnh hưởng: cần xây dựng nền tảng mới và xác nhận công nghệ phù hợp yêu cầu môn học/môi trường chạy.
-- Xử lý hiện tại: đã lập bản đồ module ở `spec/capability-map.md` và hỏi người dùng về công nghệ. Chưa triển khai backend.
+- Xử lý hiện tại: đã lập bản đồ module ở `docs/spec/capability-map.md` và hỏi người dùng về công nghệ. Chưa triển khai backend.
 - Cập nhật: người dùng đã chọn Express + PostgreSQL ngày 2026-12-09; đồng ý phạm vi module.
 - Trạng thái: đã chốt công nghệ, đang hoàn thiện đặc tả trước triển khai.
 
