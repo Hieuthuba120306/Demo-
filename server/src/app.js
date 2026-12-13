@@ -37,7 +37,6 @@ const pages = [
   "account.html",
   "checkout.html",
   "orders.html",
-  "admin-packaging.html",
   "admin.html",
 ];
 export function createApp(pool, config, options = {}) {

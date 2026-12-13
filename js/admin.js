@@ -217,6 +217,8 @@
     history.replaceState(null, "", "#" + tab.dataset.tab);
   });
   if (location.hash) showTab(location.hash.slice(1));
+  // Links such as admin.html#packaging also work while the admin page is already open.
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 
   /* ---------- status vocab ---------- */
   const orderStatus = {

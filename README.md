@@ -47,9 +47,9 @@ muốn nhận phí GHN thì mỗi máy cần tự cấu hình token/Shop ID tron
 - [ERD dạng SVG](docs/database-erd.svg) · [PNG](docs/database-erd.png).
 - [Thiết kế database, PK/FK/ràng buộc](docs/database-design.md).
 - [Quyết định kiến trúc MySQL](docs/decisions/002-mysql.md).
-- [Khó khăn và cách xử lý](kho-khan.md).
+- [Khó khăn và cách xử lý](docs/kho-khan.md).
 - [Kết quả 37 bài kiểm thử và giới hạn nghiệm thu](docs/verification.md).
-- [Phạm vi và đặc tả](spec/capability-map.md) · [tiến độ](tasks/todo.md).
+- [Phạm vi và đặc tả](docs/spec/capability-map.md) · [tiến độ](docs/tasks/todo.md).
 
 ERD được xuất từ database đã migrate: **22 bảng, 25 khóa ngoại**, chưa tính bảng kỹ thuật
 schema_migrations. `npm run db:erd` xuất lại ảnh nếu có Graphviz.

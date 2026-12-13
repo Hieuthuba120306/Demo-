@@ -73,7 +73,7 @@ không chờ toàn bộ tài nguyên media để xác nhận điều hướng. G
 Luồng dài có timeout riêng 120 giây; các bài còn lại 45 giây. Lượt PostgreSQL trước chuyển có 6/6 qua trong 14 giây; lượt MySQL được chạy lại độc lập.
 
 Việc chậm phiên còn làm lộ race khởi tạo form; đã sửa ở ứng dụng và có test chặn phản hồi
-`/shop` để tái hiện. Xem đầy đủ lịch sử ở `../kho-khan.md`.
+`/shop` để tái hiện. Xem đầy đủ lịch sử ở `kho-khan.md`.
 
 ## Chưa kiểm chứng ngoài hệ thống
 
@@ -125,5 +125,5 @@ SePay bù webhook thất lạc, hoàn tiền và xử lý hoàn hàng chưa nằ
   tài khoản, nhập nhận xét offline thành bản nháp và chỉ đăng sau khi giao, quà theo cookie nhận
   quà và theo tài khoản trên thiết bị khác, quốc gia của địa chỉ và chặn giao quốc tế).
 - 26 browser test: qua.
-- Số đo đóng gói: 72/72 sản phẩm vẫn thiếu; nhập qua admin-packaging.html hoặc
+- Số đo đóng gói: 72/72 sản phẩm vẫn thiếu; nhập qua tab Đóng gói trong admin.html hoặc
   `npm run db:packaging -- --export file.csv`, rồi `--file file.csv` để kiểm tra và `--apply` để lưu.
