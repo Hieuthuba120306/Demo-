@@ -4,13 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Quản trị — WonderLab</title>
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/sections.css" />
+    <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/commerce.css" />
     <link rel="stylesheet" href="css/admin.css" />
   </head>
-  <body>
+  <body class="admin-page">
+    <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
     <header class="site-header">
       <div class="container">
         <nav class="nav" aria-label="Điều hướng chính">
@@ -26,16 +25,11 @@
             <a href="about.html">Về chúng tôi</a>
             <a href="3d-experience.html">Trải nghiệm 3D</a>
           </div>
-          <div class="nav__actions">
-            <button class="nav__toggle" type="button" aria-label="Mở menu" aria-expanded="false">
-              <span></span><span></span><span></span>
-            </button>
-          </div>
         </nav>
       </div>
     </header>
 
-    <main class="commerce-page">
+    <main id="main" class="commerce-page">
       <section class="commerce-hero">
         <div class="container">
           <span class="commerce-kicker">Quản trị cửa hàng</span>
