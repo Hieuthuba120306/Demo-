@@ -383,7 +383,7 @@
     if (["CONFIRMED", "PROCESSING"].includes(order.status))
       list.push(
         button("Tạo GHN", "truck", order.status === "PROCESSING" ? "primary" : "ghost", async () => {
-          await api.request(`/admin/orders/${order.id}/shipments`, "POST", { carrier: "GHN" });
+          await api.request(`/admin/orders/${order.id}/shipment`, "POST", { carrier: "GHN" });
           notify(`Đã gửi yêu cầu tạo vận đơn GHN cho ${order.orderCode}.`);
           await refreshAfterOrderChange();
           await done();
@@ -451,7 +451,7 @@
           h("p", {}, "Mã vận đơn: ", h("strong", { class: "admin-code" }, o.shipment.trackingNumber || "Đang tạo")),
           h("p", {}, badge(ui.status(o.shipment.status), o.shipment.status === "FAILED" ? "danger" : "info")),
           button("Đồng bộ trạng thái GHN", "refresh", "ghost", async () => {
-            await api.request(`/admin/shipments/${o.shipment.id}/refresh`, "POST", {});
+            await api.request(`/admin/orders/${o.id}/shipment/sync`, "POST", {});
             notify("Đã đồng bộ vận đơn.");
             await Promise.all([refresh(), loadOrders()]);
           }),
