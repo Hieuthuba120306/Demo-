@@ -1,6 +1,8 @@
 // Generate an editable draw.io ER diagram (docs/database-erd.drawio) from the migrated MySQL schema.
 // Every column is shown with its full type, PK/FK markers and N (nullable) / U (unique) flags;
 // relationships use crow's-foot notation derived from FK nullability and uniqueness.
+// Every relationship line is routed with explicit right-angle waypoints: through the gutter between
+// columns, or over a corridor above/below the diagram, so no line runs diagonally or through a table.
 import { writeFile } from "node:fs/promises";
 import { createPool } from "../src/db.js";
 
@@ -31,7 +33,8 @@ const added = ["#ffe6cc", "#d79b00"]; // tables added since the Visual Paradigm 
 const newTables = new Set(["catalogue_reviews", "user_favorites", "user_recent_products", "gift_draws", "offline_review_drafts"]);
 
 const esc = value => String(value).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const ROW = 22, HEAD = 30, WIDTH = 330, GAP_Y = 50, GAP_X = 170;
+const ROW = 22, HEAD = 30, WIDTH = 330, GAP_Y = 50, MIN_GAP_X = 170;
+const LANE = 12, GUTTER_PAD = 24, CORRIDOR_GAP = 40;
 
 try {
   const columns = (await pool.query(`SELECT table_name AS t, column_name AS c, column_type AS type, is_nullable AS nullable
@@ -54,14 +57,63 @@ try {
 
   const cells = [];
   const rowId = (t, c) => `${t}__${c}`;
-  layout.forEach((stack, columnIndex) => {
+
+  // Vertical placement: each layout column is a stack of tables.
+  const place = {};
+  layout.forEach((stack, col) => {
     let y = 0;
+    for (const t of stack) {
+      if (!tables[t]) continue;
+      const height = HEAD + ROW * tables[t].length;
+      place[t] = { col, y, height };
+      y += height + GAP_Y;
+    }
+  });
+  const diagramBottom = Math.max(...Object.values(place).map(p => p.y + p.height));
+  const rowCenter = (t, c) => place[t].y + HEAD + ROW * tables[t].findIndex(col => col.c === c) + ROW / 2;
+
+  // Orthogonal routing. Gutter g lies to the right of layout column g. Lines that share a parent
+  // row share one lane (a trunk), so a parent's relationships read as one tree.
+  const lanes = new Map(); // "g:key" -> lane index, per gutter
+  const laneCount = {};
+  const lane = (space, key) => {
+    const id = space + "|" + key;
+    if (!lanes.has(id)) {
+      lanes.set(id, laneCount[space] ?? 0);
+      laneCount[space] = (laneCount[space] ?? 0) + 1;
+    }
+    return lanes.get(id);
+  };
+  const routes = fks.map((f, index) => {
+    const a = place[f.t].col, b = place[f.rt].col;
+    const yS = rowCenter(f.t, f.c), yT = rowCenter(f.rt, f.rc);
+    const parentKey = f.rt + "." + f.rc;
+    if (a === b) return { index, exit: 1, entry: 1, legs: [{ g: a, lane: lane("g" + a, parentKey) }], yS, yT };
+    const right = b > a;
+    if (Math.abs(a - b) === 1)
+      return { index, exit: right ? 1 : 0, entry: right ? 0 : 1, legs: [{ g: Math.min(a, b), lane: lane("g" + Math.min(a, b), parentKey) }], yS, yT };
+    const gS = right ? a : a - 1, gT = right ? b - 1 : b;
+    const top = yS + yT <= 2 * diagramBottom - yS - yT;
+    const corridor = top ? "top" : "bottom";
+    return {
+      index, exit: right ? 1 : 0, entry: right ? 0 : 1, yS, yT, corridor,
+      corridorLane: lane(corridor, parentKey),
+      legs: [{ g: gS, lane: lane("g" + gS, "edge" + index) }, { g: gT, lane: lane("g" + gT, parentKey) }],
+    };
+  });
+  const maxLanes = Math.max(0, ...Object.entries(laneCount).filter(([k]) => k.startsWith("g")).map(([, n]) => n));
+  const GAP_X = Math.max(MIN_GAP_X, GUTTER_PAD * 2 + maxLanes * LANE);
+  const colX = col => col * (WIDTH + GAP_X);
+  const laneX = (g, n) => colX(g) + WIDTH + GUTTER_PAD + n * LANE;
+  const corridorY = (corridor, n) => corridor === "top" ? -CORRIDOR_GAP - n * LANE : diagramBottom + CORRIDOR_GAP + n * LANE;
+
+  layout.forEach((stack, columnIndex) => {
     for (const t of stack) {
       const cols = tables[t];
       if (!cols) continue;
       const [fill, stroke] = newTables.has(t) ? added : colors[t] || ["#f5f5f5", "#666666"];
       const height = HEAD + ROW * cols.length;
-      const x = columnIndex * (WIDTH + GAP_X);
+      const x = colX(columnIndex), y = place[t].y;
       cells.push(`<mxCell id="${t}" value="${esc(t + (newTables.has(t) ? "  (mới)" : ""))}" style="shape=table;startSize=${HEAD};container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=${fill};strokeColor=${stroke};swimlaneFillColor=#ffffff;fontSize=13;" vertex="1" parent="1"><mxGeometry x="${x}" y="${y}" width="${WIDTH}" height="${height}" as="geometry"/></mxCell>`);
       cols.forEach((col, index) => {
         const key = [pk(t, col.c) && "PK", isFk(t, col.c) && "FK"].filter(Boolean).join(",");
@@ -77,7 +129,6 @@ try {
         cell("t", col.type, 95, 200, "align=left;fontColor=#555555;");
         cell("f", flags, 35, 295, "align=center;fontStyle=1;fontColor=#b85450;");
       });
-      y += height + GAP_Y;
     }
   });
 
@@ -86,10 +137,19 @@ try {
     const oneToOne = soleUnique(f.t, f.c) || (pk(f.t, f.c) && keys.find(k => k.t === f.t && k.i === "PRIMARY").cols === f.c);
     const child = oneToOne ? "ERzeroToOne" : "ERzeroToMany";
     const parent = nullable ? "ERzeroToOne" : "ERmandOne";
-    cells.push(`<mxCell id="fk${index}" value="" style="edgeStyle=entityRelationEdgeStyle;html=1;rounded=0;startArrow=${child};endArrow=${parent};startFill=0;endFill=0;strokeColor=#5b6f86;${nullable ? "dashed=1;" : ""}" edge="1" parent="1" source="${rowId(f.t, f.c)}" target="${rowId(f.rt, f.rc)}"><mxGeometry relative="1" as="geometry"/></mxCell>`);
+    const route = routes[index];
+    const points = route.legs.length === 1
+      ? [[laneX(route.legs[0].g, route.legs[0].lane), route.yS], [laneX(route.legs[0].g, route.legs[0].lane), route.yT]]
+      : (() => {
+          const xS = laneX(route.legs[0].g, route.legs[0].lane), xT = laneX(route.legs[1].g, route.legs[1].lane);
+          const yC = corridorY(route.corridor, route.corridorLane);
+          return [[xS, route.yS], [xS, yC], [xT, yC], [xT, route.yT]];
+        })();
+    const waypoints = points.map(([x, y]) => `<mxPoint x="${x}" y="${y}"/>`).join("");
+    cells.push(`<mxCell id="fk${index}" value="" style="edgeStyle=none;html=1;rounded=0;exitX=${route.exit};exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=${route.entry};entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;startArrow=${child};endArrow=${parent};startFill=0;endFill=0;strokeColor=#5b6f86;${nullable ? "dashed=1;" : ""}" edge="1" parent="1" source="${rowId(f.t, f.c)}" target="${rowId(f.rt, f.rc)}"><mxGeometry relative="1" as="geometry"><Array as="points">${waypoints}</Array></mxGeometry></mxCell>`);
   });
 
-  const legendY = Math.max(...layout.map(stack => stack.reduce((h, t) => h + (tables[t] ? HEAD + ROW * tables[t].length + GAP_Y : 0), 0)));
+  const legendY = diagramBottom + CORRIDOR_GAP + (laneCount.bottom ?? 0) * LANE + 30;
   cells.push(`<mxCell id="legend" value="&lt;b&gt;WONDERLAB — MySQL 8.4 ERD&lt;/b&gt; (${Object.keys(tables).length} bảng, ${fks.length} khóa ngoại)&lt;br&gt;PK: khóa chính · FK: khóa ngoại · N: cho phép NULL · U: duy nhất&lt;br&gt;Đường nét đứt: FK cho phép NULL · Màu cam: bảng/cột mới so với bản Visual Paradigm (migration 007–010)" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;strokeColor=#999999;fillColor=#ffffff;spacing=8;" vertex="1" parent="1"><mxGeometry x="0" y="${legendY}" width="620" height="80" as="geometry"/></mxCell>`);
 
   const xml = `<mxfile host="wonderlab-erd"><diagram id="erd" name="WONDERLAB ERD"><mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel></diagram></mxfile>\n`;
