@@ -303,6 +303,8 @@
       var update = function () {
         group.textContent = "";
         if (api.user) {
+          if (api.user.role === "ADMIN")
+            group.appendChild(makeLink("Trang quản trị", "admin.html", "admin"));
           group.appendChild(makeLink("Tài khoản", "account.html", "account"));
           var logout = document.createElement("button");
           logout.type = "button";

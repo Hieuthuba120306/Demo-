@@ -4,6 +4,12 @@
     money: function (amount) {
       return new Intl.NumberFormat("vi-VN").format(amount) + "đ";
     },
+    date: function (value) {
+      const date = new Date(value);
+      return value && !Number.isNaN(date.getTime())
+        ? date.toLocaleString("vi-VN")
+        : "—";
+    },
     el: function (tag, text, className) {
       var element = document.createElement(tag);
       if (text !== undefined) element.textContent = text;
@@ -93,6 +99,22 @@
         box.setAttribute("tabindex", "-1");
         box.focus();
       }
+    },
+    requireAdmin: function () {
+      const api = window.WonderlabAPI;
+      if (!api.online) {
+        this.message("Không kết nối được cửa hàng. Vui lòng tải lại trang sau.", true);
+        return false;
+      }
+      if (!api.user) {
+        location.replace("account.html?returnTo=" + encodeURIComponent(location.pathname + location.search) + "#login");
+        return false;
+      }
+      if (api.user.role !== "ADMIN") {
+        this.message("Bạn không có quyền truy cập trang quản trị.", true);
+        return false;
+      }
+      return true;
     },
     requireUser: function () {
       if (!window.WonderlabAPI.online) {

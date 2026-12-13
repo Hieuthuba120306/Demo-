@@ -52,9 +52,9 @@
     [
       ["Doanh thu đã thanh toán", ui.money(d.revenue.total)],
       ["Tổng đơn hàng", String(d.orders.total)],
-      ["Sản phẩm chờ giao", `${d.pendingDelivery?.total_items ?? 0} sp (${d.pendingDelivery?.total_orders ?? 0} đơn)`],
+      ["Sản phẩm chờ giao", `${d.pendingDelivery?.totalItems ?? 0} sp (${d.pendingDelivery?.totalOrders ?? 0} đơn)`],
       ["Khách hàng", String(d.customers.total)],
-      ["Sản phẩm hết hàng", String(d.products.out_of_stock || 0)],
+      ["Sản phẩm hết hàng", String(d.products.outOfStock || 0)],
     ].forEach(([label, value]) => {
       const card = ui.el("div", undefined, "admin-stat");
       card.append(ui.el("span", label), ui.el("strong", value));
@@ -101,7 +101,7 @@
     } else {
       d.pendingProducts.forEach((p) =>
         pendingBox.appendChild(
-          ui.el("p", `${p.product_name} — ${p.quantity} sản phẩm (${p.order_count} đơn)`),
+          ui.el("p", `${p.productName} — ${p.quantity} sản phẩm (${p.orderCount} đơn)`),
         ),
       );
     }
@@ -114,7 +114,7 @@
       top.appendChild(
         ui.el(
           "p",
-          `${p.product_name}: ${p.quantity} sp (${ui.money(p.gross)})`,
+          `${p.productName}: ${p.quantity} sp (${ui.money(p.gross)})`,
         ),
       ),
     );
@@ -141,13 +141,13 @@
     }
 
     rows.forEach((o) => {
-      const addr = typeof o.shipping_address === "string"
-        ? JSON.parse(o.shipping_address)
-        : (o.shipping_address || {});
-      const recipient = addr.recipient_name || addr.recipientName || "—";
+      const addr = typeof o.shippingAddress === "string"
+        ? JSON.parse(o.shippingAddress)
+        : (o.shippingAddress || {});
+      const recipient = addr.recipientName || "—";
       const phone = addr.phone || "";
-      const payLabel = (o.payment_gateway === "COD" ? "COD" : "QR") +
-        (o.payment_status ? ` (${o.payment_status})` : "");
+      const payLabel = (o.paymentGateway === "COD" ? "COD" : "QR") +
+        (o.paymentStatus ? ` (${o.paymentStatus})` : "");
 
       const tr = document.createElement("tr"),
         actions = ui.el("td", undefined, "admin-actions");
@@ -191,19 +191,19 @@
         const cancelBtn = ui.el("button", "Hủy đơn", "c-btn c-btn--ghost");
         cancelBtn.type = "button";
         cancelBtn.addEventListener("click", async () => {
-          if (!confirm(`Xác nhận hủy đơn ${o.order_code}? Tồn kho sẽ được hoàn lại.`)) return;
+          if (!confirm(`Xác nhận hủy đơn ${o.orderCode}? Tồn kho sẽ được hoàn lại.`)) return;
           await changeOrderStatus(o.id, "CANCELLED");
         });
         actions.appendChild(cancelBtn);
       }
 
       tr.append(
-        ui.el("td", o.order_code),
+        ui.el("td", o.orderCode),
         ui.el("td", phone ? `${recipient} (${phone})` : recipient),
         ui.el("td", orderStatusLabels[o.status] || o.status),
         ui.el("td", payLabel),
         ui.el("td", ui.money(o.total)),
-        ui.el("td", ui.date(o.created_at)),
+        ui.el("td", ui.date(o.createdAt)),
         actions,
       );
       tbody.appendChild(tr);
@@ -222,30 +222,30 @@
     const box = document.querySelector("[data-admin-order-detail]");
     box.hidden = false;
     box.textContent = "";
-    const addr = typeof o.shipping_address === "string"
-      ? JSON.parse(o.shipping_address)
-      : (o.shipping_address || {});
+    const addr = typeof o.shippingAddress === "string"
+      ? JSON.parse(o.shippingAddress)
+      : (o.shippingAddress || {});
 
     box.append(
-      ui.el("h3", `Chi tiết đơn ${o.order_code}`),
+      ui.el("h3", `Chi tiết đơn ${o.orderCode}`),
       ui.el(
         "p",
         `Trạng thái: ${orderStatusLabels[o.status] || o.status} · Thanh toán: ${o.payment ? o.payment.method + " (" + o.payment.status + ")" : "—"}`,
       ),
       ui.el(
         "p",
-        `Người nhận: ${addr.recipient_name || addr.recipientName || ""} — ${addr.phone || ""} — ${addr.address_line || addr.addressLine || ""}, ${addr.ward || ""}, ${addr.province || ""}`,
+        `Người nhận: ${addr.recipientName || ""} — ${addr.phone || ""} — ${addr.addressLine || ""}, ${addr.ward || ""}, ${addr.province || ""}`,
       ),
       ui.el(
         "p",
-        `Tạm tính: ${ui.money(o.subtotal)} · Giảm giá: −${ui.money(o.discount_amount)} ${o.voucher_code ? "(" + o.voucher_code + ")" : ""} · Phí ship: ${ui.money(o.shipping_fee)} · Tổng: ${ui.money(o.total)}`,
+        `Tạm tính: ${ui.money(o.subtotal)} · Giảm giá: −${ui.money(o.discountAmount)} ${o.voucherCode ? "(" + o.voucherCode + ")" : ""} · Phí ship: ${ui.money(o.shippingFee)} · Tổng: ${ui.money(o.total)}`,
       ),
     );
     o.items.forEach((item) =>
       box.appendChild(
         ui.el(
           "p",
-          `• ${item.product_name} × ${item.quantity} = ${ui.money(item.line_total)}`,
+          `• ${item.productName} × ${item.quantity} = ${ui.money(item.lineTotal)}`,
         ),
       ),
     );
@@ -253,7 +253,7 @@
       box.appendChild(
         ui.el(
           "p",
-          `Vận đơn ${o.shipment.carrier}: ${o.shipment.tracking_number || "Đang tạo"} (${o.shipment.status})`,
+          `Vận đơn ${o.shipment.carrier}: ${o.shipment.trackingNumber || "Đang tạo"} (${o.shipment.status})`,
         ),
       );
       const sync = ui.el("button", "Đồng bộ trạng thái GHN", "c-btn c-btn--ghost");
@@ -301,13 +301,13 @@
       edit.addEventListener("click", () => fillProductForm(p));
       const toggle = ui.el(
         "button",
-        p.is_active ? "Ẩn" : "Hiện",
+        p.isActive ? "Ẩn" : "Hiện",
         "c-btn c-btn--ghost",
       );
       toggle.type = "button";
       toggle.addEventListener("click", async () => {
         await api.request("/admin/products/" + p.id, "PATCH", {
-          isActive: !p.is_active,
+          isActive: !p.isActive,
         });
         await loadCatalogue();
       });
@@ -315,8 +315,8 @@
 
       const groupName = p.group || p.details?.group;
       const catText = groupName ? `${p.category} · [${groupName}]` : p.category;
-      const priceText = p.original_price && p.original_price > p.price
-        ? `${ui.money(p.price)} (Gốc: ${ui.money(p.original_price)})`
+      const priceText = p.originalPrice && p.originalPrice > p.price
+        ? `${ui.money(p.price)} (Gốc: ${ui.money(p.originalPrice)})`
         : ui.money(p.price);
 
       tr.append(
@@ -324,7 +324,7 @@
         ui.el("td", catText),
         ui.el("td", priceText),
         ui.el("td", String(p.stock)),
-        ui.el("td", p.is_active ? "Đang bán" : "Đã ẩn"),
+        ui.el("td", p.isActive ? "Đang bán" : "Đã ẩn"),
         actions,
       );
       tbody.appendChild(tr);
@@ -337,13 +337,13 @@
     form.elements.id.value = p.id;
     form.elements.name.value = p.name;
     form.elements.slug.value = p.slug;
-    form.elements.categoryId.value = p.category_id;
+    form.elements.categoryId.value = p.categoryId;
     form.elements.group.value = p.group || p.details?.group || "";
     form.elements.price.value = p.price;
-    form.elements.originalPrice.value = p.original_price || "";
+    form.elements.originalPrice.value = p.originalPrice || "";
     form.elements.stock.value = p.stock;
     form.elements.weight.value = p.weight || 500;
-    form.elements.length.value = p.length || 25;
+    form.elements.namedItem("length").value = p.length || 25;
     form.elements.width.value = p.width || 20;
     form.elements.height.value = p.height || 10;
     form.elements.image.value = (p.images && p.images[0]) || "";
@@ -405,13 +405,13 @@
       });
       const toggle = ui.el(
         "button",
-        c.is_active ? "Ẩn" : "Hiện",
+        c.isActive ? "Ẩn" : "Hiện",
         "c-btn c-btn--ghost",
       );
       toggle.type = "button";
       toggle.addEventListener("click", async () => {
         await api.request("/admin/categories/" + c.id, "PATCH", {
-          isActive: !c.is_active,
+          isActive: !c.isActive,
         });
         await loadCatalogue();
       });
@@ -419,7 +419,7 @@
       tr.append(
         ui.el("td", c.name),
         ui.el("td", c.slug),
-        ui.el("td", c.is_active ? "Hiển thị" : "Đã ẩn"),
+        ui.el("td", c.isActive ? "Hiển thị" : "Đã ẩn"),
         actions,
       );
       cBody.appendChild(tr);
@@ -448,7 +448,7 @@
         originalPrice: f.originalPrice.value ? Number(f.originalPrice.value) : null,
         stock: Number(f.stock.value),
         weight: Number(f.weight.value || 500),
-        length: Number(f.length.value || 25),
+        length: Number(f.namedItem("length").value || 25),
         width: Number(f.width.value || 20),
         height: Number(f.height.value || 10),
         summary: f.summary.value.trim(),
@@ -494,14 +494,14 @@
     document.querySelector("[data-voucher-form-title]").textContent = "Sửa voucher: " + v.code;
     f.id.value = v.id;
     f.code.value = v.code;
-    f.discountType.value = v.discount_type;
-    f.discountValue.value = v.discount_value;
-    f.minOrderAmount.value = v.min_order_amount ?? 0;
-    f.maxDiscountAmount.value = v.max_discount_amount ?? "";
-    f.usageLimit.value = v.usage_limit ?? "";
-    f.perUserLimit.value = v.per_user_limit ?? "";
-    f.startsAt.value = toLocalInput(v.starts_at);
-    f.endsAt.value = toLocalInput(v.ends_at);
+    f.discountType.value = v.discountType;
+    f.discountValue.value = v.discountValue;
+    f.minOrderAmount.value = v.minOrderAmount ?? 0;
+    f.maxDiscountAmount.value = v.maxDiscountAmount ?? "";
+    f.usageLimit.value = v.usageLimit ?? "";
+    f.perUserLimit.value = v.perUserLimit ?? "";
+    f.startsAt.value = toLocalInput(v.startsAt);
+    f.endsAt.value = toLocalInput(v.endsAt);
   }
 
   function resetVoucherForm() {
@@ -524,31 +524,31 @@
 
       const toggle = ui.el(
         "button",
-        v.is_active ? "Tắt" : "Bật",
+        v.isActive ? "Tắt" : "Bật",
         "c-btn c-btn--ghost",
       );
       toggle.type = "button";
       toggle.addEventListener("click", async () => {
         await api.request("/admin/vouchers/" + v.id, "PATCH", {
-          isActive: !v.is_active,
+          isActive: !v.isActive,
         });
         await loadVouchers();
       });
       actions.append(editBtn, toggle);
 
-      const usedText = `${v.used_count ?? 0} / ${v.usage_limit ?? "∞"}`;
+      const usedText = `${v.usedCount ?? 0} / ${v.usageLimit ?? "∞"}`;
       tr.append(
         ui.el("td", v.code),
         ui.el(
           "td",
-          v.discount_type === "PERCENT"
-            ? v.discount_value + "%" + (v.max_discount_amount ? ` (tối đa ${ui.money(v.max_discount_amount)})` : "")
-            : ui.money(v.discount_value),
+          v.discountType === "PERCENT"
+            ? v.discountValue + "%" + (v.maxDiscountAmount ? ` (tối đa ${ui.money(v.maxDiscountAmount)})` : "")
+            : ui.money(v.discountValue),
         ),
-        ui.el("td", ui.money(v.min_order_amount)),
+        ui.el("td", ui.money(v.minOrderAmount)),
         ui.el("td", usedText),
-        ui.el("td", `${ui.date(v.starts_at)} → ${ui.date(v.ends_at)}`),
-        ui.el("td", v.is_active ? "Hoạt động" : "Tắt"),
+        ui.el("td", `${ui.date(v.startsAt)} → ${ui.date(v.endsAt)}`),
+        ui.el("td", v.isActive ? "Hoạt động" : "Tắt"),
         actions,
       );
       tbody.appendChild(tr);
@@ -600,13 +600,13 @@
       if (u.role !== "ADMIN") {
         const toggle = ui.el(
           "button",
-          u.is_active ? "Khóa" : "Mở khóa",
+          u.isActive ? "Khóa" : "Mở khóa",
           "c-btn c-btn--ghost",
         );
         toggle.type = "button";
         toggle.addEventListener("click", async () => {
           await api.request("/admin/customers/" + u.id, "PATCH", {
-            isActive: !u.is_active,
+            isActive: !u.isActive,
           });
           await loadCustomers();
         });
@@ -616,8 +616,8 @@
         ui.el("td", u.name),
         ui.el("td", u.email),
         ui.el("td", u.role),
-        ui.el("td", u.is_active ? "Hoạt động" : "Bị khóa"),
-        ui.el("td", ui.date(u.created_at)),
+        ui.el("td", u.isActive ? "Hoạt động" : "Bị khóa"),
+        ui.el("td", ui.date(u.createdAt)),
         actions,
       );
       tbody.appendChild(tr);

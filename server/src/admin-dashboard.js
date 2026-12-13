@@ -53,8 +53,8 @@ export function adminDashboardRoutes(pool) {
                 SUM(amount) AS revenue
          FROM payments
          WHERE status='PAID' AND paid_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
-         GROUP BY DATE(paid_at)
-         ORDER BY DATE(paid_at)`,
+         GROUP BY DATE_FORMAT(paid_at,'%Y-%m-%d')
+         ORDER BY day`,
       ),
       pool.query(
         `SELECT oi.product_id, oi.product_name,

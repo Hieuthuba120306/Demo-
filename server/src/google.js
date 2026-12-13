@@ -211,7 +211,7 @@ export function googleRoutes(pool, config, options = {}) {
         );
       }
       const { token } = await openSession(client, user.id, previousSessionId);
-      return { token, profileComplete: profileComplete(user) };
+      return { token, role: user.role, profileComplete: profileComplete(user) };
     });
   }
 
@@ -241,6 +241,7 @@ export function googleRoutes(pool, config, options = {}) {
     const outcome = await signIn(claims, req.sessionId);
     if (outcome.error) return back(res, outcome.error);
     res.append("Set-Cookie", sessionCookie(config, outcome.token));
+    if (outcome.role === "ADMIN") return res.redirect(303, "/admin.html");
     const returnTo = safeReturnPath(flow.returnTo, config.appOrigin);
     res.redirect(
       303,
