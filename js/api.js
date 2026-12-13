@@ -102,7 +102,8 @@
       return api.user;
     },
     async refreshCart(broadcast = false) {
-      if (!api.user) {
+      // Admin accounts have no cart: the server refuses shopping requests from them.
+      if (!api.user || api.user.role === "ADMIN") {
         cart = [];
         emit();
         return;
@@ -197,7 +198,7 @@
       } catch (_) {
         return;
       }
-      if (!Array.isArray(items) || !items.length) return;
+      if (!Array.isArray(items) || !items.length || api.user?.role === "ADMIN") return;
       var intent = localStorage.getItem("wonderlab_cart_merge_intent");
       if (!intent) {
         intent = crypto.randomUUID();
@@ -270,6 +271,12 @@
       const module = await import(new URL("js/customer-state.js", document.baseURI));
       api.customer = module.createCustomerState(api, function (message) { if (channel) channel.postMessage(message); });
       await api.loadSession();
+      // Admins manage the store from admin.html only; storefront pages send them back there.
+      var admin = Boolean(api.user && api.user.role === "ADMIN");
+      if (admin && !/\/admin\.html$/.test(location.pathname)) {
+        location.replace("admin.html");
+        return;
+      }
       // Customer data (favorites, history, gifts) loads in the background so pages stay responsive.
       api.customer.sync().catch(function () {});
       if (api.user) {
@@ -305,7 +312,7 @@
         if (api.user) {
           if (api.user.role === "ADMIN")
             group.appendChild(makeLink("Trang quản trị", "admin.html", "admin"));
-          group.appendChild(makeLink("Tài khoản", "account.html", "account"));
+          else group.appendChild(makeLink("Tài khoản", "account.html", "account"));
           var logout = document.createElement("button");
           logout.type = "button";
           logout.dataset.logout = "";

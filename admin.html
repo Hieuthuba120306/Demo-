@@ -44,22 +44,12 @@
     <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
     <header class="site-head">
       <div class="container site-head__top">
-        <a class="brand" href="index.html" aria-label="WONDERLAB — trang chủ">
+        <a class="brand" href="admin.html" aria-label="WONDERLAB — trang quản trị">
           <video class="brand__logo" autoplay muted loop playsinline poster="assets/img/logo-wonderlab.png" aria-hidden="true">
             <source src="assets/img/video-logo.mp4" type="video/mp4" />
             <img src="assets/img/logo-wonderlab.png" alt="" />
           </video>
         </a>
-        <form class="search" role="search" action="products.html" method="get" data-search-form>
-          <label class="sr-only" for="q">Tìm sản phẩm</label>
-          <input class="search__input" id="q" name="q" type="search" placeholder="Tìm kiếm" autocomplete="off" />
-          <button class="search__btn" type="submit" aria-label="Tìm sản phẩm">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-3.4-3.4"></path>
-            </svg>
-          </button>
-        </form>
       </div>
     </header>
 
@@ -76,9 +66,6 @@
             <button type="button" data-tab="customers"><svg aria-hidden="true"><use href="#i-users" /></svg><span>Khách hàng</span></button>
             <button type="button" data-tab="packaging"><svg aria-hidden="true"><use href="#i-truck" /></svg><span>Đóng gói</span></button>
           </nav>
-          <div class="admin-sidebar__links">
-            <a href="index.html">← Về cửa hàng</a>
-          </div>
         </aside>
 
         <div class="admin-content">
@@ -265,14 +252,14 @@
             <header class="admin-panel__head">
               <div>
                 <h1 id="h-customers">Khách hàng</h1>
-                <p data-customer-summary>Tài khoản khách hàng và quản trị viên.</p>
+                <p data-customer-summary>Tài khoản khách hàng, đơn đã mua và địa chỉ giao hàng.</p>
               </div>
             </header>
             <div class="admin-toolbar">
               <label class="admin-search">
                 <span class="sr-only">Tìm khách hàng</span>
                 <svg aria-hidden="true"><use href="#i-search" /></svg>
-                <input id="customer-search" type="search" placeholder="Tên hoặc email khách hàng…" autocomplete="off" />
+                <input id="customer-search" type="search" placeholder="Tên, email hoặc số điện thoại…" autocomplete="off" />
               </label>
             </div>
             <div class="admin-table-wrap">
@@ -280,8 +267,9 @@
                 <thead>
                   <tr>
                     <th>Khách hàng</th>
-                    <th>Email</th>
-                    <th>Vai trò</th>
+                    <th>Liên hệ</th>
+                    <th class="is-num">Đơn hàng</th>
+                    <th class="is-num">Đã chi</th>
                     <th>Trạng thái</th>
                     <th>Ngày tạo</th>
                     <th>Thao tác</th>
@@ -363,6 +351,15 @@
         <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div class="admin-dialog__body" data-admin-order-detail></div>
+    </dialog>
+
+    <!-- HỘP THOẠI: KHÁCH HÀNG -->
+    <dialog class="admin-dialog admin-dialog--wide" id="customer-dialog" aria-labelledby="customer-dialog-title">
+      <div class="admin-dialog__header">
+        <h2 id="customer-dialog-title" data-customer-title>Khách hàng</h2>
+        <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="admin-dialog__body" data-admin-customer-detail></div>
     </dialog>
 
     <!-- HỘP THOẠI: SẢN PHẨM -->
@@ -631,9 +628,6 @@
       <div class="container">
         <div class="footer__bottom">
           <div>© <span id="year"></span> WonderLab — Khu vực quản trị</div>
-          <div class="footer__links">
-            <a href="index.html">Về cửa hàng</a>
-          </div>
         </div>
       </div>
     </footer>

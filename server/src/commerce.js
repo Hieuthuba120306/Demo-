@@ -14,6 +14,7 @@ import {
   pageSchema,
   requireAuth,
   requireAdmin,
+  requireCustomer,
 } from "./http.js";
 import { patchRow } from "./catalogue.js";
 import { lockCart, getCart, claimIntent, finishIntent } from "./cart.js";
@@ -97,6 +98,7 @@ export function commerceRoutes(
 ) {
   const r = Router();
   r.use(requireAuth);
+  r.use(["/cart", "/orders"], requireCustomer);
   r.get("/cart", async (req, res) => ok(res, await getCart(pool, req.user.id)));
   r.put("/cart/items/:id", async (req, res) => {
     const id = uuid.parse(req.params.id),

@@ -37,8 +37,14 @@
   stroke-linejoin: round;
 }
 
+/* Admin header: logo on the left, account links on the right (no storefront search). */
 .admin-page .site-head__top {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.admin-page .site-head__top > .account-links {
+  grid-column: 2;
+  justify-self: end;
 }
 
 .admin-page .account-link--admin {
@@ -122,18 +128,6 @@
 
 .admin-tabs button.is-active svg {
   color: #fff;
-}
-
-.admin-sidebar__links {
-  margin-top: 8px;
-  padding: 12px 8px 0;
-  border-top: 1px solid var(--c-border);
-  font-size: 0.875rem;
-}
-
-.admin-sidebar__links a {
-  color: var(--c-brand);
-  font-weight: 600;
 }
 
 .admin-content {
@@ -1211,6 +1205,26 @@ button.admin-stat:hover {
   margin: 0 0 4px;
 }
 
+.admin-dialog__body h3.admin-detail-heading {
+  margin-top: 20px;
+}
+
+.admin-address-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.admin-address {
+  padding: 12px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+}
+
+.admin-address p {
+  margin: 0 0 4px;
+}
+
 .admin-totals {
   display: grid;
   gap: 6px;
@@ -1289,10 +1303,6 @@ button.admin-stat:hover {
   }
 
   .admin-sidebar__title,
-  .admin-sidebar__links {
-    display: none;
-  }
-
   .admin-tabs {
     display: flex;
     overflow-x: auto;
@@ -1314,13 +1324,7 @@ button.admin-stat:hover {
 }
 
 @media (max-width: 767px) {
-  .admin-page .site-head__top {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .admin-page .site-head__top > .account-links {
-    grid-column: 2;
-    justify-self: end;
     justify-content: flex-end;
     flex-wrap: wrap;
   }

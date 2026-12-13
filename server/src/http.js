@@ -52,6 +52,20 @@ export function requireAdmin(req, _res, next) {
     );
   next();
 }
+// Admin accounts run the store; shopping (cart, orders, personal data) is for customers only.
+export function requireCustomer(req, _res, next) {
+  if (!req.user)
+    return next(new ApiError(401, "UNAUTHENTICATED", "Vui lòng đăng nhập."));
+  if (req.user.role === "ADMIN")
+    return next(
+      new ApiError(
+        403,
+        "ADMIN_CANNOT_SHOP",
+        "Tài khoản quản trị không dùng giỏ hàng, đặt hàng hay dữ liệu mua sắm.",
+      ),
+    );
+  next();
+}
 export const notFound = () => fail(404, "NOT_FOUND", "Không tìm thấy dữ liệu.");
 // Zod 4 defaults also apply inside optional fields. PATCH preserves omitted values.
 export function parsePatch(schema, body) {

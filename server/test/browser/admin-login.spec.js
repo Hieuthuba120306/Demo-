@@ -37,7 +37,7 @@ async function login(page, role, query = "") {
   await page.locator("[data-login-form] [type=submit]").click();
 }
 
-test("Admin without a shopping profile lands on a working dashboard and can return to the store", async ({ page }) => {
+test("Admin without a shopping profile lands on a working dashboard and stays out of the storefront", async ({ page }) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await login(page, "ADMIN", "?returnTo=%2Forders.html");
@@ -54,10 +54,42 @@ test("Admin without a shopping profile lands on a working dashboard and can retu
     await page.getByRole("button", {name, exact:true}).click();
     await expect(page.locator(".admin-panel:visible")).toHaveCount(1);
   }
-  await page.getByRole("link", {name:"Về cửa hàng", exact:true}).click();
-  await expect(page).toHaveURL(/\/index\.html$/);
-  await expect(page.getByRole("link", {name:"Trang quản trị",exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:"Về cửa hàng"})).toHaveCount(0);
+  await expect(page.getByRole("button", {name:"Đăng xuất",exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:"Tài khoản",exact:true})).toHaveCount(0);
+  for (const storefront of ["/index.html", "/products.html", "/cart.html", "/checkout.html", "/orders.html", "/account.html"]) {
+    await page.goto(storefront);
+    await expect(page).toHaveURL(/\/admin\.html$/);
+  }
+  for (const path of ["/api/v1/cart", "/api/v1/orders", "/api/v1/me/state"]) {
+    const response = await page.request.get(path);
+    expect(response.status(), path).toBe(403);
+    expect((await response.json()).error.code).toBe("ADMIN_CANNOT_SHOP");
+  }
   expect(errors).toEqual([]);
+});
+
+test("Admin reviews a customer's contact details, addresses and orders", async ({ page }) => {
+  const customer = users.CUSTOMER;
+  await pool.query(
+    `INSERT INTO addresses (id,user_id,address_type,recipient_name,phone,address_line,ward,province,country_code,is_default)
+     VALUES (UUID(),?,'SHIPPING','Người nhận thử','0987654321','12 Đường Thử','Phường Bến Nghé','TP. Hồ Chí Minh','VN',1)`,
+    [customer.id],
+  );
+  await login(page, "ADMIN");
+  await page.getByRole("button", {name:"Khách hàng", exact:true}).click();
+  await page.locator("#customer-search").fill("0912345678");
+  const row = page.locator("[data-admin-customers] tr", {hasText: customer.email});
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("0912345678");
+  await row.getByRole("button", {name:"Xem", exact:true}).click();
+  const dialog = page.locator("#customer-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(customer.email);
+  await expect(dialog).toContainText("Email & mật khẩu");
+  await expect(dialog).toContainText("12 Đường Thử, Phường Bến Nghé, TP. Hồ Chí Minh");
+  await expect(dialog).toContainText("Khách chưa đặt đơn nào.");
+  expect((await page.request.get("/api/v1/admin/customers/" + users.ADMIN.id)).status()).toBe(404);
 });
 
 test("Customer keeps a safe return destination and cannot load Admin data", async ({ page }) => {
