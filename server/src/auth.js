@@ -340,7 +340,11 @@ export function customerAdminRoutes(pool) {
     const q = pageSchema.strict().parse(req.query);
     const rows = (
       await pool.query(
-        "SELECT id,email,name,role,is_active,created_at FROM users WHERE role='CUSTOMER' ORDER BY created_at DESC LIMIT ? OFFSET ?",
+        `SELECT u.id,u.email,u.name,u.phone,u.role,u.is_active,u.created_at,
+           (SELECT count(*) FROM orders o WHERE o.user_id=u.id) AS order_count,
+           (SELECT COALESCE(sum(o.total),0) FROM orders o WHERE o.user_id=u.id AND o.status NOT IN ('CANCELLED','EXPIRED','PENDING_PAYMENT')) AS total_spent,
+           (SELECT max(o.created_at) FROM orders o WHERE o.user_id=u.id) AS last_order_at
+         FROM users u WHERE u.role='CUSTOMER' ORDER BY u.created_at DESC LIMIT ? OFFSET ?`,
         [q.pageSize, (q.page - 1) * q.pageSize],
       )
     ).rows;
@@ -349,7 +353,42 @@ export function customerAdminRoutes(pool) {
         "SELECT count(*) AS count FROM users WHERE role='CUSTOMER'",
       )
     ).rows[0].count;
-    ok(res, rows, 200, { ...q, total });
+    ok(res, rows.map(r => ({ ...r, order_count: Number(r.order_count), total_spent: Number(r.total_spent) })), 200, { ...q, total });
+  });
+  // Everything an admin needs to help one customer: profile, sign-in methods, addresses and orders.
+  router.get("/customers/:id", async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    const user = (
+      await pool.query(
+        `SELECT id,email,name,first_name,last_name,phone,is_active,terms_accepted_at,created_at,
+           password_hash IS NOT NULL AS has_password
+         FROM users WHERE id=? AND role='CUSTOMER'`,
+        [id],
+      )
+    ).rows[0];
+    if (!user) notFound();
+    const [identities, addresses, orders, sessions] = await Promise.all([
+      pool.query("SELECT provider,email,last_login_at FROM user_identities WHERE user_id=? ORDER BY provider", [id]),
+      pool.query(
+        `SELECT id,address_type,recipient_name,phone,address_line,ward,province,country_code,is_default
+         FROM addresses WHERE user_id=? ORDER BY address_type DESC,is_default DESC,created_at`,
+        [id],
+      ),
+      pool.query(
+        "SELECT id,order_code,status,total,created_at FROM orders WHERE user_id=? ORDER BY created_at DESC LIMIT 50",
+        [id],
+      ),
+      pool.query("SELECT max(created_at) AS last_seen FROM sessions WHERE user_id=?", [id]),
+    ]);
+    const { has_password, ...profile } = user;
+    ok(res, {
+      ...profile,
+      has_password: Boolean(Number(has_password)),
+      last_login_at: sessions.rows[0].last_seen,
+      identities: identities.rows,
+      addresses: addresses.rows.map(a => ({ ...a, is_default: Boolean(a.is_default) })),
+      orders: orders.rows,
+    });
   });
   router.patch("/customers/:id", async (req, res) => {
     const id = uuid.parse(req.params.id),

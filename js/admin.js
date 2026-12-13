@@ -1333,48 +1333,160 @@
   );
 
   /* ================= 6. KHÁCH HÀNG ================= */
+  function lockButton(u, after) {
+    return button(u.isActive ? "Khóa" : "Mở khóa", u.isActive ? "lock" : "unlock", u.isActive ? "danger" : "ghost", async () => {
+      if (u.isActive) {
+        const yes = await confirmAction(
+          `Khóa tài khoản ${u.name}?`,
+          "Khách sẽ không thể đăng nhập cho tới khi được mở khóa.",
+          "Khóa tài khoản",
+          true,
+        );
+        if (!yes) return;
+      }
+      await api.request("/admin/customers/" + u.id, "PATCH", { isActive: !u.isActive });
+      notify(`${u.isActive ? "Đã khóa" : "Đã mở khóa"} tài khoản ${u.email}.`);
+      await loadCustomers();
+      if (after) await after();
+    });
+  }
+
   function renderCustomers() {
     const q = $("#customer-search").value.trim().toLowerCase();
     const rows = q
-      ? cachedCustomers.filter((u) => (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))
+      ? cachedCustomers.filter((u) => [u.name, u.email, u.phone].some((v) => (v || "").toLowerCase().includes(q)))
       : cachedCustomers;
     const locked = cachedCustomers.filter((u) => !u.isActive).length;
+    const buyers = cachedCustomers.filter((u) => u.orderCount > 0).length;
     $("[data-customer-summary]").textContent =
-      `${cachedCustomers.length} tài khoản` + (locked ? ` · ${locked} bị khóa` : "");
+      `${cachedCustomers.length} khách hàng · ${buyers} đã đặt hàng` + (locked ? ` · ${locked} bị khóa` : "");
     const tbody = $("[data-admin-customers]");
-    if (!rows.length) return emptyRow(tbody, 6, "Không tìm thấy khách hàng phù hợp.");
+    if (!rows.length) return emptyRow(tbody, 7, "Không tìm thấy khách hàng phù hợp.");
     tbody.replaceChildren(
-      ...rows.map((u) => {
-        const actions = h("div", { class: "admin-actions" });
-        if (u.role !== "ADMIN")
-          actions.append(
-            button(u.isActive ? "Khóa" : "Mở khóa", u.isActive ? "lock" : "unlock", u.isActive ? "danger" : "ghost", async () => {
-              if (u.isActive) {
-                const yes = await confirmAction(
-                  `Khóa tài khoản ${u.name}?`,
-                  "Khách sẽ không thể đăng nhập cho tới khi được mở khóa.",
-                  "Khóa tài khoản",
-                  true,
-                );
-                if (!yes) return;
-              }
-              await api.request("/admin/customers/" + u.id, "PATCH", { isActive: !u.isActive });
-              notify(`${u.isActive ? "Đã khóa" : "Đã mở khóa"} tài khoản ${u.email}.`);
-              await loadCustomers();
-            }),
-          );
-        return h(
+      ...rows.map((u) =>
+        h(
           "tr",
           {},
           h("td", {}, h("strong", {}, u.name || "—")),
-          h("td", {}, u.email),
-          h("td", {}, u.role === "ADMIN" ? badge("Quản trị", "info") : badge("Khách hàng")),
+          h("td", {}, h("div", {}, u.email), h("div", { class: "admin-sub" }, u.phone || "Chưa có SĐT")),
+          h("td", { class: "is-num" }, String(u.orderCount)),
+          h("td", { class: "is-num" }, ui.money(u.totalSpent)),
           h("td", {}, u.isActive ? badge("Hoạt động", "ok") : badge("Bị khóa", "danger")),
           h("td", {}, shortDate(u.createdAt)),
-          h("td", {}, actions),
-        );
-      }),
+          h(
+            "td",
+            {},
+            h("div", { class: "admin-actions" }, button("Xem", "eye", "ghost", () => inspectCustomer(u.id)), lockButton(u)),
+          ),
+        ),
+      ),
     );
+  }
+
+  async function inspectCustomer(id) {
+    const c = (await api.request("/admin/customers/" + id)).data;
+    $("[data-customer-title]").textContent = c.name || c.email;
+    const refresh = () => inspectCustomer(id);
+    const fullAddress = (a) => [a.addressLine, a.ward, a.province].filter(Boolean).join(", ");
+    const signIn = [
+      c.hasPassword ? "Email & mật khẩu" : null,
+      ...c.identities.map((i) => (i.provider === "GOOGLE" ? "Google" : i.provider) + (i.email ? ` (${i.email})` : "")),
+    ].filter(Boolean);
+    const spent = c.orders
+      .filter((o) => !["CANCELLED", "EXPIRED", "PENDING_PAYMENT"].includes(o.status))
+      .reduce((sum, o) => sum + Number(o.total), 0);
+
+    const addresses = c.addresses.length
+      ? c.addresses.map((a) =>
+          h(
+            "div",
+            { class: "admin-address" },
+            h(
+              "p",
+              {},
+              h("strong", {}, a.recipientName || "—"),
+              " ",
+              a.addressType === "BILLING" ? badge("Thanh toán") : badge("Giao hàng", "info"),
+              a.isDefault ? [" ", badge("Mặc định", "ok")] : [],
+            ),
+            h("p", {}, a.phone || ""),
+            h("p", { class: "admin-sub" }, fullAddress(a)),
+          ),
+        )
+      : h("p", { class: "admin-sub" }, "Chưa lưu địa chỉ nào.");
+
+    const orders = c.orders.length
+      ? h(
+          "div",
+          { class: "admin-table-wrap" },
+          h(
+            "table",
+            { class: "admin-table" },
+            h(
+              "thead",
+              {},
+              h("tr", {}, h("th", {}, "Mã đơn"), h("th", {}, "Ngày đặt"), h("th", {}, "Trạng thái"), h("th", { class: "is-num" }, "Tổng"), h("th", {}, "")),
+            ),
+            h(
+              "tbody",
+              {},
+              c.orders.map((o) =>
+                h(
+                  "tr",
+                  {},
+                  h("td", {}, h("span", { class: "admin-code" }, o.orderCode)),
+                  h("td", {}, shortDate(o.createdAt)),
+                  h("td", {}, orderBadge(o.status)),
+                  h("td", { class: "is-num" }, ui.money(o.total)),
+                  h("td", {}, button("Chi tiết", "eye", "ghost", () => inspectOrder(o.id))),
+                ),
+              ),
+            ),
+          ),
+        )
+      : h("p", { class: "admin-sub" }, "Khách chưa đặt đơn nào.");
+
+    $("[data-admin-customer-detail]").replaceChildren(
+      h(
+        "div",
+        { class: "admin-toolbar" },
+        c.isActive ? badge("Hoạt động", "ok") : badge("Bị khóa", "danger"),
+        h("span", { class: "admin-sub" }, "Tạo tài khoản " + ui.date(c.createdAt)),
+        lockButton(c, refresh),
+      ),
+      h(
+        "div",
+        { class: "admin-detail-grid" },
+        h(
+          "section",
+          {},
+          h("h3", {}, "Liên hệ"),
+          h("p", {}, h("strong", {}, c.name || "—")),
+          h("p", {}, c.email),
+          h("p", {}, c.phone || h("span", { class: "admin-sub" }, "Chưa có số điện thoại")),
+        ),
+        h(
+          "section",
+          {},
+          h("h3", {}, "Đăng nhập"),
+          h("p", {}, signIn.join(" · ") || "—"),
+          h("p", { class: "admin-sub" }, c.lastLoginAt ? "Phiên gần nhất: " + ui.date(c.lastLoginAt) : "Chưa có phiên đăng nhập còn lưu"),
+        ),
+        h(
+          "section",
+          {},
+          h("h3", {}, "Mua hàng"),
+          h("p", {}, h("strong", {}, String(c.orders.length)), " đơn"),
+          h("p", {}, "Đã chi ", h("strong", {}, ui.money(spent))),
+        ),
+      ),
+      h("h3", { class: "admin-detail-heading" }, "Địa chỉ"),
+      h("div", { class: "admin-address-list" }, addresses),
+      h("h3", { class: "admin-detail-heading" }, "Đơn hàng"),
+      orders,
+    );
+    const dialog = $("#customer-dialog");
+    if (!dialog.open) dialog.showModal();
   }
 
   async function loadCustomers() {

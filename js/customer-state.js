@@ -55,7 +55,8 @@ export function createCustomerState(api, broadcast) {
   async function sync(force = false) {
     const id = api.user?.id ?? null;
     if (owner !== id) reset(id);
-    if (!id || !api.online) { emit(); return state; }
+    // Admin accounts keep no favourites, history or gifts.
+    if (!id || !api.online || api.user?.role === "ADMIN") { emit(); return state; }
     if (loading && loadingOwner === id) return loading;
     loadingOwner = id;
     const task = schedule(async () => {

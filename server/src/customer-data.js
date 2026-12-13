@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { transaction, insertReturning } from "./db.js";
-import { requireAuth, ok, fail, slug, uuid, text } from "./http.js";
+import { requireAuth, requireCustomer, ok, fail, slug, uuid, text } from "./http.js";
 import { claimGuestGifts, claimGiftCode, giftTokenHash } from "./gift-ownership.js";
 
 const draftSchema = z.object({ rating: z.number().int().min(1).max(5), title: text(200), comment: text(3000) }).strict();
@@ -44,6 +44,7 @@ export async function customerState(pool, userId) {
 export function customerDataRoutes(pool) {
   const r = Router();
   r.use(requireAuth);
+  r.use("/me", requireCustomer);
   r.get("/me/state", async (req, res) => ok(res, await customerState(pool, req.user.id)));
   r.put("/me/favorites/:slug", async (req, res) => {
     z.object({}).strict().parse(req.body);
