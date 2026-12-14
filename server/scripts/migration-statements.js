@@ -34,6 +34,16 @@ export function migrationStatements(name, source, dialect) {
           ]
         : [statement],
     );
+  // TiDB refuses to drop the FK-backing index before its replacement exists.
+  if (dialect === "tidb" && name === "011_shared_gift_vouchers.sql")
+    statements = statements.flatMap((statement) =>
+      statement === "ALTER TABLE gift_draws DROP INDEX voucher_id, ADD INDEX idx_gift_voucher(voucher_id)"
+        ? [
+            "ALTER TABLE gift_draws ADD INDEX idx_gift_voucher(voucher_id)",
+            "ALTER TABLE gift_draws DROP INDEX voucher_id",
+          ]
+        : [statement],
+    );
   if (dialect === "tidb")
     statements = statements.flatMap((statement) => {
       const alter = statement.match(/^ALTER TABLE (`?\w+`?)\s+([\s\S]+)$/i);
