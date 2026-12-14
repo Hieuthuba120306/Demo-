@@ -97,6 +97,12 @@
       api.user = result.data.user;
       api.csrfToken = result.data.csrfToken;
       api.online = true;
+      try {
+        if (api.user && api.user.role === "ADMIN") localStorage.setItem("wonderlab_role", "ADMIN");
+        else localStorage.removeItem("wonderlab_role");
+      } catch (error) {
+        // Storage unavailable: the redirect below still applies.
+      }
       if (!api.user) cart = [];
       window.dispatchEvent(new Event("wonderlab:session"));
       return api.user;
@@ -237,6 +243,7 @@
     async logout() {
       await queue.catch(function () {});
       await api.request("/auth/logout", "POST", {});
+      try { localStorage.removeItem("wonderlab_role"); } catch (error) { /* ignore */ }
       api.user = null;
       api.csrfToken = null;
       cart = [];
