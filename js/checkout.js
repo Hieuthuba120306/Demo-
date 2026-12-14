@@ -222,7 +222,10 @@
     const discountLabel = appliedVoucher && (voucherSelect.selectedOptions[0]?.dataset.label || appliedVoucherLabel);
     saved.append(ui.el("strong", discountLabel || "Giảm giá"), ui.el("strong", discount ? "−" + ui.money(discount) : ui.money(0)));
     summary.appendChild(saved);
-    var fee = quote ? quote.fee : (ghnEnabled ? null : 30000);
+    var qualifiesForFreeShipping = cart.subtotal >= 500000;
+    var fee = qualifiesForFreeShipping ? 0 : quote ? quote.fee : (ghnEnabled ? null : 30000);
+    if (qualifiesForFreeShipping)
+      summary.appendChild(ui.el("p", "Đơn từ 500.000₫ được miễn phí giao hàng."));
     summary.appendChild(
       ui.el(
         "p",

@@ -93,6 +93,7 @@
         <aside class="cart-summary"><h2>Tóm tắt đơn hàng</h2>
         <div class="cart-summary__line"><span>Tổng số lượng</span><strong>${totalQty} sản phẩm</strong></div>
         <div class="cart-summary__line"><span>Tạm tính</span><strong>${money(total)}</strong></div>
+        ${total >= 500000 ? '<p class="cart-summary__note">Đơn từ 500.000₫ được miễn phí giao hàng.</p>' : `<p class="cart-summary__note">Mua thêm ${money(500000 - total)} để được miễn phí giao hàng.</p>`}
         <div class="cart-summary__line cart-summary__total"><span>Tổng tiền</span><strong>${money(total)}</strong></div>
         ${blocked ? '<p role="status">Vui lòng kiểm tra sản phẩm không còn đủ hàng trước khi đặt hàng.</p>' : '<a class="c-btn c-btn--primary" href="checkout.html" data-proceed-checkout>Tiến hành đặt hàng</a>'}
         <p class="cart-summary__note">Phí vận chuyển và voucher được tính ở bước đặt hàng. Đăng nhập để lưu giỏ hàng vào tài khoản.</p></aside></div>`;

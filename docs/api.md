@@ -39,7 +39,7 @@ Webhook SePay dùng xác thực riêng và response riêng của nhà cung cấp
 | GET | /health | Public | process còn chạy |
 | GET | /ready | Public | DB sẵn sàng |
 | GET | /shop | Public | phiên hiện tại, SePay enabled, hãng GHN và trạng thái cấu hình |
-| POST | /christmas-draw | Public + Origin | `{playId, box: 0–2}`; mở hộp quà Noel, cấp voucher XMAS một lần cho mỗi playId; gắn với tài khoản hoặc cookie nhận quà của khách |
+| POST | /christmas-draw | Public + Origin | `{playId, box: 0–2}`; trả một trong ba voucher XMAS dùng chung theo hộp (10%, 20%, 30%), lưu lượt bốc theo playId và gắn với tài khoản hoặc cookie nhận quà của khách |
 | POST | /auth/register | Public + Origin | lastName, firstName, email, phone (0/+84 + 9–10 số), password (12–128 ký tự), billingAddress {addressLine, ward, province, country (VN, US, GB, JP, KR, SG, TH, AU, FR, DE, CN, CA)}, acceptTerms: true; tạo user + địa chỉ BILLING trong một transaction; 201, chỉ CUSTOMER; 409 nếu email đã đăng ký |
 | POST | /auth/login | Public + Origin | email, password; 200, đặt cookie |
 | GET | /auth/me | Đã đăng nhập | user công khai và csrfToken |

@@ -1,6 +1,6 @@
 # Dữ liệu được lưu ở đâu — cập nhật 2026-12-13
 
-Tài liệu này mô tả nơi lưu từng loại dữ liệu ở bản hiện tại (migration 001–010, 26 bảng).
+Tài liệu này mô tả nơi lưu từng loại dữ liệu ở bản hiện tại (migration 001–011, 26 bảng).
 Chi tiết cột và ràng buộc: [database-design.md](database-design.md).
 
 ## Lưu trong MySQL
@@ -19,7 +19,7 @@ Chi tiết cột và ràng buộc: [database-design.md](database-design.md).
 | Đơn hàng và bản chụp giá/địa chỉ/phí giao hàng | orders, order_items | |
 | Thanh toán SePay và webhook | payments, payment_events | |
 | Voucher và lượt giữ/dùng | vouchers, voucher_redemptions | |
-| Hộp quà Noel | gift_draws | Hộp đã chọn, người nhận hoặc hash cookie nhận quà của khách |
+| Hộp quà Noel | gift_draws + vouchers | Ba mã dùng chung XMAS-HOP-DO (10%), XMAS-HOP-XANH (20%), XMAS-HOP-BIEN (30%); từng lượt bốc lưu hộp đã chọn và người nhận hoặc hash cookie khách |
 | Yêu thích | user_favorites | |
 | Sản phẩm đã xem | user_recent_products | Giữ 50 bản ghi mới nhất, API trả 12 |
 | Đánh giá viết lúc offline | offline_review_drafts | Bản nháp riêng tư; chỉ đăng khi đủ điều kiện như reviews |
@@ -49,8 +49,7 @@ Bài blog, nội dung giới thiệu, banner, video, mô hình 3D và danh sách
 
 - Số đo đóng gói của 72 sản phẩm hiện là số ước tính từ `server/db/packaging-estimates.json`;
   cần cân/đo kiện thật và cập nhật trong tab Đóng gói.
-- 3 voucher XMAS tạo trước migration 010 không xác định được người nhận; có thể nhận lại bằng
-  mã trên trình duyệt đã mở hộp.
+- Các voucher XMAS-HOP dùng chung cho khách thắng hộp tương ứng; mỗi tài khoản chỉ dùng mỗi mã một lần.
 - Nhận xét catalogue không phải lời chứng thực của khách đã mua: API trả `source=CATALOGUE`,
   `verified=false` và giao diện ghi rõ là nội dung mẫu.
 - Dữ liệu trình duyệt trên GitHub Pages không tự chuyển sang localhost vì khác origin.

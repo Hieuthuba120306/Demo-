@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { money, text, fail } from "./http.js";
 import { voucherDiscount } from "./security.js";
@@ -34,36 +33,36 @@ export const christmasDrawSchema = z.object({
 
 export async function issueChristmasVoucher(pool, { playId, box }, context = {}) {
   return transaction(pool, async client => {
-  if (context.userId) await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [context.userId]);
-  const discounts = [10, 20, 30];
-  for (let index = discounts.length - 1; index > 0; index--) {
-    const swap = randomInt(index + 1);
-    [discounts[index], discounts[swap]] = [discounts[swap], discounts[index]];
-  }
-  const code = "XMAS-" + playId.toUpperCase();
-  await client.query(
-    `INSERT INTO vouchers (code, discount_type, discount_value, usage_limit, per_user_limit, starts_at, ends_at)
-     VALUES (?, 'PERCENT', ?, 1, 1, NOW(3), DATE_ADD(NOW(3), INTERVAL 7 DAY))
-     ON DUPLICATE KEY UPDATE code = code`,
-    [code, discounts[box]],
-  );
-  const { rows: [voucher] } = await client.query(
-    "SELECT id,code,discount_value FROM vouchers WHERE code=? AND is_active AND ends_at>NOW(3) FOR UPDATE",
-    [code],
-  );
-  if (!voucher) fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng đã hết hạn.");
-  const draw = (await client.query("SELECT * FROM gift_draws WHERE play_id=? FOR UPDATE", [playId])).rows[0];
-  if (draw) {
-    // playId là bí mật 128-bit do trình duyệt tạo, nên thử lại cùng playId được trả lại mã.
-    // Chỉ chặn khi lượt bốc đã gắn với một tài khoản khác.
-    if (draw.user_id && draw.user_id !== context.userId)
+    if (context.userId) await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [context.userId]);
+    const draw = (await client.query("SELECT * FROM gift_draws WHERE play_id=? FOR UPDATE", [playId])).rows[0];
+    if (draw) {
+      if (draw.user_id && draw.user_id !== context.userId)
+        fail(404, "NOT_FOUND", "Không tìm thấy lượt nhận quà của bạn.");
+      if (!draw.user_id && context.userId && (!draw.guest_token_hash || draw.guest_token_hash === context.guestTokenHash))
+        await client.query("UPDATE gift_draws SET user_id=?,claimed_at=NOW(3) WHERE play_id=? AND user_id IS NULL", [context.userId, playId]);
+      const { rows: [voucher] } = await client.query(
+        "SELECT code,discount_value FROM vouchers WHERE id=? AND is_active AND ends_at>NOW(3) FOR UPDATE",
+        [draw.voucher_id],
+      );
+      if (!voucher) fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng đã hết hạn.");
+      return { code: voucher.code, percent: Number(voucher.discount_value), box: draw.selected_box ?? box };
+    }
+    const code = ["XMAS-HOP-DO", "XMAS-HOP-XANH", "XMAS-HOP-BIEN"][box];
+    const { rows: [voucher] } = await client.query(
+      "SELECT id,code,discount_value FROM vouchers WHERE code=? AND is_active AND starts_at<=NOW(3) AND ends_at>NOW(3) FOR UPDATE",
+      [code],
+    );
+    if (!voucher) fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng chưa được cấu hình hoặc đã hết hạn.");
+    await client.query("INSERT INTO gift_draws(play_id,voucher_id,user_id,guest_token_hash,selected_box,claimed_at) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE play_id=VALUES(play_id)", [playId, voucher.id, context.userId ?? null, context.guestTokenHash ?? null, box, context.userId ? new Date() : null]);
+    const savedDraw = (await client.query("SELECT * FROM gift_draws WHERE play_id=? FOR UPDATE", [playId])).rows[0];
+    if (savedDraw.user_id && savedDraw.user_id !== context.userId)
       fail(404, "NOT_FOUND", "Không tìm thấy lượt nhận quà của bạn.");
-    if (!draw.user_id && context.userId && (!draw.guest_token_hash || draw.guest_token_hash === context.guestTokenHash))
-      await client.query("UPDATE gift_draws SET user_id=?,claimed_at=NOW(3) WHERE play_id=? AND user_id IS NULL", [context.userId, playId]);
-  } else {
-    await client.query("INSERT INTO gift_draws(play_id,voucher_id,user_id,guest_token_hash,selected_box,claimed_at) VALUES(?,?,?,?,?,?)", [playId, voucher.id, context.userId ?? null, context.guestTokenHash ?? null, box, context.userId ? new Date() : null]);
-  }
-  return { code: voucher.code, percent: Number(voucher.discount_value), box: draw?.selected_box ?? box };
+    const { rows: [savedVoucher] } = await client.query(
+      "SELECT code,discount_value FROM vouchers WHERE id=? AND is_active AND ends_at>NOW(3) FOR UPDATE",
+      [savedDraw.voucher_id],
+    );
+    if (!savedVoucher) fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng đã hết hạn.");
+    return { code: savedVoucher.code, percent: Number(savedVoucher.discount_value), box: savedDraw.selected_box ?? box };
   });
 }
 
@@ -93,9 +92,13 @@ export async function validVoucher(
       "VOUCHER_UNAVAILABLE",
       "Voucher không hợp lệ hoặc chưa đủ giá trị đơn hàng.",
     );
-  const gift = (await client.query("SELECT user_id FROM gift_draws WHERE voucher_id=?", [v.id])).rows[0];
-  if (gift?.user_id && gift.user_id !== userId)
-    fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng không thuộc tài khoản này.");
+  // New holiday codes are shared by every customer who wins the matching box.
+  // Keep the owner check for legacy per-play XMAS codes created before migration 011.
+  if (/^XMAS-[A-F0-9]{32}$/.test(v.code)) {
+    const gift = (await client.query("SELECT user_id FROM gift_draws WHERE voucher_id=? AND user_id IS NOT NULL LIMIT 1", [v.id])).rows[0];
+    if (gift && gift.user_id !== userId)
+      fail(409, "VOUCHER_UNAVAILABLE", "Mã quà tặng không thuộc tài khoản này.");
+  }
   const {
     rows: [usage],
   } = await client.query(

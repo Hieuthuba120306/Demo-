@@ -1,7 +1,7 @@
 # Thiết kế MySQL và ERD — WONDERLAB V1
 
-Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng 10 migration trong `server/db/migrations/`
-(001–010).
+Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng 11 migration trong `server/db/migrations/`
+(001–011).
 
 ERD xuất từ database: [draw.io](database-erd.drawio) ([ảnh](database-erd-drawio-preview.png)),
 [SVG](database-erd.svg), [PNG](database-erd.png). Có 26 bảng, 34 khóa ngoại; bảng
@@ -332,7 +332,7 @@ khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_ra
 | auth_rate_limits | PK(bucket_key); attempts >= 0 | upsert nguyên tử theo cửa sổ, TTL dọn dữ liệu; không liên hệ user_id để chống dò tài khoản chưa tồn tại |
 | user_favorites | PK(user_id, product_id); FK cả hai CASCADE | yêu thích theo tài khoản, tối đa 200/người (kiểm tra trong transaction có khóa users). Khách chưa đăng nhập lưu ở localStorage riêng và được nhập khi đăng nhập; danh sách cũ dùng chung chỉ nhập khi người dùng xác nhận (migration 010) |
 | user_recent_products | PK(user_id, product_id); FK cả hai CASCADE; INDEX(user_id, viewed_at) | lịch sử xem theo tài khoản, giữ 50 bản ghi mới nhất, API trả 12; đồng bộ giữa thiết bị |
-| gift_draws | PK(play_id); UNIQUE(voucher_id); FK voucher_id RESTRICT, user_id RESTRICT nullable | lượt bốc quà: hộp đã chọn (selected_box 0–2), người nhận (user_id) hoặc SHA-256 cookie nhận quà của khách (guest_token_hash), claimed_at. Đăng nhập trên cùng trình duyệt tự gắn quà; voucher đã gắn tài khoản không dùng được cho tài khoản khác. Voucher XMAS cũ được backfill nhưng không có người nhận vì không suy ra được |
+| gift_draws | PK(play_id); INDEX(voucher_id); FK voucher_id RESTRICT, user_id RESTRICT nullable | lượt bốc quà liên kết một trong ba voucher XMAS-HOP dùng chung: đỏ 10%, xanh 20%, xanh biển 30%; người nhận (user_id) hoặc SHA-256 cookie khách (guest_token_hash), claimed_at. Voucher cũ dạng XMAS-<playId> vẫn được giữ để tra cứu lượt bốc đã có |
 | offline_review_drafts | FK user_id, product_id CASCADE; FK review_id SET NULL; UNIQUE(user_id, source_key) | nhận xét viết khi chạy tĩnh/offline, nhập như bản nháp riêng tư (source_key = SHA-256 nội dung để nhập lại không trùng). Chỉ đăng thành reviews khi tài khoản có đơn DELIVERED chứa sản phẩm; status DRAFT/PUBLISHED |
 
 ### Ràng buộc tổng tiền và voucher
