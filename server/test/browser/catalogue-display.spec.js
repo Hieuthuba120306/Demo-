@@ -1,5 +1,63 @@
 import { test, expect } from "@playwright/test";
 
+test("product details never show the default product while scripts and API data are pending", async ({ page }) => {
+  let releaseScript, releaseProduct;
+  const scriptGate = new Promise(resolve => { releaseScript = resolve; });
+  const productGate = new Promise(resolve => { releaseProduct = resolve; });
+  await page.route("**/js/product-detail.js", async route => {
+    await scriptGate;
+    await route.continue();
+  });
+  await page.route("**/api/v1/products/marble-run", async route => {
+    await productGate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/product-detail.html?sp=marble-run", { waitUntil: "commit" });
+    await expect(page.locator("[data-product-loading]")).toBeVisible();
+    await expect(page.locator("[data-product-root] [data-name]").first()).toBeHidden();
+    await expect(page).toHaveTitle("Chi tiết sản phẩm — WONDERLAB");
+    const requested = page.waitForRequest(request => new URL(request.url()).pathname === "/api/v1/products/marble-run");
+    releaseScript();
+    await requested;
+    await expect(page.locator("[data-product-loading]")).toBeVisible();
+    await expect(page.locator("[data-product-content]")).toBeHidden();
+    releaseProduct();
+    await expect(page.locator("[data-product-root] [data-name]").first()).toContainText("đường đua bi");
+    await expect(page.locator("[data-product-root] [data-name]").first()).toBeVisible();
+    await expect(page.locator("[data-product-root]")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("[data-product-root]")).toHaveAttribute("data-slug", "marble-run");
+    await expect(page.locator("[data-product-loading]")).toBeHidden();
+    await expect(page.locator("#gallery-main")).toHaveAttribute("src", /marble-run/);
+    await expect(page).not.toHaveTitle(/Robot STEM/);
+  } finally {
+    releaseScript();
+    releaseProduct();
+  }
+});
+
+test("a failed product request shows an error without exposing the template", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/api/v1/products/marble-run", route => route.fulfill({
+    status: 503, json: { error: { message: "Cửa hàng tạm gián đoạn" } },
+  }));
+  await page.goto("/product-detail.html?sp=marble-run");
+  await expect(page.locator("[data-product-loading]")).toContainText("Cửa hàng tạm gián đoạn");
+  await expect(page.locator("[data-product-loading]")).toHaveAttribute("role", "alert");
+  await expect(page.locator("[data-product-content]")).toBeHidden();
+  await expect(page.locator("[data-product-root]")).toHaveAttribute("aria-busy", "false");
+  await expect(page).not.toHaveTitle(/Robot STEM/);
+  expect(errors).toEqual([]);
+});
+
+test("static product pages reject unknown slugs instead of showing Robot STEM", async ({ page }) => {
+  await page.route("**/api/v1/**", route => route.fulfill({ status: 404, json: {} }));
+  await page.goto("/product-detail.html?sp=missing-product");
+  await expect(page.locator("[data-product-loading]")).toContainText("Không tìm thấy sản phẩm");
+  await expect(page.locator("[data-product-content]")).toBeHidden();
+});
+
 // Reviews look the same as the static (GitHub Pages) site: catalogue rating/count, no "sample" labels,
 // and real customer reviews from the database are added on top.
 test("catalogue reviews from the API render like the static site without claiming a purchase", async ({ page }) => {

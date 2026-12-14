@@ -252,7 +252,7 @@ export function authRoutes(pool, config) {
       // Serialize with Admin disabling this account while password verification was running.
       const current = (
         await client.query(
-          "SELECT is_active,password_hash FROM users WHERE id=? FOR SHARE",
+          "SELECT is_active,password_hash FROM users WHERE id=? FOR UPDATE",
           [user.id],
         )
       ).rows[0];

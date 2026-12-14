@@ -2,10 +2,13 @@ import { readdir, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { createPool } from "../src/db.js";
+import { migrationStatements } from "./migration-statements.js";
 export async function migrate(pool) {
   const client = await pool.connect();
   let locked = false;
   try {
+    if (pool.dialect === "tidb")
+      await client.query("SET GLOBAL tidb_enable_check_constraint = ON");
     locked =
       (
         await client.query(
@@ -35,11 +38,7 @@ export async function migrate(pool) {
           "INSERT INTO schema_migrations(name,checksum) VALUES(?,?)",
           [name, checksum],
         );
-      const statements = source
-        .replace(/^\s*--.*$/gm, "")
-        .split(";")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const statements = migrationStatements(name, source, pool.dialect);
       for (
         let index = old?.next_statement ?? 0;
         index < statements.length;

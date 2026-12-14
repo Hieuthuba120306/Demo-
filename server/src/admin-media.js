@@ -71,15 +71,25 @@ async function walk(root, folder, out) {
   }
 }
 
-export function adminMediaRoutes(root) {
+export function adminMediaRoutes(root, options = {}) {
   const router = Router();
   router.get("/", async (req, res) => {
     const { q } = z
       .object({ q: z.string().max(120).optional() })
       .strict()
       .parse(req.query);
-    const items = [];
-    for (const folder of MEDIA_FOLDERS) await walk(root, folder, items);
+    const items = options.catalogue ? [...options.catalogue] : [];
+    if (!options.catalogue)
+      for (const folder of MEDIA_FOLDERS) await walk(root, folder, items);
+    if (options.pool) {
+      const uploaded = await options.pool.query(
+        "SELECT path,name,size,created_at FROM uploaded_media ORDER BY created_at DESC",
+      );
+      items.push(...uploaded.rows.map((row) => ({
+        path: row.path, name: row.name, folder: UPLOAD_FOLDER,
+        size: row.size, updatedAt: row.created_at.toISOString(),
+      })));
+    }
     const needle = q?.trim().toLowerCase();
     const rows = (needle ? items.filter((i) => i.path.toLowerCase().includes(needle)) : items)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.path.localeCompare(b.path));
@@ -87,7 +97,7 @@ export function adminMediaRoutes(root) {
   });
   router.post(
     "/",
-    express.raw({ type: () => true, limit: MAX_UPLOAD_BYTES }),
+    express.raw({ type: () => true, limit: options.pool ? 4 * 1024 * 1024 : MAX_UPLOAD_BYTES }),
     async (req, res) => {
       const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
       if (!buffer.length)
@@ -102,8 +112,16 @@ export function adminMediaRoutes(root) {
         original = "";
       }
       const fileName = `${safeBaseName(original)}-${randomBytes(3).toString("hex")}.${ext}`;
-      await mkdir(path.join(root, UPLOAD_FOLDER), { recursive: true });
-      await writeFile(path.join(root, UPLOAD_FOLDER, fileName), buffer, { flag: "wx" });
+      if (options.pool) {
+        const mime = { png: "image/png", jpg: "image/jpeg", gif: "image/gif", webp: "image/webp" }[ext];
+        await options.pool.query(
+          "INSERT INTO uploaded_media(path,name,mime_type,size,content) VALUES(?,?,?,?,?)",
+          [`${UPLOAD_FOLDER}/${fileName}`, fileName, mime, buffer.length, buffer],
+        );
+      } else {
+        await mkdir(path.join(root, UPLOAD_FOLDER), { recursive: true });
+        await writeFile(path.join(root, UPLOAD_FOLDER, fileName), buffer, { flag: "wx" });
+      }
       ok(
         res,
         {
@@ -117,5 +135,21 @@ export function adminMediaRoutes(root) {
       );
     },
   );
+  return router;
+}
+
+export function uploadedMediaRoutes(pool) {
+  const router = Router();
+  router.get("/:name", async (req, res) => {
+    if (!/^[a-z0-9-]+\.(png|jpg|gif|webp)$/.test(req.params.name))
+      throw new ApiError(404, "NOT_FOUND", "Không tìm thấy ảnh.");
+    const { rows: [image] } = await pool.query(
+      "SELECT mime_type,content FROM uploaded_media WHERE path=?",
+      [`${UPLOAD_FOLDER}/${req.params.name}`],
+    );
+    if (!image) throw new ApiError(404, "NOT_FOUND", "Không tìm thấy ảnh.");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.type(image.mime_type).send(image.content);
+  });
   return router;
 }

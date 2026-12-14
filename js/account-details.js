@@ -455,7 +455,7 @@
     try {
       await store().claimGift(form.elements.code.value);
       form.reset();
-      ui.message("Đã lưu mã quà tặng vào tài khoản.");
+      ui.message("Đã lưu mã giảm giá vào tài khoản.");
     } catch (error) {
       ui.message(error.message, true);
     } finally {

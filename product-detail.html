@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bộ lắp ráp Robot STEM — WONDERLAB</title>
-  <meta name="description" content="Bộ lắp ráp Robot STEM: 420 chi tiết, phù hợp trẻ 6–10 tuổi. Xem hình ảnh, thông số và hướng dẫn lắp ráp tại WONDERLAB.">
+  <title>Chi tiết sản phẩm — WONDERLAB</title>
+  <meta name="description" content="Xem hình ảnh, thông số và hướng dẫn sử dụng sản phẩm tại WONDERLAB.">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="assets/vue-viewer/viewer.css">
@@ -57,8 +57,10 @@
     </div>
   </header>
 
-  <main id="main" class="page-main" data-product-root data-slug="robot-stem">
-    <div class="container">
+  <main id="main" class="page-main" data-product-root aria-busy="true">
+    <p class="container" data-product-loading role="status">Đang tải sản phẩm…</p>
+    <noscript><p class="container">Vui lòng bật JavaScript để xem đúng sản phẩm bạn đã chọn.</p></noscript>
+    <div class="container" data-product-content hidden>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <ol>
           <li><a href="index.html">Trang chủ</a></li>
@@ -70,9 +72,9 @@
       <div class="p-detail__main">
         <div class="gallery">
           <div class="gallery__main">
-            <img id="gallery-main" src="assets/img/products/product-robot-stem.jpg" alt="Bộ lắp ráp robot STEM màu xanh và trắng có tay gắp và bốn bánh xe" width="1024" height="1024">
+            <img id="gallery-main" alt="" width="1024" height="1024">
             <div class="gallery__video-box" id="gallery-video-box" hidden>
-              <video id="gallery-video" data-src="assets/videos/trang-1/robot-stem.mp4" playsinline controls preload="none" aria-label="Video sản phẩm: Bộ lắp ráp Robot STEM" poster="assets/img/products/product-robot-stem.jpg">
+              <video id="gallery-video" playsinline controls preload="none" aria-label="Video sản phẩm">
                 Trình duyệt của bạn không hỗ trợ thẻ video.
               </video>
             </div>
@@ -91,20 +93,20 @@
           </div>
           <div class="gallery__thumbs" data-thumbs role="group" aria-label="Chọn ảnh hoặc video sản phẩm">
             <button class="gallery__thumb" type="button" aria-pressed="true" data-type="image" data-index="0" aria-label="Xem ảnh 1: toàn bộ mô hình robot">
-              <img src="assets/img/products/product-robot-stem.jpg" alt="" width="160" height="160">
+              <img alt="" width="160" height="160">
             </button>
             <button class="gallery__thumb" type="button" aria-pressed="false" data-type="image" data-index="1" aria-label="Xem ảnh 2: robot nhìn nghiêng">
-              <img src="assets/img/products/robot-stem-2.jpg" alt="" width="160" height="160">
+              <img alt="" width="160" height="160">
             </button>
             <button class="gallery__thumb" type="button" aria-pressed="false" data-type="image" data-index="2" aria-label="Xem ảnh 3: các chi tiết trong hộp">
-              <img src="assets/img/products/robot-stem-3.jpg" alt="" width="160" height="160">
+              <img alt="" width="160" height="160">
             </button>
             <button class="gallery__thumb" type="button" aria-pressed="false" data-type="image" data-index="3" aria-label="Xem ảnh 4: cận cảnh tay gắp và bánh trước">
-              <img src="assets/img/products/robot-stem-4.jpg" alt="" width="160" height="160">
+              <img alt="" width="160" height="160">
             </button>
             <button class="gallery__thumb gallery__thumb--video" type="button" aria-pressed="false" data-type="video" aria-label="Xem video mô hình robot">
               <div class="thumb-video-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
-              <img src="assets/img/products/product-robot-stem.jpg" alt="" width="160" height="160">
+              <img alt="" width="160" height="160">
               <span class="thumb-video-badge">Video</span>
             </button>
           </div>

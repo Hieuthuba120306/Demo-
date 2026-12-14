@@ -181,7 +181,7 @@ export function createShipping(pool, config, carriers) {
         );
       const quote = (
         await client.query(
-          "SELECT * FROM shipping_quotes WHERE id=? AND user_id=? AND carrier=? FOR SHARE",
+          "SELECT * FROM shipping_quotes WHERE id=? AND user_id=? AND carrier=? FOR UPDATE",
           [body.shippingQuoteId, userId, body.shippingMethod],
         )
       ).rows[0];

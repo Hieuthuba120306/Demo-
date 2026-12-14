@@ -1,6 +1,8 @@
 # Dữ liệu được lưu ở đâu — cập nhật 2026-12-13
 
-Tài liệu này mô tả nơi lưu từng loại dữ liệu ở bản hiện tại (migration 001–010, 26 bảng).
+Tài liệu này mô tả nơi lưu từng loại dữ liệu ở bản hiện tại (migration 001–011, 27 bảng).
+Trên Vercel, ảnh Admin upload lưu trong bảng `uploaded_media` của TiDB (tối đa 4 MiB/ảnh);
+bản Docker tiếp tục lưu ảnh trong volume. Xem [triển khai Vercel + TiDB](vercel-tidb.md).
 Chi tiết cột và ràng buộc: [database-design.md](database-design.md).
 
 ## Lưu trong MySQL

@@ -91,7 +91,7 @@ export async function checkout(
     const cartId = await lockCart(client, userId);
     const address = (
       await client.query(
-        "SELECT * FROM addresses WHERE id=? AND user_id=? FOR SHARE",
+        "SELECT * FROM addresses WHERE id=? AND user_id=? FOR UPDATE",
         [body.addressId, userId],
       )
     ).rows[0];
@@ -332,7 +332,8 @@ export async function expireOrders(pool) {
     const released = await transaction(pool, async (client) => {
       const order = (
         await client.query(
-          "SELECT * FROM orders WHERE status='PENDING_PAYMENT' AND expires_at<now() ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
+          "SELECT * FROM orders WHERE status='PENDING_PAYMENT' AND expires_at<now() ORDER BY id LIMIT 1 FOR UPDATE" +
+            (pool.dialect === "tidb" ? "" : " SKIP LOCKED"),
         )
       ).rows[0];
       if (!order) return false;

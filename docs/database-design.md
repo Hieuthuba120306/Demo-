@@ -1,11 +1,13 @@
 # Thiết kế MySQL và ERD — WONDERLAB V1
 
-Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB bằng 10 migration trong `server/db/migrations/`
-(001–010).
+Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB và TiDB bằng 11 migration trong `server/db/migrations/`
+(001–011).
 
 ERD xuất từ database: [draw.io](database-erd.drawio) ([ảnh](database-erd-drawio-preview.png)),
-[SVG](database-erd.svg), [PNG](database-erd.png). Có 26 bảng, 34 khóa ngoại; bảng
-schema_migrations chỉ quản lý phiên bản nên không hiển thị trong ERD.
+[SVG](database-erd.svg), [PNG](database-erd.png). Sơ đồ phản ánh migration 001–010,
+với 26 bảng, 34 khóa ngoại. Migration 011 thêm bảng `uploaded_media` độc lập
+cho ảnh upload trên Vercel, nâng tổng số bảng lên 27. Bảng schema_migrations
+chỉ quản lý phiên bản nên không hiển thị trong ERD.
 Phạm vi: `spec/capability-map.md`; hợp đồng chung: `spec/common.md`.
 
 ## Quy ước

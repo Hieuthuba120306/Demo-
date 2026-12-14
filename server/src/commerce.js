@@ -379,6 +379,7 @@ export function commerceRoutes(
     ok(res, result.order, result.replayed ? 200 : 201);
   });
   r.get("/orders", async (req, res) => {
+    // TiDB rejects subqueries in JOIN ON; scalar selects keep one row per order.
     const q = pageSchema.strict().parse(req.query);
     const total = (
       await pool.query("SELECT count(*) AS count FROM orders WHERE user_id=?", [
@@ -390,12 +391,10 @@ export function commerceRoutes(
       (
         await pool.query(
           `SELECT o.id,o.order_code,o.status,o.total,o.created_at,o.expires_at,
-                  item.image,item.product_name,
+                  (SELECT image FROM order_items WHERE order_id=o.id ORDER BY id LIMIT 1) AS image,
+                  (SELECT product_name FROM order_items WHERE order_id=o.id ORDER BY id LIMIT 1) AS product_name,
                   NOT EXISTS (SELECT 1 FROM shipments WHERE order_id=o.id) AS no_shipment
            FROM orders o
-           LEFT JOIN order_items item ON item.id=(
-             SELECT id FROM order_items WHERE order_id=o.id ORDER BY id LIMIT 1
-           )
            WHERE o.user_id=? ORDER BY o.created_at DESC,o.id DESC LIMIT ? OFFSET ?`,
           [req.user.id, q.pageSize, (q.page - 1) * q.pageSize],
         )
@@ -421,6 +420,7 @@ export function commerceRoutes(
     ok(res, await cancelOrder(pool, uuid.parse(req.params.id), req.user.id));
   });
   r.get("/admin/orders", requireAdmin, async (req, res) => {
+    // Select both fields from the same newest payment, including timestamp ties.
     const q = pageSchema
       .extend({
         q: z.string().max(120).optional(),
@@ -457,11 +457,10 @@ export function commerceRoutes(
     ).rows[0].count;
     const rows = (
       await pool.query(
-        `SELECT o.*, p.gateway AS payment_gateway, p.status AS payment_status
-         FROM orders o
-         LEFT JOIN payments p ON p.id = (
-           SELECT id FROM payments WHERE order_id=o.id ORDER BY created_at DESC LIMIT 1
-         )` +
+        `SELECT o.*,
+                (SELECT gateway FROM payments WHERE order_id=o.id ORDER BY created_at DESC,id DESC LIMIT 1) AS payment_gateway,
+                (SELECT status FROM payments WHERE order_id=o.id ORDER BY created_at DESC,id DESC LIMIT 1) AS payment_status
+         FROM orders o` +
           clause +
           " ORDER BY o.created_at DESC LIMIT ? OFFSET ?",
         [...values, q.pageSize, (q.page - 1) * q.pageSize],

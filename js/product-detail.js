@@ -1,6 +1,5 @@
 /* WONDERLAB — product detail: gallery, tabs, quantity stepper, add to cart.
-   The page ships with the Robot STEM content in its markup, so it is readable
-   without JavaScript; this script swaps in another product when ?sp= is given. */
+   Keep the template hidden until the selected product has finished rendering. */
 (async function () {
   "use strict";
 
@@ -22,18 +21,17 @@
   var liveReviews = null;
   var catalogue = window.WONDERLAB_PRODUCTS || {};
   var slug = new URLSearchParams(window.location.search).get("sp");
-  var product = catalogue[slug] || catalogue["robot-stem"];
-  if (!product && !(api && api.online)) return;
+  var productId = slug || "robot-stem";
+  var product = catalogue[productId];
+  if (!product && !(api && api.online)) throw new Error("Không tìm thấy sản phẩm.");
 
-  var productId = api && api.online ? slug || "robot-stem" : catalogue[slug] ? slug : "robot-stem";
   if (api && api.online) {
-    try {
-      var response = await api.request('/products/' + encodeURIComponent(productId));
-      product = Object.assign({specs:[],guide:[],body:[]}, response.data.details, response.data);
-      if (!product.images || !product.images.length) product.images = ['assets/img/logo-wonderlab.png'];
-      liveReviews = (await api.request('/products/' + encodeURIComponent(productId) + '/reviews?pageSize=100')).data;
-    } catch (error) { root.textContent = error.message; return; }
+    var response = await api.request('/products/' + encodeURIComponent(productId));
+    product = Object.assign({specs:[],guide:[],body:[]}, response.data.details, response.data);
+    if (!product.images || !product.images.length) product.images = ['assets/img/logo-wonderlab.png'];
+    liveReviews = (await api.request('/products/' + encodeURIComponent(productId) + '/reviews?pageSize=100')).data;
   }
+  root.dataset.slug = productId;
   function setAll(selector, value) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
       // Product cards (e.g. related carousel) also carry data-name; never overwrite them.
@@ -53,6 +51,8 @@
 
   setAll("[data-crumb]", product.name);
   document.title = product.name + " — WONDERLAB";
+  var descriptionMeta = document.querySelector('meta[name="description"]');
+  if (descriptionMeta) descriptionMeta.content = product.summary || ("Thông tin sản phẩm " + product.name + " tại WONDERLAB.");
   // Lịch sử xem lưu theo tài khoản trong DB để đồng bộ giữa các thiết bị.
   if (api?.user && /^[a-z0-9-]{1,120}$/.test(productId)) {
     api.ready
@@ -688,4 +688,16 @@ document.dispatchEvent(
     });
   }
 
-})();
+  root.querySelector("[data-product-content]").hidden = false;
+  root.querySelector("[data-product-loading]").hidden = true;
+  root.setAttribute("aria-busy", "false");
+})().catch(function (error) {
+  var root = document.querySelector("[data-product-root]");
+  if (!root) return;
+  var status = root.querySelector("[data-product-loading]");
+  root.setAttribute("aria-busy", "false");
+  if (status) {
+    status.textContent = "Không thể tải sản phẩm: " + error.message;
+    status.setAttribute("role", "alert");
+  }
+});

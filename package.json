@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
+    "build:vercel": "node server/scripts/build-vercel.js",
+    "db:setup:cloud": "node --env-file=.env.deploy server/scripts/setup-cloud.js",
     "dev": "node --env-file=.env --watch server/src/server.js",
     "start": "node --env-file-if-exists=.env server/src/server.js",
     "db:migrate": "node --env-file=.env server/scripts/migrate.js",
@@ -22,6 +24,7 @@
     "test:browser": "node --env-file=.env node_modules/@playwright/test/cli.js test"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.0",
     "cookie": "^2.0.2",
     "express": "^5.3.0",
     "helmet": "^9.0.0",

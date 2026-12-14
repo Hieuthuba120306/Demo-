@@ -308,6 +308,9 @@ test("checkout updates across tabs, ignores stale vouchers and saves one order o
   expect(order.items[0].quantity).toBe(3);
   expect(order.items[0].unitPrice).toBe(product.price);
   expect(order.shippingAddress.recipientName).toBe("Nguyễn An");
+  await page.goto("/orders.html");
+  await expect(page.locator("[data-orders-content]")).toContainText(order.orderCode);
+  await expect(page.locator("[data-orders-content]")).toContainText(order.items[0].productName);
   expect(order.total).toBe(
     order.subtotal - order.discountAmount + order.shippingFee,
   );

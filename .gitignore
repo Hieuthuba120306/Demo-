@@ -7,3 +7,9 @@ coverage/
 test-results/
 
 .local-backups/
+backups/
+.vercel/
+public/
+server/generated/
+.vercel
+.env*

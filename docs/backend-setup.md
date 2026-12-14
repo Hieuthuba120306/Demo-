@@ -181,8 +181,9 @@ Không sửa migration đã áp dụng; thêm file có số phiên bản tiếp 
 - Production: NODE_ENV=production, APP_ORIGIN=https://ten-mien-cua-ban, reverse proxy
   HTTPS chuyển tiếp tới Express. Cookie Secure chỉ hoạt động qua HTTPS.
 - Server không tin X-Forwarded-For mặc định. Nếu đặt nhiều client sau reverse proxy,
-  cần cấu hình trust proxy theo đúng topology trước khi vận hành để rate limit nhận đúng IP;
-  hiện các client sau cùng proxy sẽ chung hạn mức IP. Không bật tin mọi proxy một cách tùy ý.
+  đặt TRUST_PROXY_HOPS=1 chỉ khi có đúng một proxy ghi đè header từ client và app không
+  mở trực tiếp ra Internet. Triển khai [Vercel + TiDB](vercel-tidb.md) dùng cấu hình này.
+  Giữ mặc định 0 khi chạy trực tiếp; không bật tin mọi proxy một cách tùy ý.
 - Frontend/API chạy cùng origin. V1 không bật CORS cho website khác; nếu tách frontend
   cần bổ sung allowlist origin và kiểm thử cookie/CSRF tương ứng.
 - SQL tham số hóa, password scrypt, session token hash tại DB, CSRF token gắn phiên,

@@ -51,6 +51,7 @@ Không có tài khoản Admin mặc định. Tạo bằng
 `docker compose exec app node server/scripts/docker-start.js admin` trong terminal tương tác.
 
 Cấu hình tùy chọn, chạy Node trực tiếp và đăng nhập Google: [backend-setup.md](docs/backend-setup.md).
+Triển khai lên Vercel với TiDB Cloud: [vercel-tidb.md](docs/vercel-tidb.md).
 SePay và GHN tắt theo mặc định; muốn có phí GHN thì mỗi máy tự cấu hình token/Shop ID trong
 `.env` theo [shipping.md](docs/shipping.md). Xem thêm [sepay.md](docs/sepay.md) và [api.md](docs/api.md).
 Không commit `.env`.
@@ -72,7 +73,8 @@ mỗi PR: [ci.md](docs/ci.md). Kết quả gần nhất: [verification.md](docs/
 
 - [Thiết kế database](docs/database-design.md) và ERD: [draw.io](docs/database-erd.drawio)
   ([ảnh xem trước](docs/database-erd-drawio-preview.png)), [SVG](docs/database-erd.svg),
-  [PNG](docs/database-erd.png). Hiện có **26 bảng, 34 khóa ngoại** (không tính `schema_migrations`).
+  [PNG](docs/database-erd.png). Hiện có **27 bảng, 34 khóa ngoại** (không tính `schema_migrations`).
+  Sơ đồ đã xuất trước migration 011, chưa thể hiện bảng `uploaded_media` cho serverless.
   Xuất lại bằng `npm run db:erd:drawio` và `npm run db:erd` (cần Graphviz).
 - [Dữ liệu được lưu ở đâu](docs/database-persistence.md): MySQL hay trình duyệt.
 - [API](docs/api.md) · [SePay](docs/sepay.md) · [GHN](docs/shipping.md) · [CI](docs/ci.md).
@@ -94,7 +96,7 @@ js/admin*.js           trang quản trị
 assets/                ảnh, video, font tự host, mô hình 3D (assets/models), trình xem 3D đã build (assets/vue-viewer)
 vue-demo/              mã nguồn Vue của trình xem 3D (xem vue-demo/README.md)
 server/src/            Express API
-server/db/migrations/  schema MySQL (010 migration)
+server/db/migrations/  schema MySQL/TiDB (011 migration)
 server/scripts/        migrate, seed, tạo Admin, số đo đóng gói, xuất ERD, khởi động Docker
 server/test/           unit, integration, browser
 docs/                  tài liệu

@@ -1,5 +1,6 @@
 import mysql from "mysql2/promise";
 import { randomUUID } from "node:crypto";
+import { databaseSettings } from "./database-config.js";
 const booleanColumns = new Set([
   "is_active",
   "is_default",
@@ -18,9 +19,12 @@ function wrap(connection, extra = {}) {
   return {
     ...extra,
     async query(sql, values = []) {
-      const [result, fields] = await (values.length
+      // mysql2 encodes JS numbers as DOUBLE in binary statements, which TiDB
+      // rejects for LIMIT. Its text protocol safely escapes the same parameters.
+      const prepared = values.length && !(extra.dialect === "tidb" && /\bLIMIT\s+\?/i.test(sql));
+      const [result, fields] = await (prepared
         ? connection.execute(sql, values.map(bind))
-        : connection.query(sql));
+        : connection.query(sql, values.map(bind)));
       if (Array.isArray(result))
         for (const row of result)
           for (const field of fields) {
@@ -42,34 +46,50 @@ function wrap(connection, extra = {}) {
   };
 }
 export function createPool(connectionString) {
-  const url = new URL(connectionString);
-  if (url.protocol !== "mysql:" || !/^\/[a-zA-Z0-9_]+$/.test(url.pathname))
-    throw new Error("Expected a mysql:// database URL");
-  const raw = mysql.createPool({
-    host: url.hostname,
-    port: Number(url.port || 3306),
-    user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password),
-    database: url.pathname.slice(1),
-    connectionLimit: 10,
-    connectTimeout: 5000,
-    charset: "utf8mb4_0900_ai_ci",
-    timezone: "Z",
-    flags: ["FOUND_ROWS"],
-    supportBigNumbers: true,
-    bigNumberStrings: true,
-  });
-  raw.on("connection", (connection) =>
-    connection.query("SET SESSION time_zone = '+00:00'"),
-  );
-  return wrap(raw, {
+  const { dialect, options } = databaseSettings(connectionString);
+  const raw = mysql.createPool(options);
+  const initialized = new WeakSet();
+  async function acquire() {
+    const connection = await raw.getConnection();
+    try {
+      // Initialization must finish before a pooled connection serves a query.
+      if (!initialized.has(connection.connection)) {
+        await connection.query("SET SESSION time_zone = '+00:00'");
+        if (dialect === "tidb") {
+          await connection.query("SET SESSION tidb_txn_mode = 'pessimistic'");
+          await connection.query("SET SESSION tidb_constraint_check_in_place_pessimistic = ON");
+        }
+        initialized.add(connection.connection);
+      }
+      return connection;
+    } catch (error) {
+      connection.release();
+      throw error;
+    }
+  }
+  return {
+    dialect,
+    // Vercel needs release events and the real idle timeout; mysql2's
+    // PromisePool does not expose the core pool configuration directly.
+    driverPool: {
+      config: { idleTimeout: options.idleTimeout },
+      on: (event, handler) => raw.on(event, handler),
+    },
+    async query(sql, values = []) {
+      const connection = await acquire();
+      try {
+        return await wrap(connection, { dialect }).query(sql, values);
+      } finally {
+        connection.release();
+      }
+    },
     on: (event, handler) => raw.on(event, handler),
     async connect() {
-      const client = await raw.getConnection();
-      return wrap(client, { release: () => client.release() });
+      const client = await acquire();
+      return wrap(client, { dialect, release: () => client.release() });
     },
     end: () => raw.end(),
-  });
+  };
 }
 export async function transaction(pool, action) {
   const client = await pool.connect();

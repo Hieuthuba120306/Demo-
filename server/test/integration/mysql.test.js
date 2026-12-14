@@ -10,17 +10,17 @@ const pool = createTestPool();
 before(() => migrate(pool));
 after(() => pool.end());
 
-test("MySQL uses InnoDB, twenty-six application tables and thirty-four real foreign keys", async () => {
+test("database retains the expected application tables, collations and real foreign keys", async () => {
   assert.match(
     (await pool.query("SELECT VERSION() AS version")).rows[0].version,
-    /^8\.4\./,
+    pool.dialect === "tidb" ? /TiDB/ : /^8\.4\./,
   );
   const tables = (
     await pool.query(
       "SELECT table_name AS name,engine AS engine,table_collation AS collation FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name<>'schema_migrations'",
     )
   ).rows;
-  assert.equal(tables.length, 26);
+  assert.equal(tables.length, 27);
   assert.ok(
     tables.every(
       (table) =>

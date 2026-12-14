@@ -6,7 +6,7 @@ import { loadConfig } from "../../src/config.js";
 import { migrate } from "../../scripts/migrate.js";
 import { seed } from "../../scripts/seed.js";
 import { hashPassword } from "../../src/security.js";
-export async function setup(overrides = {}) {
+export async function setup(overrides = {}, options = {}) {
   if (!new URL(process.env.TEST_DATABASE_URL).pathname.endsWith("_test"))
     throw new Error("Dedicated *_test DB required");
   const pool = createTestPool();
@@ -14,7 +14,7 @@ export async function setup(overrides = {}) {
   await seed(pool);
   await pool.query("TRUNCATE auth_rate_limits");
   const config = { ...loadConfig(process.env), ...overrides };
-  const server = createApp(pool, config).listen(0, "127.0.0.1");
+  const server = createApp(pool, config, options).listen(0, "127.0.0.1");
   await once(server, "listening");
   const base = `http://127.0.0.1:${server.address().port}`;
   async function request(

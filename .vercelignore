@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+node_modules
+.local-backups
+backups
+test-results
+coverage
+public
+docs
+server/test
+assets/img/uploads
+assets/models
+assets/videos
+vue-demo/node_modules
+vue-demo/src/components

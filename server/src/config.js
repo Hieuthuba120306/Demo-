@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { loadCarrierConfig } from "./carrier-config.js";
+import { resolveDatabaseUrl } from "./database-config.js";
 const flag = z
   .enum(["true", "false"])
   .default("false")
@@ -12,6 +13,8 @@ export function loadConfig(env = process.env) {
         .default("development"),
       PORT: z.coerce.number().int().min(1).max(65535).default(4180),
       APP_ORIGIN: z.url().default("http://localhost:4180"),
+      // Enable only behind a proxy that overwrites client forwarding headers.
+      TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(1).default(0),
       DATABASE_URL: z.url().refine((value) => {
         const url = new URL(value);
         return (
@@ -44,7 +47,7 @@ export function loadConfig(env = process.env) {
       GOOGLE_CLIENT_ID: z.string().trim().default(""),
       GOOGLE_CLIENT_SECRET: z.string().trim().default(""),
     })
-    .parse(env);
+    .parse({ ...env, DATABASE_URL: resolveDatabaseUrl(env) });
   if (new URL(c.APP_ORIGIN).origin !== c.APP_ORIGIN)
     throw new Error("APP_ORIGIN must contain scheme and host only");
   if (c.NODE_ENV === "production" && !c.APP_ORIGIN.startsWith("https://"))

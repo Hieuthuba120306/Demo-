@@ -1,10 +1,10 @@
 import express from "express";
 import helmet from "helmet";
-import { randomUUID, createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { ZodError } from "zod";
+import { sitePages as pages, sitePolicy } from "./site-policy.js";
 import {
   authRoutes,
   sessionMiddleware,
@@ -23,79 +23,22 @@ import { ensureGiftReceipt } from "./gift-ownership.js";
 import { customerDataRoutes } from "./customer-data.js";
 import { packagingRoutes } from "./packaging.js";
 import { adminDashboardRoutes } from "./admin-dashboard.js";
-import { adminMediaRoutes } from "./admin-media.js";
+import { adminMediaRoutes, uploadedMediaRoutes } from "./admin-media.js";
+import { equalSecret } from "./security.js";
+import { expireOrders } from "./orders.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const pages = [
-  "index.html",
-  "about.html",
-  "blog.html",
-  "products.html",
-  "hot-deal.html",
-  "product-detail.html",
-  "cart.html",
-  "3d-experience.html",
-  "account.html",
-  "checkout.html",
-  "orders.html",
-  "admin.html",
-];
 export function createApp(pool, config, options = {}) {
   const app = express();
   const carriers = createCarriers(config),
     shipping = createShipping(pool, config, carriers);
   app.disable("x-powered-by");
+  app.set("trust proxy", config.trustProxyHops ?? 0);
   app.use((req, res, next) => {
     req.requestId = randomUUID();
     res.setHeader("X-Request-Id", req.requestId);
     next();
   });
-  // Keep existing inline static scripts working with hashes rather than unsafe-inline scripts.
-  const hashes = pages.flatMap((file) => {
-    try {
-      return [
-        ...readFileSync(path.join(root, file), "utf8").matchAll(
-          /<script\b[^>]*>([\s\S]*?)<\/script>/gi,
-        ),
-      ]
-        .filter((m) => m[1].trim())
-        .map(
-          (m) =>
-            "'sha256-" +
-            createHash("sha256").update(m[1]).digest("base64") +
-            "'",
-        );
-    } catch {
-      return [];
-    }
-  });
-  app.use(
-    helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          // model-viewer's decoder uses WebAssembly; JavaScript eval stays blocked.
-          scriptSrc: ["'self'", "'wasm-unsafe-eval'", ...hashes],
-          styleSrc: ["'self'", "'unsafe-inline'"],
-          imgSrc: [
-            "'self'",
-            "data:",
-            "blob:",
-            "https://images.pexels.com",
-            "https://vietqr.app",
-            "https://qr.sepay.vn",
-          ],
-          fontSrc: ["'self'"],
-          // Three.js fetches blob URLs for textures embedded in GLB files.
-          connectSrc: ["'self'", "blob:"],
-          mediaSrc: ["'self'", "blob:"],
-          workerSrc: ["'self'", "blob:"],
-          objectSrc: ["'none'"],
-          frameAncestors: ["'none'"],
-          upgradeInsecureRequests: config.nodeEnv === "production" ? [] : null,
-        },
-      },
-    }),
-  );
+  app.use(helmet({ contentSecurityPolicy: sitePolicy(config.nodeEnv) }));
   app.post(
     "/api/v1/webhooks/sepay",
     express.raw({ type: "application/json", limit: "64kb" }),
@@ -119,6 +62,13 @@ export function createApp(pool, config, options = {}) {
     }
     ok(res, { status: "ready" });
   });
+  if (options.cronSecret) app.get("/api/v1/internal/expire-orders", async (req, res) => {
+    if (!equalSecret(req.get("authorization"), `Bearer ${options.cronSecret}`))
+      throw new ApiError(401, "UNAUTHENTICATED", "Yêu cầu không hợp lệ.");
+    ok(res, { expired: await expireOrders(pool) });
+  });
+  if (options.databaseMedia)
+    app.use("/assets/img/uploads", uploadedMediaRoutes(pool));
   app.use("/api", sessionMiddleware(pool, config));
   app.use("/api", async (req, _res, next) => {
     await rateLimit(pool, config, "api", req.ip, 3000);
@@ -132,7 +82,10 @@ export function createApp(pool, config, options = {}) {
   app.use("/api/v1/admin", requireAdmin);
   app.use("/api/v1/admin", customerAdminRoutes(pool));
   app.use("/api/v1/admin/packaging", packagingRoutes(pool));
-  app.use("/api/v1/admin/media", adminMediaRoutes(options.mediaRoot ?? root));
+  app.use("/api/v1/admin/media", adminMediaRoutes(options.mediaRoot ?? root, {
+    pool: options.databaseMedia ? pool : undefined,
+    catalogue: options.mediaCatalogue,
+  }));
   app.use("/api/v1", adminDashboardRoutes(pool));
   app.use("/api/v1", catalogueRoutes(pool));
   app.use("/api/v1", shippingRoutes(pool, config, carriers, shipping));
