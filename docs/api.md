@@ -42,10 +42,14 @@ Webhook SePay dùng xác thực riêng và response riêng của nhà cung cấp
 | POST | /christmas-draw | Public + Origin | `{playId, box: 0–2}`; trả một trong ba voucher XMAS dùng chung theo hộp (10%, 20%, 30%), lưu lượt bốc theo playId và gắn với tài khoản hoặc cookie nhận quà của khách |
 | POST | /auth/register | Public + Origin | lastName, firstName, email, phone (0/+84 + 9–10 số), password (12–128 ký tự), billingAddress {addressLine, ward, province, country (VN, US, GB, JP, KR, SG, TH, AU, FR, DE, CN, CA)}, acceptTerms: true; tạo user + địa chỉ BILLING trong một transaction; 201, chỉ CUSTOMER; 409 nếu email đã đăng ký |
 | POST | /auth/login | Public + Origin | email, password; 200, đặt cookie |
+| POST | /auth/forgot-password | Public + Origin | `{email}`; luôn trả `{requested:true}` (không lộ email nào đã đăng ký); nếu tài khoản có mật khẩu thì gửi mã OTP 8 số qua SMTP, hiệu lực 10 phút. 503 `SMTP_UNAVAILABLE` nếu chưa cấu hình SMTP. Giới hạn 3 lần/email và 20 lần/IP |
+| POST | /auth/verify-reset-code | Public + Origin | `{email, code}` (8 chữ số); đúng thì đổi mã thành `{token}` dùng một lần (64 hex, 10 phút); sai/hết hạn → 400 `INVALID_RESET_CODE`. Giới hạn 5 lần/email và 30 lần/IP |
+| POST | /auth/reset-password | Public + Origin | `{email, token, password}` (12–128 ký tự); đặt mật khẩu mới, xóa mã và **vô hiệu mọi phiên đăng nhập cũ**; token sai/hết hạn → 400 `INVALID_RESET_TOKEN` |
 | GET | /auth/me | Đã đăng nhập | user công khai và csrfToken |
 | GET | /auth/google/start | Public | returnTo (tùy chọn, chỉ trang nội bộ); 303 sang Google, đặt cookie luồng ký HMAC 10 phút (state, nonce, PKCE) |
 | GET | /auth/google/callback | Public (Google chuyển về) | code, state; đổi code lấy ID token, kiểm tra iss/aud/exp/nonce/email_verified; tạo hoặc liên kết tài khoản (tự liên kết chỉ với Gmail/Workspace), đặt cookie phiên; 303 về returnTo hoặc /account.html#complete-profile; lỗi → /account.html?google=<lý do> |
 | PUT | /auth/profile | Đã đăng nhập + CSRF | lastName, firstName, phone, billingAddress, acceptTerms: true; hoàn tất hồ sơ (tài khoản Google), cập nhật địa chỉ BILLING; user có profileComplete |
+| PATCH | /auth/profile | Đã đăng nhập + CSRF | lastName, firstName, phone; cập nhật thông tin cá nhân, không đụng tới địa chỉ; trả user công khai |
 | POST | /auth/logout | Đã đăng nhập + CSRF | `{}`; 204, vô hiệu hóa cookie cũ tại server |
 | GET | /categories | Public | danh mục đang hoạt động |
 | GET | /products | Public | q, category (slug), minPrice, maxPrice, sort, page, pageSize |
@@ -149,6 +153,7 @@ thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không
 | PATCH | /admin/vouchers/:id | `{isActive}` để bật/tắt; các tham số giảm giá của voucher đã tạo là bất biến qua API V1 |
 | GET | /admin/payment-events | page, pageSize; trạng thái/reason/số tiền phục vụ đối soát, không trả raw payload |
 | POST | /admin/orders/:id/shipment | `{carrier,trackingNumber?}`; chỉ đơn đã trả tiền, chưa gửi |
+| PATCH | /admin/orders/:id/shipment | `{status:"SHIPPED"\|"DELIVERED", codCollected?}`; cập nhật trạng thái vận đơn thủ công |
 | POST | /admin/orders/:id/shipment/sync | Đồng bộ GHN; cần đối soát UNKNOWN thì `{trackingNumber}` thật của hãng |
 
 Sản phẩm bắt buộc có số đo đóng gói weight (gram), length/width/height (cm) để báo giá GHN;
@@ -166,6 +171,11 @@ Tạo vận đơn chỉ dùng GHN, theo quote đã chọn lúc mua. Tạo đơn 
 được ghi intent trước khi gọi API. Lỗi mạng giữ UNKNOWN, không gửi lại lệnh tạo mù.
 Trạng thái được đồng bộ từ GHN; đơn COD được ghi nhận đã thanh toán khi GHN xác nhận giao
 thành công. GHN không thay đổi tổng tiền đơn hàng.
+
+## Endpoint hạ tầng
+
+- `GET /api/v1/internal/expire-orders`: chỉ tồn tại khi cấu hình `CRON_SECRET`; header `Authorization: Bearer <secret>`; hủy đơn quá hạn, trả kho và lượt voucher, trả `{expired: n}`. Vercel Cron gọi mỗi ngày (`vercel.json`); khi chạy Docker thì `server.js` dùng `setInterval` thay thế.
+- `GET /assets/img/uploads/:name`: phục vụ ảnh sản phẩm tải lên từ bảng `uploaded_media` khi triển khai serverless (Vercel + TiDB, không có ổ đĩa riêng); `Cache-Control: immutable`. Docker dùng thư mục `assets/img/uploads/`.
 
 ## Endpoint nhà cung cấp
 
