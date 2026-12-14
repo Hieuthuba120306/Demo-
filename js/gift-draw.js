@@ -32,7 +32,9 @@
     status.textContent = "Chúc mừng! Bạn bốc được mức giảm " + result.percent + "%.";
     prize.querySelector("strong").textContent = result.percent + "%";
     note.hidden = false;
-    note.textContent = result.code ? "Mã dùng một lần trong 7 ngày." : "Kết nối cửa hàng để nhận mã giảm giá sử dụng được.";
+    note.textContent = result.code
+      ? (/^XMAS-HOP-/.test(result.code) ? "Mã dùng tối đa một lần cho mỗi tài khoản." : "Mã dùng một lần trong 7 ngày.")
+      : "Kết nối cửa hàng để nhận mã giảm giá sử dụng được.";
     codeField.hidden = !result.code;
     code.value = result.code || "";
     reward.hidden = false;

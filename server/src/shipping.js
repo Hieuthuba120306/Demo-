@@ -15,7 +15,11 @@ import {
   requireAdmin,
 } from "./http.js";
 export const carrierSchema = z.literal("GHN");
+export const FREE_SHIPPING_THRESHOLD = 500000;
 const externalCarrier = carrierSchema;
+function subtotalFor(items) {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
 function fingerprint(address, items) {
   return digest(
     JSON.stringify({
@@ -147,13 +151,14 @@ export function createShipping(pool, config, carriers) {
       const { items } = await getCart(pool, userId),
         parcel = parcelFor(items, config.packagePaddingGrams);
       const result = await carriers.quote(carrier, address, parcel);
+      const fee = subtotalFor(items) >= FREE_SHIPPING_THRESHOLD ? 0 : result.fee;
       return (
         await insertReturning(
           pool,
           "shipping_quotes",
           "user_id,carrier,fingerprint,fee,parcel,expires_at",
           "?,?,?,?,?,DATE_ADD(NOW(3), INTERVAL 10 MINUTE)",
-          [userId, carrier, fingerprint(address, items), result.fee, parcel],
+          [userId, carrier, fingerprint(address, items), fee, parcel],
           "id,carrier,fee,expires_at",
         )
       ).rows[0];
@@ -164,9 +169,10 @@ export function createShipping(pool, config, carriers) {
         fail(422, "CARRIER_UNSUPPORTED", "Cửa hàng hiện chỉ giao hàng qua GHN.");
       if (!carriers.enabled(body.shippingMethod)) {
         if (!body.shippingQuoteId) {
+          const subtotal = subtotalFor(items);
           return {
             carrier: body.shippingMethod,
-            fee: 30000,
+            fee: subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 30000,
             quoteId: null,
             parcel: null,
           };
@@ -199,7 +205,7 @@ export function createShipping(pool, config, carriers) {
         );
       return {
         carrier: quote.carrier,
-        fee: quote.fee,
+        fee: subtotalFor(items) >= FREE_SHIPPING_THRESHOLD ? 0 : quote.fee,
         quoteId: quote.id,
         parcel: quote.parcel,
       };

@@ -32,13 +32,19 @@ export async function customerState(pool, userId) {
     pool.query(`SELECT ${productFields},r.viewed_at FROM user_recent_products r JOIN products p ON p.id=r.product_id JOIN categories c ON c.id=p.category_id WHERE r.user_id=? AND p.is_active AND c.is_active ORDER BY r.viewed_at DESC,p.id LIMIT 12`, [userId]),
     pool.query(`SELECT v.code,v.discount_type,v.discount_value,v.ends_at,g.selected_box,g.created_at,
       (v.is_active AND v.starts_at<=NOW(3) AND v.ends_at>NOW(3) AND NOT EXISTS
-       (SELECT 1 FROM voucher_redemptions r WHERE r.voucher_id=v.id AND r.status IN ('RESERVED','CONSUMED'))) AS available
-      FROM gift_draws g JOIN vouchers v ON v.id=g.voucher_id WHERE g.user_id=? ORDER BY g.created_at DESC,g.play_id LIMIT 100`, [userId]),
+       (SELECT 1 FROM voucher_redemptions r WHERE r.voucher_id=v.id AND r.user_id=? AND r.status IN ('RESERVED','CONSUMED'))) AS available
+      FROM gift_draws g JOIN vouchers v ON v.id=g.voucher_id WHERE g.user_id=? ORDER BY g.created_at DESC,g.play_id LIMIT 100`, [userId, userId]),
     pool.query(`SELECT d.id,d.rating,d.title,d.comment,d.created_at,p.slug,p.name,
       EXISTS(SELECT 1 FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.user_id=d.user_id AND i.product_id=d.product_id AND o.status='DELIVERED') AS can_publish
       FROM offline_review_drafts d JOIN products p ON p.id=d.product_id WHERE d.user_id=? AND d.status='DRAFT' ORDER BY d.created_at DESC,d.id LIMIT 200`, [userId]),
   ]);
-  return { userId, favorites: favorites.rows, recent: recent.rows, gifts: gifts.rows.map(row => ({ ...row, available: Boolean(row.available) })), drafts: drafts.rows.map(row => ({ ...row, can_publish: Boolean(row.can_publish) })) };
+  const uniqueGifts = new Map();
+  for (const row of gifts.rows) {
+    const gift = uniqueGifts.get(row.code);
+    if (!gift || row.created_at > gift.created_at)
+      uniqueGifts.set(row.code, { ...row, available: Boolean(row.available) });
+  }
+  return { userId, favorites: favorites.rows, recent: recent.rows, gifts: [...uniqueGifts.values()], drafts: drafts.rows.map(row => ({ ...row, can_publish: Boolean(row.can_publish) })) };
 }
 
 export function customerDataRoutes(pool) {
@@ -93,7 +99,7 @@ export function customerDataRoutes(pool) {
     ok(res, { accepted, state: await customerState(pool, req.user.id) });
   });
   r.post("/me/gifts/claim", async (req, res) => {
-    const body = z.object({ code: z.string().regex(/^XMAS-[A-F0-9]{32}$/).optional() }).strict().parse(req.body);
+    const body = z.object({ code: z.string().regex(/^(?:XMAS-[A-F0-9]{32}|XMAS-HOP-(?:DO|XANH|BIEN))$/).optional() }).strict().parse(req.body);
     if (body.code) await claimGiftCode(pool, req.user.id, body.code, giftTokenHash(req));
     else await claimGuestGifts(pool, req.user.id, giftTokenHash(req));
     ok(res, await customerState(pool, req.user.id));

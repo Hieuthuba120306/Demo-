@@ -39,8 +39,7 @@ export async function claimGuestGifts(pool, userId, tokenHash) {
   if (!tokenHash) return;
   await transaction(pool, async client => {
     await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [userId]);
-    const rows = (await client.query("SELECT voucher_id FROM gift_draws WHERE guest_token_hash=? AND user_id IS NULL ORDER BY voucher_id LIMIT 100", [tokenHash])).rows;
-    for (const row of rows) await claimOne(client, userId, row.voucher_id, tokenHash, false);
+    await client.query("UPDATE gift_draws SET user_id=?,claimed_at=NOW(3) WHERE guest_token_hash=? AND user_id IS NULL", [userId, tokenHash]);
   });
 }
 export async function claimGiftCode(pool, userId, code, tokenHash) {
@@ -48,6 +47,12 @@ export async function claimGiftCode(pool, userId, code, tokenHash) {
     await client.query("SELECT id FROM users WHERE id=? FOR UPDATE", [userId]);
     const voucher = (await client.query("SELECT id FROM vouchers WHERE code=?", [code])).rows[0];
     if (!voucher) fail(404, "NOT_FOUND", "Không tìm thấy mã quà tặng.");
+    if (/^XMAS-HOP-(DO|XANH|BIEN)$/.test(code)) {
+      const draw = (await client.query("SELECT play_id FROM gift_draws WHERE voucher_id=? AND guest_token_hash=? LIMIT 1", [voucher.id, tokenHash])).rows[0];
+      if (!draw) fail(404, "NOT_FOUND", "Mã quà tặng thuộc lượt nhận trên trình duyệt khác.");
+      await client.query("UPDATE gift_draws SET user_id=?,claimed_at=NOW(3) WHERE voucher_id=? AND guest_token_hash=? AND user_id IS NULL", [userId, voucher.id, tokenHash]);
+      return;
+    }
     await claimOne(client, userId, voucher.id, tokenHash, true);
   });
 }
