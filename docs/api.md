@@ -174,7 +174,7 @@ thành công. GHN không thay đổi tổng tiền đơn hàng.
 
 ## Endpoint hạ tầng
 
-- `GET /api/v1/internal/expire-orders`: chỉ tồn tại khi cấu hình `CRON_SECRET`; header `Authorization: Bearer <secret>`; hủy đơn quá hạn, trả kho và lượt voucher, trả `{expired: n}`. Vercel Cron gọi mỗi ngày (`vercel.json`); khi chạy Docker thì `server.js` dùng `setInterval` thay thế.
+- `GET /api/v1/internal/expire-orders`: chỉ tồn tại khi cấu hình `CRON_SECRET`; header `Authorization: Bearer <secret>`; hủy đơn quá hạn, trả kho và lượt voucher, trả `{expired: n}`. Trên Vercel, Cron gọi mỗi ngày (`vercel.json`) và hàm serverless còn chạy tác vụ này nền sau yêu cầu API (tối đa 1 lần/phút mỗi instance); khi chạy Docker thì `server.js` dùng `setInterval`.
 - `GET /assets/img/uploads/:name`: phục vụ ảnh sản phẩm tải lên từ bảng `uploaded_media` khi triển khai serverless (Vercel + TiDB, không có ổ đĩa riêng); `Cache-Control: immutable`. Docker dùng thư mục `assets/img/uploads/`.
 
 ## Endpoint nhà cung cấp
