@@ -6255,9 +6255,16 @@ body:has(.gift-draw[open]) {
     margin-bottom: 18px;
     font-size: 15px;
   }
-  .buy__price {
+   .buy__meta > [data-parts],
+  .buy__meta > [data-material] {
+    display: none;
+  }
+  .buy__prices {
     order: 6;
     margin-top: 22px;
+  }
+   .buy__price {
+    margin-top: 0;
     padding-block: 10px;
     color: var(--c-brand);
     border: 0;
