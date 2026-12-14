@@ -21,6 +21,11 @@ export function loadConfig(env = process.env) {
         );
       }, "DATABASE_URL must point to a MySQL database"),
       AUTH_RATE_SECRET: z.string().min(32),
+      SMTP_HOST: z.string().trim().default(""),
+      SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+      SMTP_USER: z.string().trim().default(""),
+      SMTP_PASS: z.string().default(""),
+      SMTP_FROM: z.union([z.email(), z.literal("")]).default(""),
       MANUAL_SHIPPING_FEE: z.coerce
         .number()
         .int()

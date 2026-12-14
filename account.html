@@ -132,6 +132,35 @@
       <div class="container">
         <h1>Tài khoản</h1>
         <div data-page-message role="status" aria-live="polite" hidden></div>
+        <dialog class="terms-dialog recovery-dialog" id="recovery" aria-labelledby="recovery-title">
+          <div class="terms-dialog__head">
+            <h2 id="recovery-title">Quên mật khẩu?</h2>
+            <button type="button" class="recovery-link" data-close>Đóng</button>
+          </div>
+          <form class="terms-dialog__body commerce-form" method="post">
+            <p role="status">Nhập email đã đăng ký để nhận mã xác thực. Nếu chỉ dùng Google, hãy đăng nhập bằng Google.</p>
+            <label class="commerce-field">Email
+              <input name="email" type="email" required maxlength="254" autocomplete="username" autofocus />
+            </label>
+            <fieldset class="commerce-form" hidden disabled>
+              <label class="commerce-field">Mã xác thực
+                <input name="code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" />
+              </label>
+              <a href="#register" class="recovery-link" data-create-account>Chưa có tài khoản? Đăng ký</a>
+            </fieldset>
+            <fieldset class="commerce-form" hidden disabled data-new-password>
+              <label class="commerce-field">Mật khẩu mới (12–128 ký tự)
+                <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" />
+              </label>
+              <label class="commerce-field">Nhập lại mật khẩu mới
+                <input name="repeat" type="password" required minlength="12" maxlength="128" autocomplete="new-password" />
+              </label>
+            </fieldset>
+            <p role="alert" hidden></p>
+            <button class="c-btn c-btn--primary" type="submit">Gửi mã xác thực</button>
+            <button class="recovery-link" type="button" data-back hidden>Gửi lại mã hoặc đổi email</button>
+          </form>
+        </dialog>
         <div class="auth-shell" data-auth-forms>
           <div
             class="auth-tabs"
@@ -221,6 +250,7 @@
                     maxlength="128"
                   />
                 </div>
+                <button type="button" class="recovery-link" data-recover>Quên mật khẩu?</button>
                 <button class="c-btn c-btn--primary" type="submit">
                   Đăng nhập
                 </button>
@@ -574,7 +604,8 @@
             </form>
             <p class="auth-switch" data-register-switch>
               Đã có tài khoản?
-              <a href="#login" data-auth-switch="login">Đăng nhập</a>
+              <a href="#login" data-auth-switch="login">Đăng nhập</a><br />
+                <button type="button" class="recovery-link" data-recover>Quên mật khẩu?</button>
             </p>
           </section>
         </div>

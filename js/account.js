@@ -128,6 +128,102 @@
     });
   });
 
+  const dialog = document.getElementById("recovery");
+  const recovery = dialog.querySelector("form");
+  const fields = recovery.elements;
+  const extra = recovery.querySelector("fieldset");
+  const passwords = recovery.querySelector("[data-new-password]");
+  let resetToken = "";
+  const submit = recovery.querySelector("[type=submit]");
+  const back = recovery.querySelector("[data-back]");
+  const notice = recovery.querySelector("[role=status]");
+  const initialNotice = notice.textContent;
+  const alert = recovery.querySelector("[role=alert]");
+  let generation = 0;
+  function recoveryStep(sent, token = "") {
+    resetToken = token;
+    extra.hidden = extra.disabled = !sent || Boolean(token);
+    passwords.hidden = passwords.disabled = !token;
+    back.hidden = !sent;
+    fields.email.readOnly = sent;
+    alert.hidden = true;
+    notice.textContent = sent
+      ? "Nếu email có tài khoản dùng mật khẩu, bạn sẽ nhận mã 8 chữ số có hiệu lực 10 phút. Hãy kiểm tra cả thư rác."
+      : initialNotice;
+    submit.textContent = sent ? "Đặt lại mật khẩu" : "Gửi mã xác thực";
+    if (token) {
+      notice.textContent = "Email đã được xác thực. Hãy đặt mật khẩu mới trong 10 phút.";
+      fields.code.value = "";
+      submit.textContent = "Lưu mật khẩu mới";
+    } else if (sent) {
+      submit.textContent = "Xác nhận mã";
+    }
+    (token ? fields.password : sent ? fields.code : fields.email).focus();
+  }
+  recovery.querySelector("[data-create-account]").onclick = function () {
+    registerForm.elements.email.value = fields.email.value;
+    dialog.close();
+  };
+  dialog.onclose = function () {
+    resetToken = "";
+    recovery.reset();
+  };
+  document.querySelectorAll("[data-recover]").forEach(function (button) {
+    button.onclick = function () {
+      generation++;
+      recovery.reset();
+      fields.email.value = (button.closest("#panel-login") ? loginForm : registerForm).elements.email.value;
+      submit.disabled = back.disabled = false;
+      recoveryStep(false);
+      dialog.showModal();
+      fields.email.focus();
+    };
+  });
+  dialog.querySelector("[data-close]").onclick = () => dialog.close();
+  back.onclick = function () {
+    const email = fields.email.value;
+    recovery.reset();
+    fields.email.value = email;
+    recoveryStep(false);
+  };
+  recovery.onsubmit = async function (event) {
+    event.preventDefault();
+    const current = generation;
+    const body = { email: fields.email.value };
+    const verifying = !extra.disabled;
+    const resetting = !passwords.disabled;
+    alert.hidden = true;
+    try {
+      if (verifying) body.code = fields.code.value;
+      if (resetting) {
+        body.token = resetToken;
+        body.password = fields.password.value;
+        if (body.password !== fields.repeat.value)
+          throw new Error("Mật khẩu nhập lại không khớp.");
+      }
+      submit.disabled = back.disabled = fields.email.readOnly = true;
+      const path = resetting ? "reset-password" : verifying ? "verify-reset-code" : "forgot-password";
+      const result = await api.request("/auth/" + path, "POST", body);
+      if (generation !== current || !dialog.open) return;
+      if (!resetting) return recoveryStep(true, verifying ? result.data.token : "");
+      recovery.reset();
+      dialog.close();
+      history.replaceState(null, "", "#login");
+      showTab("login");
+      loginForm.reset();
+      loginForm.elements.email.value = body.email;
+      loginForm.elements.password.focus();
+      ui.message("Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.");
+    } catch (error) {
+      if (generation !== current) return;
+      fields.email.readOnly = resetting || verifying;
+      alert.textContent = error.message;
+      alert.hidden = false;
+    } finally {
+      if (generation === current) submit.disabled = back.disabled = false;
+    }
+  };
+
   // Accounts created through Google finish their profile in the register form.
   function setCompleting(on) {
     var was = completing,

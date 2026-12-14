@@ -1,7 +1,8 @@
 import { insertReturning, updateReturning } from "./db.js";
 import { Router } from "express";
 import { z } from "zod";
-import { createHmac } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
+import nodemailer from "nodemailer";
 import * as cookie from "cookie";
 import {
   hashPassword,
@@ -185,6 +186,83 @@ export function authRoutes(pool, config) {
   const router = Router();
   // Dummy valid hash keeps the expensive verification path for unknown emails too.
   const dummyHash = hashPassword(randomToken());
+  const mail = config.smtpHost && config.smtpUser && config.smtpPass && config.smtpFrom &&
+    nodemailer.createTransport({
+      host: config.smtpHost, port: config.smtpPort,
+      secure: config.smtpPort === 465, requireTLS: true,
+      auth: { user: config.smtpUser, pass: config.smtpPass },
+      connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,
+    });
+  const resetHash = (email, code) => createHmac("sha256", config.authRateSecret)
+    .update("password-reset:" + email + ":" + code).digest("hex");
+  router.post("/forgot-password", async (req, res) => {
+    const { email } = credentials.pick({ email: true }).parse(req.body);
+    if (!mail) fail(503, "SMTP_UNAVAILABLE", "Cửa hàng chưa cấu hình gửi email. Vui lòng liên hệ hỗ trợ.");
+    await rateLimit(pool, config, "forgot:ip", req.ip, 20);
+    await rateLimit(pool, config, "forgot:email", email, 3);
+    const code = String(randomInt(100000000)).padStart(8, "0");
+    const hash = resetHash(email, code);
+    const result = await pool.query(
+      `UPDATE users SET reset_hash=?, reset_expires_at=DATE_ADD(NOW(3), INTERVAL 10 MINUTE)
+       WHERE email=? AND BINARY LOWER(email)=BINARY ? AND is_active AND password_hash IS NOT NULL`,
+      [hash, email, email],
+    );
+    // Keep SMTP latency and delivery status private for unregistered addresses.
+    ok(res, { requested: true });
+    if (result.rowCount) {
+      try {
+        await mail.sendMail({
+          from: config.smtpFrom, to: email,
+          subject: "WonderLab • Mã đặt lại mật khẩu",
+          text: "Mã xác thực WonderLab của bạn là " + code +
+            ". Mã có hiệu lực 10 phút và chỉ dùng một lần. Không chia sẻ mã này với bất kỳ ai. Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này.",
+        });
+      } catch (error) {
+        console.error("Password reset SMTP failed", error.code);
+        await pool.query("UPDATE users SET reset_hash=NULL, reset_expires_at=NULL WHERE email=? AND reset_hash=?", [email, hash])
+          .catch(() => console.error("Failed to invalidate undelivered reset code"));
+      }
+    }
+  });
+  router.post("/verify-reset-code", async (req, res) => {
+    const { email, code } = credentials.pick({ email: true }).extend({
+      code: z.string().regex(/^\d{8}$/),
+    }).parse(req.body);
+    await rateLimit(pool, config, "reset:ip", req.ip, 30);
+    await rateLimit(pool, config, "reset:email", email, 5);
+    const token = randomToken();
+    const result = await pool.query(
+      `UPDATE users SET reset_hash=?, reset_expires_at=DATE_ADD(NOW(3), INTERVAL 10 MINUTE)
+       WHERE email=? AND is_active AND reset_hash=? AND reset_expires_at>NOW(3)`,
+      [resetHash(email, token), email, resetHash(email, code)],
+    );
+    if (!result.rowCount)
+      fail(400, "INVALID_RESET_CODE", "Mã xác thực không đúng hoặc đã hết hạn.");
+    res.set("Cache-Control", "no-store");
+    ok(res, { token });
+  });
+  router.post("/reset-password", async (req, res) => {
+    const { email, password, token } = credentials.extend({
+      password: registration.shape.password,
+      token: z.string().regex(/^[a-f0-9]{64}$/),
+    }).parse(req.body);
+    await rateLimit(pool, config, "reset-finish:ip", req.ip, 30);
+    const hash = resetHash(email, token);
+    const invalid = () => fail(400, "INVALID_RESET_TOKEN", "Phiên xác thực không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã mới.");
+    const user = (await pool.query("SELECT id,reset_hash FROM users WHERE email=?", [email])).rows[0];
+    if (!equalSecret(user?.reset_hash, hash)) invalid();
+    const passwordHash = await hashPassword(password);
+    await transaction(pool, async (client) => {
+      const result = await client.query(
+        `UPDATE users SET password_hash=?, reset_hash=NULL, reset_expires_at=NULL
+         WHERE id=? AND email=? AND is_active AND reset_hash=? AND reset_expires_at>NOW(3)`,
+        [passwordHash, user.id, email, hash],
+      );
+      if (!result.rowCount) invalid();
+      await client.query("DELETE FROM sessions WHERE user_id=?", [user.id]);
+    });
+    ok(res, { reset: true });
+  });
   router.post("/register", async (req, res) => {
     const body = registration.parse(req.body);
     await rateLimit(pool, config, "register:ip", req.ip, 50);

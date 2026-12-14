@@ -1102,3 +1102,20 @@ button.account-link:disabled {
     grid-column: auto;
   }
 }
+
+.terms-dialog.recovery-dialog {
+  width: min(460px, calc(100vw - 32px));
+  margin: auto;
+}
+.recovery-link {
+  justify-self: end;
+  color: var(--c-brand);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 5px 0;
+}
+.recovery-link:hover { text-decoration: underline; }
+.recovery-dialog [role="alert"] { color: #a32222; }
