@@ -11,8 +11,8 @@ Module `commerce` phụ thuộc `catalogue`, kế thừa `common.md`.
   một lần merge cho một ý định nhập giỏ khách. Server tính giá lại.
 - GET/POST `/api/v1/addresses`, PATCH/DELETE `/api/v1/addresses/:id`: giới hạn chủ sở hữu.
 - POST `/api/v1/vouchers/preview`: server tính khả năng áp dụng, không giữ lượt sử dụng.
-- POST `/api/v1/orders`: addressId, voucherCode tùy chọn, paymentMethod SEPAY,
-  header Idempotency-Key bắt buộc. Không nhận total, price, userId hoặc trạng thái từ client.
+- POST `/api/v1/orders`: addressId, voucherCode tùy chọn, paymentMethod COD hoặc SEPAY,
+  shippingMethod GHN, shippingQuoteId, header Idempotency-Key bắt buộc. Không nhận total, price, userId hoặc trạng thái từ client.
 - GET `/api/v1/orders`, GET `/api/v1/orders/:id`,
   POST `/api/v1/orders/:id/cancel`, GET `/api/v1/orders/:id/payment`: chỉ chủ sở hữu.
 - Admin: GET `/api/v1/admin/orders`, PATCH `/api/v1/admin/orders/:id/status`,
@@ -35,7 +35,7 @@ Module `commerce` phụ thuộc `catalogue`, kế thừa `common.md`.
   payment=PAID hoặc sửa total để vượt qua kiểm tra thanh toán.
 - Voucher phần trăm hoặc số tiền, có thời hạn, minOrder, maxDiscount, giới hạn tổng
   và mỗi khách; chỉ một voucher/đơn. Dùng số nguyên và quy tắc làm tròn xuống.
-- Phí vận chuyển do server tính theo cấu hình/hãng được chọn, không nhận số tiền client.
+- Phí vận chuyển do server tính theo cấu hình/hãng được chọn, không nhận số tiền client; bằng 0 khi tạm tính từ 500.000 đ.
 
 ## SePay: yêu cầu chung cho cả hai hình thức
 
@@ -53,8 +53,8 @@ Module `commerce` phụ thuộc `catalogue`, kế thừa `common.md`.
 
 ## Cấu trúc và lệnh
 
-`routes/commerce.js`, `services/{orders,vouchers,payments}.js`, adapter SePay,
-worker hết hạn và `server/test/commerce.test.js`; `npm run test:integration`.
+`server/src/{commerce,cart,orders,vouchers,payments,shipping,carriers}.js`, adapter SePay,
+worker hết hạn trong `server.js` và `server/test/integration/commerce.test.js`; `npm run test:integration`.
 Style/SQL theo `common.md`. Adapter SePay VietQR đã được triển khai; không bao gồm Payment Gateway.
 
 ## Nghiệm thu và kiểm thử

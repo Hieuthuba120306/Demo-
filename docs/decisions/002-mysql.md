@@ -10,6 +10,8 @@ Thay thế phần PostgreSQL/pg của ADR-001. Express và hợp đồng HTTP hi
   READ COMMITTED giúp lần đọc hạn mức voucher sau khi chờ khóa thấy transaction vừa commit.
 - MySQL không có RETURNING: helper ghi rồi đọc trên cùng transaction; không thêm bộ
   dịch cú pháp PostgreSQL khi chạy. Ảnh sản phẩm được lấy theo batch có ORDER BY position.
+- Cập nhật 2026-12-14: bản triển khai Vercel dùng TiDB Cloud (tương thích MySQL) qua cùng driver mysql2;
+  khác biệt xử lý trong `database-config.js`/`db.js` và migration, xem [vercel-tidb.md](../vercel-tidb.md).
 - Unique payment đang hoạt động dùng generated column + UNIQUE; FK là constraint cấp bảng,
   CHECK được MySQL thực thi. Không dùng inline REFERENCES hoặc INSERT IGNORE che lỗi dữ liệu.
 - MySQL DDL implicit commit: GET_LOCK, checksum và checkpoint theo statement thay cho

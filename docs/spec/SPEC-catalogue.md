@@ -18,7 +18,7 @@ Trạng thái: Đã triển khai trong mã nguồn. Module `catalogue` phụ thu
 
 ## Cấu trúc và lệnh
 
-`routes/catalogue.js`, `services/catalogue.js`, `server/test/catalogue.test.js`.
+`server/src/catalogue.js`, `server/test/integration/catalogue.test.js`.
 `npm run db:seed`, `npm run test:integration`; conventions ở `common.md`.
 
 ## Nghiệm thu và kiểm thử
@@ -29,5 +29,5 @@ Test bộ lọc/phân trang/SQL injection, CRUD Admin, Customer bị cấm CRUD 
 
 ## Ranh giới
 
-Chưa có upload file hay biến thể sản phẩm. Đường dẫn tài nguyên là đường dẫn nội bộ hợp lệ;
+Admin tải ảnh sản phẩm lên được (lưu volume trên Docker, bảng `uploaded_media` trên Vercel); chưa có biến thể sản phẩm. Đường dẫn tài nguyên là đường dẫn nội bộ hợp lệ;
 không cho lưu JavaScript URL hoặc HTML có thể thực thi từ dữ liệu sản phẩm/đánh giá.

@@ -32,4 +32,4 @@ Cần PostgreSQL và HTTPS khi triển khai; frontend tĩnh đơn thuần chỉ 
 Cần nhập credential/tài khoản nhận/kho gửi và đo thông số sản phẩm trước tích hợp live.
 Worker hết hạn chạy cùng process Express; tải lớn hơn cần tách worker và giám sát backlog.
 V1 chưa có tác vụ tự truy vấn SePay bù webhook thất lạc, tự hoàn tiền, dashboard Admin
-đầy đủ hay tự động xử lý hoàn hàng. Các giới hạn được nêu trong hướng dẫn và kho-khan.md.
+đầy đủ hay tự động xử lý hoàn hàng. Các giới hạn được nêu trong hướng dẫn và [verification.md](../verification.md).

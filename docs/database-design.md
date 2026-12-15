@@ -1,13 +1,16 @@
 # Thiết kế MySQL và ERD — WONDERLAB V1
 
-Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB và TiDB bằng 11 migration trong `server/db/migrations/`
-(001–011).
+Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB và TiDB Cloud bằng 13 file migration trong
+`server/db/migrations/` (001–011; số 011 gồm ba file: `011_password_reset`,
+`011_shared_gift_vouchers`, `011_uploaded_media`).
 
-ERD xuất từ database: [draw.io](database-erd.drawio) ([ảnh](database-erd-drawio-preview.png)),
-[SVG](database-erd.svg), [PNG](database-erd.png). Sơ đồ phản ánh migration 001–010,
-với 26 bảng, 34 khóa ngoại. Migration 011 thêm bảng `uploaded_media` độc lập
-cho ảnh upload trên Vercel, nâng tổng số bảng lên 27. Bảng schema_migrations
-chỉ quản lý phiên bản nên không hiển thị trong ERD.
+ERD xuất từ database bằng `npm run db:erd` và `npm run db:erd:drawio`: [draw.io](database-erd.drawio)
+([ảnh](database-erd-drawio-preview.png)), [SVG](database-erd.svg), [PNG](database-erd.png).
+Sơ đồ phản ánh toàn bộ migration 001–011 với 27 bảng, 34 khóa ngoại. Bảng `schema_migrations`
+chỉ quản lý phiên bản nên không hiển thị trong ERD. Bản vẽ tay dùng trong báo cáo:
+[wonderlab-erd.png](wonderlab-erd.png) (nguồn [drawio](wonderlab-erd.drawio)) và sơ đồ kiến trúc
+[wonderlab-architecture.png](wonderlab-architecture.png) (nguồn [drawio](wonderlab-architecture.drawio));
+hai bản này không tự sinh nên cần chỉnh tay khi schema hoặc kiến trúc đổi.
 Phạm vi: `spec/capability-map.md`; hợp đồng chung: `spec/common.md`.
 
 ## Quy ước
@@ -56,7 +59,7 @@ erDiagram
     products ||--o{ user_favorites : liked_in
     users ||--o{ user_recent_products : viewed
     products ||--o{ user_recent_products : viewed_in
-    vouchers ||--o| gift_draws : awarded_by
+    vouchers ||--o{ gift_draws : awarded_by
     users o|--o{ gift_draws : claims
     users ||--o{ offline_review_drafts : drafts
     products ||--o{ offline_review_drafts : drafted_for
@@ -73,6 +76,8 @@ erDiagram
         varchar role
         boolean is_active
         datetime terms_accepted_at
+        char64 reset_hash "HMAC của OTP quên mật khẩu, NULL khi không có yêu cầu"
+        datetime reset_expires_at "hạn 10 phút, NULL khi không có yêu cầu"
     }
     user_identities {
         char36 id PK
@@ -98,6 +103,9 @@ erDiagram
         varchar ward
         varchar province
         char2 country_code
+        json carrier_codes
+        boolean is_default
+        char36 default_shipping_owner UK "cột sinh từ is_default, tối đa một mặc định/người"
     }
     categories {
         char36 id PK
@@ -228,7 +236,7 @@ erDiagram
     }
     gift_draws {
         char32 play_id PK
-        char36 voucher_id FK,UK
+        char36 voucher_id FK
         char36 user_id FK "NULL khi khách chưa đăng nhập"
         char64 guest_token_hash
         tinyint selected_box
@@ -298,22 +306,32 @@ erDiagram
         integer attempts
         datetime expires_at
     }
+    uploaded_media {
+        varchar path PK
+        varchar name
+        varchar mime_type
+        integer size
+        mediumblob content
+        datetime created_at
+    }
 ```
 
 ERD thể hiện quan hệ tối đa: một đơn hợp lệ phải có ít nhất một order_item,
 được đảm bảo bởi transaction tạo đơn (FK đơn thuần không đảm bảo số dòng con tối thiểu).
 Địa chỉ giao hàng là bản chụp độc lập trong orders; không FK ngược tới addresses để
 khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_rate_limits là bảng kỹ thuật
-độc lập, khóa bucket là HMAC định danh/IP thay vì email/IP thô.
+độc lập, khóa bucket là HMAC định danh/IP thay vì email/IP thô. uploaded_media cũng độc lập (không FK):
+lưu nội dung ảnh Admin tải lên (tối đa 4 MiB) khi chạy serverless trên Vercel/TiDB, nơi không có ổ đĩa riêng;
+bản Docker lưu file trong volume.
 
 ## Từ điển dữ liệu và ràng buộc
 
 | Bảng | Khóa/ràng buộc ngoài PK | Vai trò và dữ liệu bổ sung |
 |---|---|---|
-| users | UNIQUE(email); role IN CUSTOMER, ADMIN | email chuẩn hóa lowercase, password_hash có salt/params, name (= last_name + first_name), last_name (họ và tên lót), first_name, phone, terms_accepted_at (thời điểm đồng ý Điều khoản), is_active; khóa mềm tài khoản. Các cột hồ sơ NULL được cho tài khoản cũ/Admin (migration 003) |
-| sessions | FK user_id; UNIQUE(token_hash) | SHA-256 token phiên ngẫu nhiên; CSRF token ngẫu nhiên, expires_at; xóa bản ghi khi logout |
+| users | UNIQUE(email); role IN CUSTOMER, ADMIN | email chuẩn hóa lowercase, password_hash có salt/params, name (= last_name + first_name), last_name (họ và tên lót), first_name, phone, terms_accepted_at (thời điểm đồng ý Điều khoản), is_active; khóa mềm tài khoản. Các cột hồ sơ NULL được cho tài khoản cũ/Admin (migration 003). reset_hash (char(64), HMAC-SHA256 của mã OTP quên mật khẩu) và reset_expires_at (hạn 10 phút) cùng NULL khi không có yêu cầu đặt lại (migration 011_password_reset) |
+| sessions | FK user_id; UNIQUE(token_hash) | SHA-256 token phiên ngẫu nhiên; CSRF token ngẫu nhiên, expires_at; xóa bản ghi khi logout; đặt lại mật khẩu xóa mọi phiên của người dùng |
 | user_identities | UNIQUE(provider, provider_subject); UNIQUE(user_id, provider); provider IN GOOGLE; FK user_id CASCADE | Đăng nhập ngoài (Google). provider_subject là `sub` của Google; tài khoản tạo qua Google có users.password_hash NULL (migration 004) |
-| addresses | FK user_id | address_type IN SHIPPING, BILLING (đăng ký tạo một địa chỉ BILLING); country_code ISO 3166-1 alpha-2, mặc định VN; recipient_name, phone, address_line, ward, province không rỗng; không dùng district bắt buộc; giới hạn độ dài |
+| addresses | FK user_id | address_type IN SHIPPING, BILLING (đăng ký tạo một địa chỉ BILLING); country_code ISO 3166-1 alpha-2, mặc định VN; recipient_name, phone, address_line, ward, province không rỗng; không dùng district bắt buộc; giới hạn độ dài; carrier_codes JSON (mã tỉnh/phường của hãng); is_default và cột sinh default_shipping_owner UNIQUE bảo đảm mỗi người có tối đa một địa chỉ SHIPPING mặc định (migration 005) |
 | categories | UNIQUE(slug) | tên, is_active; danh mục phẳng theo nguồn hiện có |
 | products | FK category_id; UNIQUE(slug); price > 0; stock >= 0 | name, summary; details JSON cho age/material/specs/body/guide/video/model; không nhét giá/kho vào JSON |
 | product_images | FK product_id; UNIQUE(product_id, position); position >= 0 | path và alt; đường dẫn nội bộ hợp lệ |
@@ -321,7 +339,7 @@ khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_ra
 | cart_items | PK(cart_id, product_id); FK cả hai; quantity BETWEEN 1 AND 99 | không lưu giá client; giá giỏ đọc từ products |
 | orders | FK user_id, voucher_id nullable; UNIQUE(order_code) | status, shipping_address JSON có shape validate; snapshot voucher_code; expires_at, cancelled_at; subtotal/discount/shipping/total |
 | order_items | FK order_id, product_id; UNIQUE(order_id, product_id) | snapshot tên, slug, ảnh, unit_price; quantity > 0; line_total = unit_price * quantity |
-| payments | FK order_id; UNIQUE(payment_code); UNIQUE(provider, provider_reference) khi reference không null | provider SEPAY; amount > 0; trạng thái; thông tin checkout không chứa secret; paid_at |
+| payments | FK order_id; UNIQUE(payment_code); UNIQUE(provider, provider_reference) khi reference không null | provider SEPAY (đơn COD ghi gateway = COD); amount > 0; trạng thái; thông tin checkout không chứa secret; paid_at |
 | payment_events | FK payment_id nullable; UNIQUE(provider, provider_event_id) | lưu cả giao dịch chưa khớp đơn; received_amount; payload đã xác thực, lý do không khớp; received_at/processed_at |
 | shipments | FK order_id; UNIQUE(order_id) | V1 một kiện/đơn; carrier, tracking_number có thể null khi chưa gửi; trạng thái giao hàng |
 | reviews | FK user_id, product_id; UNIQUE(user_id, product_id); rating BETWEEN 1 AND 5 | title/comment plain text; quyền mua hàng kiểm tra từ order_items/orders; verified không nhận từ client |
@@ -332,9 +350,10 @@ khách sửa/xóa địa chỉ không làm thay đổi đơn đã tạo. auth_ra
 | shipping_quotes | FK user_id; carrier GHN; fee 0–10000000 | fingerprint giỏ/địa chỉ, parcel snapshot và expires_at; không cần FK từ orders vì đơn đã chụp quote |
 | shipping_events | FK shipment_id nullable; UNIQUE(carrier, event_key) | lưu sự kiện giao hàng đã xác thực, chống callback lặp |
 | auth_rate_limits | PK(bucket_key); attempts >= 0 | upsert nguyên tử theo cửa sổ, TTL dọn dữ liệu; không liên hệ user_id để chống dò tài khoản chưa tồn tại |
+| uploaded_media | PK(path); CHECK size BETWEEN 1 AND 4194304; không có FK | ảnh Admin tải lên khi chạy serverless: name, mime_type, size, content (MEDIUMBLOB), created_at; phục vụ qua `/assets/img/uploads/:name`; migration 011_uploaded_media |
 | user_favorites | PK(user_id, product_id); FK cả hai CASCADE | yêu thích theo tài khoản, tối đa 200/người (kiểm tra trong transaction có khóa users). Khách chưa đăng nhập lưu ở localStorage riêng và được nhập khi đăng nhập; danh sách cũ dùng chung chỉ nhập khi người dùng xác nhận (migration 010) |
 | user_recent_products | PK(user_id, product_id); FK cả hai CASCADE; INDEX(user_id, viewed_at) | lịch sử xem theo tài khoản, giữ 50 bản ghi mới nhất, API trả 12; đồng bộ giữa thiết bị |
-| gift_draws | PK(play_id); UNIQUE(voucher_id); FK voucher_id RESTRICT, user_id RESTRICT nullable | lượt bốc quà: hộp đã chọn (selected_box 0–2), người nhận (user_id) hoặc SHA-256 cookie nhận quà của khách (guest_token_hash), claimed_at. Đăng nhập trên cùng trình duyệt tự gắn quà; voucher đã gắn tài khoản không dùng được cho tài khoản khác. Voucher XMAS cũ được backfill nhưng không có người nhận vì không suy ra được |
+| gift_draws | PK(play_id); INDEX idx_gift_voucher(voucher_id), không còn UNIQUE vì ba voucher XMAS-HOP-DO/XANH/BIEN dùng chung cho nhiều lượt (migration 011_shared_gift_vouchers); FK voucher_id RESTRICT, user_id RESTRICT nullable | lượt bốc quà: hộp đã chọn (selected_box 0–2), người nhận (user_id) hoặc SHA-256 cookie nhận quà của khách (guest_token_hash), claimed_at. Đăng nhập trên cùng trình duyệt tự gắn quà. Ba voucher quà dùng chung (usage_limit không giới hạn, per_user_limit = 1, hạn đến 2100) nên mã dùng được ở mọi tài khoản, mỗi tài khoản một lần. Voucher XMAS-<32 hex> cũ được backfill nhưng không có người nhận vì không suy ra được |
 | offline_review_drafts | FK user_id, product_id CASCADE; FK review_id SET NULL; UNIQUE(user_id, source_key) | nhận xét viết khi chạy tĩnh/offline, nhập như bản nháp riêng tư (source_key = SHA-256 nội dung để nhập lại không trùng). Chỉ đăng thành reviews khi tài khoản có đơn DELIVERED chứa sản phẩm; status DRAFT/PUBLISHED |
 
 ### Ràng buộc tổng tiền và voucher
@@ -382,6 +401,9 @@ các sản phẩm theo thứ tự cố định trước khi trừ kho, khóa vou
 Không dùng check-then-update không khóa vì hai khách có thể cùng mua sản phẩm cuối.
 Transaction InnoDB READ COMMITTED dùng cùng một connection MySQL. Worker hết hạn sử dụng FOR UPDATE SKIP LOCKED cho một đơn mỗi transaction,
 chuyển trạng thái có điều kiện và trả kho/lượt voucher một lần trong cùng transaction.
+Trên TiDB Cloud (Vercel), giao dịch dùng chế độ pessimistic, FOR UPDATE thay khóa chia sẻ và bỏ SKIP LOCKED;
+chi tiết ở [vercel-tidb.md](vercel-tidb.md). Ngoài worker 15 giây của bản Docker, `expireOrders` còn chạy
+sau yêu cầu API (tối đa một lần mỗi phút trên mỗi instance) và qua Cron hằng ngày trên Vercel.
 
 Khi webhook và worker hết hạn đến cùng lúc, khóa order quyết định thứ tự: nếu webhook
 ghi PAID trước, worker không trả kho; nếu worker hết hạn trước, webhook lưu NEEDS_REVIEW.
@@ -392,7 +414,8 @@ mọi conflict là thành công nếu sự kiện trước vẫn chưa xử lý 
 
 SePay VietQR: provider_reference là ID giao dịch SePay đã đối chiếu; payload lưu ở
 payment_events. payments chụp ngân hàng, gateway, tài khoản nhận, tên chủ tài khoản và
-nội dung chuyển khoản. orders chụp shipping_method và shipping_quote gồm phí/parcel.
+nội dung chuyển khoản. orders chụp shipping_method và shipping_quote gồm phí/parcel. Phí vận chuyển bằng 0 khi tạm tính của giỏ đạt
+500.000 đồng (`FREE_SHIPPING_THRESHOLD`); đơn COD cũng tạo một dòng payments với gateway `COD` để lưu số tiền cần thu.
 
 Vận chuyển GHN; shipments có request_key unique để ghi ý định
 trước khi gọi hãng, provider_reference/tracking_number để đối soát, provider_updated_at

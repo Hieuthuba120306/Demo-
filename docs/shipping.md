@@ -4,7 +4,7 @@ Dự án chỉ sử dụng Giao Hàng Nhanh (GHN). Cấu hình GHN_ENABLED, GHN_
 
 ## Luồng đặt hàng và tính phí
 
-Customer chọn địa chỉ → server lấy quote GHN → lưu quote 10 phút gắn cart/address → checkout kiểm tra lại fingerprint và chụp phí/kiện hàng vào order → thanh toán COD hoặc SePay → Admin tạo vận đơn GHN → đồng bộ trạng thái. GHN thu COD theo tổng tiền đơn với đơn thanh toán khi nhận hàng; đơn SePay gửi cod_amount=0.
+Customer chọn địa chỉ → server lấy quote GHN → lưu quote 10 phút gắn cart/address → checkout kiểm tra lại fingerprint và chụp phí/kiện hàng vào order → thanh toán COD hoặc SePay → Admin tạo vận đơn GHN → đồng bộ trạng thái. GHN thu COD theo tổng tiền đơn với đơn thanh toán khi nhận hàng; đơn SePay gửi cod_amount=0. Phí giao hàng được đặt về 0 khi tạm tính của giỏ đạt 500.000 đồng (`FREE_SHIPPING_THRESHOLD`), áp dụng cả lúc báo giá lẫn lúc kiểm tra lại khi tạo đơn.
 
 Dữ liệu `server/db/packaging-estimates.json` điền số cân nặng/kích thước ước tính cho
 các sản phẩm catalogue khi seed để checkout có thể lấy báo giá sau khi clone. Seed chỉ điền

@@ -14,7 +14,8 @@ production. Trace trình duyệt khi thất bại được giữ trong Actions 7
 GitHub Pages hiện triển khai phần tĩnh từ nhánh `main`. Pages không chạy
 Node.js/MySQL; API, đăng nhập và checkout cần hosting chạy `npm start` với
 MySQL và cấu hình theo [backend-setup.md](backend-setup.md). CI này không
-triển khai backend hay chạy migration trên database production.
+triển khai backend hay chạy migration trên database production. Bản chạy thật (Vercel + TiDB Cloud) được
+deploy riêng bằng Vercel CLI, xem [vercel-tidb.md](vercel-tidb.md). Kết quả CI và các test đang lỗi ở [verification.md](verification.md).
 
 Trước khi merge, kiểm tra job **Syntax, unit, MySQL integration and browser**
 đạt trên commit mới nhất. Repository hiện chưa bật branch protection;

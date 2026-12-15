@@ -35,5 +35,5 @@ Kiểm tra gallery, video và viewer 3D không bị header/CSP hay script mới 
 
 ## Ranh giới
 
-Bao gồm UI Customer tối thiểu để chứng minh kết nối; Admin thao tác qua API có tài liệu,
-chưa bao gồm dashboard Admin đầy đủ. Không làm mới giao diện ngoài nhu cầu tích hợp.
+V1 chỉ có UI Customer tối thiểu để chứng minh kết nối. Sau V1 đã có trang quản trị `admin.html` (tổng quan, đơn hàng,
+sản phẩm & nhóm, danh mục, voucher, khách hàng, đóng gói) chỉ dành cho Admin; Admin mở trang cửa hàng bị chuyển về đó. Không làm mới giao diện ngoài nhu cầu tích hợp.

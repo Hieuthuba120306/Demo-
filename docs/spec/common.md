@@ -11,21 +11,23 @@ Phục vụ frontend cùng origin với API để đơn giản hóa cookie và t
 Tài nguyên công khai được phục vụ từ danh sách thư mục/file cho phép, không expose
 toàn bộ repo, `.env`, source backend hay tài liệu nội bộ.
 
-## Cấu trúc dự kiến
+## Cấu trúc
 
 ```text
-server/src/{app.js,server.js,config.js,db.js}
-server/src/{routes,services,middleware}/
-server/db/migrations/    # SQL schema có phiên bản
-server/scripts/         # migration, seed, tạo Admin
-server/test/            # integration và kiểm thử bảo mật
-docs/                   # ERD, API, hướng dẫn tích hợp SePay
-js/                     # frontend hiện có và API client bổ sung
+server/src/*.js         # phẳng theo miền: app, server, config, db, database-config, http, security,
+                        # auth, google, catalogue, cart, commerce, orders, payments, vouchers, shipping,
+                        # carriers, customer-data, admin-*.js ...
+api/index.js            # điểm vào Vercel Function (Express app dùng chung)
+server/db/migrations/   # SQL schema có phiên bản (001–011)
+server/scripts/         # migration, seed, tạo Admin, build Vercel, ERD
+server/test/            # unit/, integration/, browser/
+docs/                   # ERD, API, hướng dẫn tích hợp SePay/GHN, Vercel + TiDB
+js/                     # frontend và API client
 ```
 
-## Lệnh dự kiến sau triển khai
+## Lệnh
 
-Chạy tại root; sẽ bổ sung package.json hỗ trợ chính xác các lệnh này:
+Chạy tại root (xem `package.json`):
 
 ```bash
 docker compose up -d db
@@ -36,6 +38,7 @@ npm run admin:create
 npm run dev
 npm test
 npm run test:integration
+npm run test:browser
 npm run check
 ```
 

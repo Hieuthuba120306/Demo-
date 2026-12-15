@@ -27,7 +27,16 @@ AUTH_RATE_SECRET=chuoi_ngau_nhien_it_nhat_32_ky_tu
 CRON_SECRET=mot_chuoi_ngau_nhien_khac_it_nhat_32_ky_tu
 GHN_ENABLED=false
 SEPAY_ENABLED=false
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=tai_khoan_gui_mail
+SMTP_PASS="mat_khau_ung_dung"
+SMTP_FROM=tai_khoan_gui_mail
 ```
+
+Các biến `SMTP_*` dùng cho quên mật khẩu ([hướng dẫn](backend-setup.md#quên-mật-khẩu-otp-qua-email)); thiếu một
+biến thì `forgot-password` trả 503. Với Gmail dùng mật khẩu ứng dụng. Trên Vercel nhập các biến này dạng
+**Sensitive** và không dán mật khẩu vào chat hay ticket.
 
 File này được Git và Vercel CLI bỏ qua. Không commit hoặc upload file thành
 tài nguyên công khai. Không dùng `sys` làm database ứng dụng. Script setup
@@ -64,8 +73,11 @@ request thay đổi dữ liệu trừ khi có cấu hình APP_ORIGIN riêng đú
 vercel login
 vercel link
 npm run build:vercel
-vercel deploy --prod
+vercel deploy --environment production
 ```
+
+Vercel chỉ tự deploy khi push lên `main` nếu Vercel GitHub App được cài trên tài khoản chủ repo; nếu chưa cài, cần chạy
+lệnh deploy trên sau mỗi lần cập nhật. Có thể kiểm tra bản đang chạy bằng `vercel ls`.
 
 `vercel.json` chọn Node Function cho `/api/*`, chuyển ảnh upload về Function,
 phục vụ tài nguyên cho phép từ `public/`, đặt header bảo mật và lịch cleanup
@@ -95,7 +107,8 @@ curl --fail https://ten-project.vercel.app/api/v1/ready
 curl --fail 'https://ten-project.vercel.app/api/v1/products?pageSize=2'
 ```
 
-Thử đăng ký, đăng nhập, giỏ hàng và tải ảnh Admin. Tạo Admin bằng script
+Thử đăng ký, đăng nhập, quên mật khẩu (kiểm tra email thật nhận được mã), giỏ hàng và tải ảnh Admin.
+Tài khoản Admin chỉ vào được `admin.html`; mở trang cửa hàng sẽ bị chuyển về đó. Tạo Admin bằng script
 tương tác trên máy cá nhân nhưng trỏ TiDB Cloud:
 
 ```bash

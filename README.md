@@ -80,7 +80,7 @@ mỗi PR: [ci.md](docs/ci.md). Kết quả gần nhất: [verification.md](docs/
 - [API](docs/api.md) · [SePay](docs/sepay.md) · [GHN](docs/shipping.md) · [CI](docs/ci.md).
 - Quyết định kiến trúc: [ADR-001](docs/decisions/001-ecommerce-foundation.md),
   [ADR-002 MySQL](docs/decisions/002-mysql.md).
-- Lịch sử dự án: [khó khăn và cách xử lý](docs/kho-khan.md), [đặc tả ban đầu](docs/spec/capability-map.md),
+- Lịch sử dự án: [kết quả kiểm tra](docs/verification.md), [đặc tả ban đầu](docs/spec/capability-map.md),
   [kế hoạch](docs/tasks/plan.md) · [tiến độ](docs/tasks/todo.md).
 
 ## Cấu trúc thư mục

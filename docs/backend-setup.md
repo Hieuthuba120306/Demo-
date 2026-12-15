@@ -60,7 +60,7 @@ PORT chỉ đổi cổng host; app luôn nghe cổng 4180 trong container. Docke
 DATABASE_URL/TEST_DATABASE_URL theo service `db`, bỏ qua URL localhost của cách chạy
 Node trực tiếp. Truy cập đúng APP_ORIGIN để cookie và kiểm tra CSRF hoạt động.
 
-SePay, Google OAuth và GHN giữ cấu hình tắt khi chưa có credential. Để chạy báo giá GHN
+SePay, Google OAuth, GHN và SMTP (quên mật khẩu) giữ cấu hình tắt khi chưa có credential. Để chạy báo giá GHN
 trên Docker local, tạo `.env` chỉ với các biến GHN ở [hướng dẫn vận chuyển](shipping.md);
 Docker tự sinh credential DB nếu chưa được khai báo.
 Không tự bật thanh toán giả: xem [SePay](sepay.md), [vận chuyển](shipping.md) và phần
@@ -111,8 +111,8 @@ phải cấu hình GHN theo [vận chuyển](shipping.md); SePay theo [SePay](se
 
 ## Các trang dùng API
 
-- `/account.html`: đăng ký, đăng nhập (email hoặc Google), hồ sơ, địa chỉ, yêu thích, quà tặng.
-- `/checkout.html`: địa chỉ, voucher, phí GHN, COD hoặc SePay và tạo đơn.
+- `/account.html`: đăng ký, đăng nhập (email hoặc Google), quên mật khẩu (OTP qua email), hồ sơ, địa chỉ, yêu thích, quà tặng.
+- `/checkout.html`: địa chỉ, voucher, phí GHN (miễn phí khi tạm tính từ 500.000 đ), COD hoặc SePay và tạo đơn.
 - `/orders.html`: lịch sử đơn; `?id=<uuid>` xem đơn và QR thanh toán còn hiệu lực.
 - `/admin.html`: trang quản trị, chỉ cho Admin (tổng quan, đơn hàng, sản phẩm & nhóm, danh mục,
   voucher, khách hàng, đóng gói). Admin đăng nhập mà mở trang cửa hàng sẽ được chuyển về đây.
@@ -166,6 +166,8 @@ npm run db:erd:drawio   # docs/database-erd.drawio, mở và chỉnh bằng draw
 
 Cả hai lệnh đọc metadata của database đã migrate. ERD Graphviz gom bảng theo nhóm nghiệp vụ;
 bản draw.io có đủ cột và đường nối vuông góc. Có thể xem ảnh đã cung cấp mà không cài Graphviz.
+Cần chạy lại hai lệnh này sau mỗi migration mới để ảnh khớp schema; `wonderlab-erd.*` và
+`wonderlab-architecture.*` là bản vẽ tay cho báo cáo, cập nhật thủ công.
 [Thiết kế và ràng buộc](database-design.md) giải thích PK/FK, unique và chính sách xóa.
 Migration lấy named lock GET_LOCK trên một connection, kiểm tra SHA-256 và ghi tiến độ
 từng statement. DDL MySQL implicit commit nên không hứa rollback toàn bộ migration;
@@ -175,7 +177,7 @@ Không sửa migration đã áp dụng; thêm file có số phiên bản tiếp 
 
 ## Vận hành
 
-- `npm start`: chạy process; worker trong process giải phóng đơn quá hạn mỗi 15 giây,
+- `npm start`: chạy process; worker trong process (bản Docker/máy chủ riêng) giải phóng đơn quá hạn mỗi 15 giây,
   dọn phiên/rate limit/quote hết hạn. Mỗi đợt tối đa 50 đơn, mỗi đơn một transaction.
 - `/api/v1/health` kiểm tra process; `/api/v1/ready` kiểm tra kết nối DB.
 - Production: NODE_ENV=production, APP_ORIGIN=https://ten-mien-cua-ban, reverse proxy
@@ -193,7 +195,8 @@ Không sửa migration đã áp dụng; thêm file có số phiên bản tiếp 
 - Sao lưu trước migration production. Thử thay đổi trên DB staging và khôi phục từ bản
   backup đã kiểm tra khi cần rollback schema; script không tự chạy DROP hoặc reset dữ liệu.
 
-Các giới hạn/tình huống chưa kiểm chứng với nhà cung cấp được ghi ở [kho-khan.md](kho-khan.md).
+Trên Vercel không có worker nền: xem [Vercel + TiDB](vercel-tidb.md). Các giới hạn/tình huống chưa kiểm chứng
+với nhà cung cấp được ghi ở [sepay.md](sepay.md), [shipping.md](shipping.md) và [verification.md](verification.md).
 
 ## Đăng nhập với Google
 
@@ -208,3 +211,25 @@ Các giới hạn/tình huống chưa kiểm chứng với nhà cung cấp đư�
 Tài khoản tạo lần đầu qua Google chưa có số điện thoại/địa chỉ: trang tài khoản chuyển sang
 "Hoàn tất hồ sơ" và chặn đặt hàng cho tới khi lưu xong. Email đã có tài khoản mật khẩu chỉ tự liên
 kết khi là Gmail hoặc Google Workspace (`hd`); còn lại phải đăng nhập bằng mật khẩu.
+
+## Quên mật khẩu (OTP qua email)
+
+Cấu hình SMTP trong `.env` (mẫu ở `.env.example`); để trống thì tắt tính năng:
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=tai_khoan_gui_mail
+SMTP_PASS=mat_khau_ung_dung
+SMTP_FROM=tai_khoan_gui_mail
+```
+
+Với Gmail dùng **mật khẩu ứng dụng** (App Password), không dùng mật khẩu đăng nhập; thu hồi và tạo lại nếu
+bị lộ. Kết nối dùng STARTTLS (cổng 465 dùng TLS ngầm).
+
+Luồng: `POST /auth/forgot-password` tạo mã 8 chữ số, chỉ lưu HMAC trong `users.reset_hash` (hạn 10 phút) rồi gửi
+email → `verify-reset-code` đổi mã đúng thành token dùng một lần → `reset-password` đặt mật khẩu mới (12–128 ký tự)
+và xóa mọi phiên đăng nhập cũ. API trả `{requested:true}` dù email có đăng ký hay không để không lộ danh sách tài
+khoản; nếu gửi mail lỗi thì mã vừa tạo bị hủy và lỗi chỉ ghi log. Chưa cấu hình SMTP thì
+`forgot-password` trả 503 `SMTP_UNAVAILABLE`. Tài khoản chỉ đăng nhập bằng Google (không có mật khẩu) không nhận mã.
+Giới hạn 3 yêu cầu/email và 20 yêu cầu/IP cho bước gửi mã. Danh sách endpoint ở [api.md](api.md).

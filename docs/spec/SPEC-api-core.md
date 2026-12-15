@@ -15,8 +15,8 @@ validation và middleware lỗi thống nhất theo `common.md`.
 
 ## Cấu trúc và lệnh
 
-`server/src/app.js`, `server.js`, `config.js`, `db.js`, `middleware/` và
-`server/test/api-core.test.js`. Lệnh `npm run dev`, `npm run check`,
+`server/src/app.js`, `server.js`, `config.js`, `db.js`, `database-config.js`, `http.js`, `security.js` và
+`server/test/{unit,integration}/`; điểm vào Vercel ở `api/index.js`. Lệnh `npm run dev`, `npm run check`,
 `npm run test:integration`. Shutdown đóng listener và pool an toàn.
 
 ## Nghiệm thu và kiểm thử
@@ -29,5 +29,5 @@ validation và middleware lỗi thống nhất theo `common.md`.
 
 ## Ranh giới
 
-Chưa triển khai hosting hay CI. Cấu hình production phải có HTTPS và trusted proxy rõ ràng;
+Hosting và CI nằm ngoài spec này: xem `docs/ci.md` và `docs/vercel-tidb.md`. Cấu hình production phải có HTTPS và trusted proxy rõ ràng;
 không mặc định tin toàn bộ X-Forwarded-For.

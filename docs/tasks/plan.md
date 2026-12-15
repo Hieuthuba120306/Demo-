@@ -11,7 +11,8 @@ sang MySQL theo yêu cầu mới. Toàn bộ các bước dưới đây đã ho�
 5. SePay VietQR: cấu hình bắt buộc, QR và webhook raw-body xác thực; kiểm tra tranh chấp.
 6. Vận chuyển: adapter GHN theo tài liệu chính thức, bật khi có cấu hình.
 7. Frontend: tài khoản, giỏ server, checkout, VietQR, đơn hàng và đánh giá; giữ gallery/3D.
-8. Kiểm thử xuyên suốt, rà soát code, cập nhật ERD/API/hướng dẫn/kho-khan.md.
+8. Kiểm thử xuyên suốt, rà soát code, cập nhật ERD/API/hướng dẫn/verification.md.
+9. Sau V1: Google login, quên mật khẩu OTP, COD, miễn phí vận chuyển, voucher quà dùng chung, trang quản trị và triển khai Vercel + TiDB Cloud (migration 011).
 
 Checkpoint: tests logic trước implementation; integration trên MySQL thật cho transaction,
 quyền truy cập và cạnh tranh; browser cho luồng Customer; không tuyên bố live provider khi chưa test.

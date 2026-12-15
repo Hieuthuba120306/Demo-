@@ -2,11 +2,18 @@
 
 Trạng thái: Người dùng đã duyệt phạm vi và thứ tự module ngày 2026-12-09.
 
-Công nghệ đã chốt: Express, MySQL. Tích hợp SePay VietQR; vận chuyển qua GHN.
+Công nghệ đã chốt: Express, MySQL (bản Vercel dùng TiDB Cloud tương thích MySQL). Tích hợp SePay VietQR; vận chuyển qua GHN.
 Mã nguồn đã triển khai; GHN cần credential trước khi nghiệm thu với nhà cung cấp thật.
 Đặc tả module: `SPEC-data-model.md`, `SPEC-api-core.md`, `SPEC-identity.md`,
 `SPEC-catalogue.md`, `SPEC-commerce.md`, `SPEC-frontend-integration.md`.
 Quy ước chung: `common.md`. Thiết kế dữ liệu: `../database-design.md`.
+
+## Bổ sung sau V1
+
+Các phần dưới đây được thêm sau khi V1 hoàn thành; hợp đồng hiện hành nằm ở `docs/api.md` và các tài liệu hướng dẫn.
+Đăng nhập Google; quên mật khẩu bằng OTP qua SMTP; thanh toán COD bên cạnh SePay; miễn phí vận chuyển từ
+500.000 đ; voucher quà Noel dùng chung; trang quản trị `admin.html` (chỉ Admin truy cập); yêu thích, lịch sử xem,
+quà và bản nháp đánh giá theo tài khoản; triển khai Vercel + TiDB Cloud với ảnh upload lưu trong DB.
 
 ## Hiện trạng trước khi bổ sung
 
@@ -47,19 +54,19 @@ Thứ tự xây dựng: data-model → api-core → identity → catalogue → c
 - Đăng xuất vô hiệu hóa phiên phía server; các yêu cầu sửa dữ liệu bằng cookie có bảo vệ CSRF phù hợp.
 - Kiểm thử tích hợp bao phủ đăng ký/đăng nhập/đăng xuất, 401/403, quyền sở hữu, dữ liệu sai, voucher và đặt đơn với tồn kho giới hạn.
 - Frontend sử dụng được API; giá, tồn kho, voucher và thanh toán không dựa vào dữ liệu do trình duyệt tự khai báo.
-- Ghi khó khăn thực tế và cách xử lý vào `kho-khan.md` trong suốt triển khai.
+- Ghi giới hạn thực tế và kết quả kiểm tra vào `docs/verification.md` (file `kho-khan.md` ban đầu đã bị xóa, lịch sử còn trong Git).
 
 ## Các quyết định đã chốt
 
 1. Express + MySQL; `mysql2/promise` và SQL migration. Node.js 24, MySQL 8.4 LTS trong Docker.
 2. SePay VietQR; webhook HMAC-SHA256 hoặc API key có cấu hình. Chưa có credential/URL live.
 3. Chỉ dùng GHN; báo giá, phí giao hàng và đồng bộ trạng thái vận đơn qua GHN.
-4. Bao gồm UI Customer tối thiểu và API Admin; dashboard Admin đầy đủ chưa nằm trong V1.
+4. V1 chỉ có UI Customer tối thiểu và API Admin; dashboard Admin đầy đủ được làm sau V1 (`admin.html`).
 
 ## Đầu ra
 
 - `server/`: backend, migrations, CLI, integration/unit/browser tests.
-- `docs/database-design.md`, `docs/database-erd.svg`, `docs/database-erd.png`: schema và ERD.
+- `docs/database-design.md`, `docs/database-erd.svg`, `docs/database-erd.png`: schema và ERD (sinh từ DB); `docs/wonderlab-erd.*`, `docs/wonderlab-architecture.*`: bản vẽ tay cho báo cáo.
 - `docs/api.md`, `docs/backend-setup.md`, `docs/sepay.md`, `docs/shipping.md`: hợp đồng và hướng dẫn.
 - `account.html`, `checkout.html`, `orders.html`: luồng Customer; frontend cũ đã nối API.
-- `kho-khan.md`: khó khăn, lỗi đã sửa và phần cần credential để nghiệm thu ngoài hệ thống.
+- `docs/verification.md`: kết quả kiểm tra và phần cần credential để nghiệm thu ngoài hệ thống.
