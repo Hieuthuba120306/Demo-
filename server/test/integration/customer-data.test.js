@@ -97,14 +97,15 @@ test("gift draws are recorded and follow the account to other devices", async (t
   // A new device (no receipt cookie) still sees the gift from the database.
   assert.equal((await ctx.request("/me/state", "GET", undefined, owner)).body.data.gifts.length, 1);
   assert.equal((await ctx.request("/me/state", "GET", undefined, other)).body.data.gifts.length, 0);
-  // Retrying the same draw returns the same code; the other account cannot use it.
+  // Retrying the same draw returns the same code; the other account cannot reuse the draw itself.
   const retry = await ctx.request("/christmas-draw", "POST", { playId, box: 0 }, owner);
   assert.equal(retry.body.data.code, guest.body.data.code);
   assert.equal(retry.body.data.box, 2);
   assert.equal((await ctx.request("/christmas-draw", "POST", { playId, box: 0 }, other)).status, 404);
   const product = (await ctx.request("/products/marble-run")).body.data;
   await ctx.request("/cart/items/" + product.id, "PUT", { quantity: 1 }, other);
-  assert.equal((await ctx.request("/vouchers/preview", "POST", { code: guest.body.data.code }, other)).status, 409);
+  // The voucher code is shared, so any customer holding it can apply it (one use each).
+  assert.equal((await ctx.request("/vouchers/preview", "POST", { code: guest.body.data.code }, other)).status, 200);
 });
 
 test("account addresses keep their country and international ones cannot be quoted", async (t) => {

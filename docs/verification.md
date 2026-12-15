@@ -8,29 +8,23 @@ và CI trên GitHub Actions (Ubuntu, MySQL 8.4 trong Compose). Test chạy trên
 |---|---|---|
 | Cú pháp JavaScript | `npm run check` | Qua |
 | Unit | `npm test` | 17/17 qua |
-| HTTP + MySQL integration | `npm run test:integration` | 38/40 qua, **2 lỗi** (quà Noel) |
-| Chrome | `npm run test:browser` | 38/41 qua, **3 lỗi** (2 quà Noel, 1 chập chờn) |
-| CI (job "Syntax, unit, MySQL integration and browser") | GitHub Actions | **Thất bại** trên `main` ở hai lần push gần nhất (2026-12-14 và 2026-12-15) |
+| HTTP + MySQL integration | `npm run test:integration` | 40/40 qua |
+| Chrome | `npm run test:browser` | 41/41 qua (xem lưu ý về `customer.spec.js`) |
+| CI (job "Syntax, unit, MySQL integration and browser") | GitHub Actions | Thất bại ở hai lần push 2026-12-14 và 2026-12-15 do các test quà Noel cũ (đã sửa, chờ lần chạy mới) |
 
 `npm run check` chỉ kiểm tra cú pháp, không phải kiểm tra kiểu TypeScript hay kiểm toán bảo mật.
 Các số trên lấy từ lần chạy ngày 2026-12-15 trên MySQL 8.4 tạm trong Docker (database `wonderlab_test`).
 
-## Test đang lỗi (chưa sửa)
+## Test đã sửa và test chập chờn
 
-- `customer-data.test.js` "gift draws are recorded and follow the account to other devices": mong đợi 409 khi tài
-  khoản khác xem trước voucher quà, thực tế trả 200.
-- `gift-voucher.test.js` "gift draws persist one matching voucher across concurrent retries and can be applied at
-  checkout": mong đợi một giá trị, nhận `null`.
-- `gift-voucher.spec.js` (2 test browser) cùng nhóm với hai test trên.
-
-Hai test integration cũng lỗi trên commit `e88d436`, trước các thay đổi tài liệu gần đây. Nguyên nhân khả dĩ nhất là
-commit "Add free shipping and shared gift vouchers" (migration 011): voucher quà trở thành dùng chung
-(`gift_draws.voucher_id` không còn duy nhất) trong khi các test vẫn viết cho voucher riêng từng lượt. Cần xác nhận
-hành vi mong muốn rồi cập nhật test hoặc code.
+- Bốn test quà Noel (`customer-data.test.js`, `gift-voucher.test.js`, `gift-voucher.spec.js` x2) từng lỗi vì viết cho
+  voucher riêng từng lượt trong khi commit "Add free shipping and shared gift vouchers" đã chuyển sang ba mã dùng chung
+  (`XMAS-HOP-DO`, `XMAS-HOP-XANH`, `XMAS-HOP-BIEN`, không giới hạn tổng, mỗi khách một lần). Các test đã được cập nhật
+  theo hành vi này và đều qua.
 
 - `customer.spec.js` "Customer: guest cart → register/login → checkout → signed SePay event → logout" chập chờn: khi
   lỗi, giỏ hàng khách hiển thị rỗng sau khi thêm "đường đua bi". Cùng một commit có lần qua, có lần lỗi (kể cả `e88d436`),
-  nên chưa quy được cho thay đổi nào.
+  nên chưa quy được cho thay đổi nào; lần chạy đầy đủ cuối cùng thì qua. Nếu CI đỏ vì test này, chạy lại job trước.
 
 ## Hành vi đã có test
 

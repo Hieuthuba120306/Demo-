@@ -17,8 +17,7 @@
 
 ## Việc kỹ thuật còn tồn
 
-- [ ] Cập nhật 2 test integration và 2 test browser về quà Noel cho khớp voucher dùng chung; làm ổn định
-  `customer.spec.js` (CI trên `main` đang đỏ, xem [verification.md](../verification.md)).
+- [ ] Làm ổn định test `customer.spec.js` (chập chờn, xem [verification.md](../verification.md)).
 - [ ] Cài Vercel GitHub App trên tài khoản chủ repo để tự deploy khi push `main`.
 - [ ] Gửi thử email quên mật khẩu bằng một tài khoản thật sau khi cấu hình SMTP trên Vercel.
 

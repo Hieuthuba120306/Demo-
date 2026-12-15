@@ -9,7 +9,7 @@ test("opening a gift stores the matching voucher and retains it across reloads",
     await expect(dialog).toBeVisible();
     await dialog.locator("[data-gift-box='1']").click();
     const input = dialog.locator(".gift-draw__reward input");
-    await expect(input).toHaveValue(/^XMAS-[A-F0-9]{32}$/);
+    await expect(input).toHaveValue(/^XMAS-HOP-(?:DO|XANH|BIEN)$/);
     const code = await input.inputValue();
     const rows = (await pool.query("SELECT discount_value FROM vouchers WHERE code=?", [code])).rows;
     expect(rows).toHaveLength(1);
@@ -33,7 +33,7 @@ test("an offline gift receives a server voucher on reconnect and is usable at ch
       sessionStorage.setItem("wonderlab.christmas.draw", JSON.stringify({ id: playId, box: 1, result: { percent: 99 }, dismissed: true }));
   }, playId);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("wonderlab.christmas.voucher"))).toMatch(/^XMAS-[A-F0-9]{32}$/);
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("wonderlab.christmas.voucher"))).toMatch(/^XMAS-HOP-(?:DO|XANH|BIEN)$/);
   await expect(page.locator(".gift-draw")).toBeHidden();
   const state = await page.evaluate(() => JSON.parse(sessionStorage.getItem("wonderlab.christmas.draw")));
   expect([10, 20, 30]).toContain(state.result.percent);
