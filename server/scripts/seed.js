@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 import { createPool, transaction } from "../src/db.js";
+import { modelBySlug } from "../../vue-demo/src/model-map.js";
 
 export async function readCatalogue() {
   const ctx = vm.createContext({ window: {} });
@@ -78,6 +79,13 @@ export async function seed(pool, stock = 20) {
       await client.query(
         "UPDATE products SET weight=COALESCE(weight,?),length=COALESCE(length,?),width=COALESCE(width,?),height=COALESCE(height,?) WHERE slug=?",
         [item.weight, item.length, item.width, item.height, item.slug],
+      );
+    // Ghi đường dẫn mô hình 3D (.glb) vào details.model để database biết sản phẩm nào có mô hình
+    // (trang Giới thiệu đếm từ đây). Chỉ điền khi sản phẩm chưa có model, không ghi đè dữ liệu đã sửa.
+    for (const [slug, model] of Object.entries(modelBySlug))
+      await client.query(
+        "UPDATE products SET details=JSON_SET(COALESCE(details,JSON_OBJECT()),'$.model',?) WHERE slug=? AND JSON_EXTRACT(details,'$.model') IS NULL",
+        [model, slug],
       );
   });
   // Sau catalogue thì nạp blog (bảng blog_* được tạo bởi migration 012_blog.sql).

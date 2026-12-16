@@ -1,53 +1,55 @@
-import { modelBySlug } from "../vue-demo/src/model-map.js";
+// Khối "WONDERLAB qua những con số" ở trang Giới thiệu.
+// Các con số lấy từ API /api/v1/stats/about (đếm trực tiếp trong database), không viết cứng.
+// Khi chưa tải xong hoặc API lỗi, ô số giữ ký tự "—" thay vì hiện một con số cũ.
 
-const api = window.WonderlabAPI;
-let catalogue = window.products;
-await api?.ready;
-if (api?.online) {
-  try {
-    catalogue = await api.catalogue();
-  } catch {
-    // Use the bundled catalogue when the API is unavailable.
-  }
-}
-
-const numberFormat = new Intl.NumberFormat("vi-VN");
-const counts = {
-  products: catalogue.length,
-  categories: new Set(catalogue.map(product => product.categoryCode).filter(Boolean)).size,
-  models: catalogue.filter(product => Object.hasOwn(modelBySlug, product.id)).length,
-};
 const section = document.querySelector(".about-stats");
-const customers = section.querySelector("[data-stat-customers]");
-const counters = Object.entries(counts).map(([name, count]) => ({
-  element: section.querySelector(`[data-stat-${name}]`),
-  count,
-  suffix: "",
-}));
-counters.push({ element: customers, count: Number.parseInt(customers.textContent, 10), suffix: "+" });
+const numberFormat = new Intl.NumberFormat("vi-VN");
 
-function paintCounters(progress) {
-  for (const { element, count, suffix } of counters) {
-    element.textContent = numberFormat.format(Math.floor(count * progress)) + suffix;
+// Gọi API; lỗi mạng hoặc lỗi server thì trả về null.
+async function loadStats() {
+  try {
+    const response = await fetch("/api/v1/stats/about", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return null;
+    return (await response.json()).data;
+  } catch {
+    return null;
   }
 }
 
-paintCounters(1);
-if ("IntersectionObserver" in window && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    paintCounters(0);
-    let start;
+const stats = section && (await loadStats());
+if (stats) {
+  // Mỗi ô số trong HTML có thuộc tính data-stat-<tên>, khớp với khóa trong dữ liệu API.
+  const counters = ["products", "categories", "models", "customers"]
+    .map((name) => ({ element: section.querySelector(`[data-stat-${name}]`), count: stats[name] }))
+    .filter(({ element, count }) => element && Number.isFinite(count));
 
-    function step(time) {
-      start ??= time;
-      const progress = Math.min((time - start) / 900, 1);
-      paintCounters(1 - (1 - progress) ** 3);
-      if (progress < 1) requestAnimationFrame(step);
-    }
+  // Vẽ các số ở mức progress (0 → 1) của hiệu ứng đếm.
+  const paintCounters = (progress) => {
+    for (const { element, count } of counters)
+      element.textContent = numberFormat.format(Math.floor(count * progress));
+  };
 
-    requestAnimationFrame(step);
-  }, { threshold: 0.25 });
-  observer.observe(section);
+  paintCounters(1);
+  // Hiệu ứng đếm từ 0 khi khối số cuộn vào màn hình; bỏ qua nếu người dùng tắt chuyển động.
+  if ("IntersectionObserver" in window && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      paintCounters(0);
+      let start;
+
+      function step(time) {
+        start ??= time;
+        const progress = Math.min((time - start) / 900, 1);
+        paintCounters(1 - (1 - progress) ** 3);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
+    }, { threshold: 0.25 });
+    observer.observe(section);
+  }
 }

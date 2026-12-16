@@ -58,6 +58,7 @@ Webhook SePay dùng xác thực riêng và response riêng của nhà cung cấp
 | POST | /products/:slug/reviews | Customer + CSRF | rating 1–5, title, comment; phải có đơn DELIVERED chứa sản phẩm |
 | PATCH | /reviews/:id | Chủ đánh giá + CSRF | một hoặc nhiều rating, title, comment |
 | DELETE | /reviews/:id | Chủ đánh giá hoặc Admin + CSRF | 204 |
+| GET | /stats/about | Public | số liệu trang Giới thiệu, đếm trực tiếp trong DB: `products` (sản phẩm đang bán), `categories` (danh mục đang hiện có sản phẩm), `models` (sản phẩm đang bán có `details.model`), `customers` (tài khoản CUSTOMER đang hoạt động) |
 | GET | /blog/topics | Public | chủ đề blog theo `sortOrder`, kèm `postCount` (chỉ đếm bài đã xuất bản) |
 | GET | /blog/posts | Public | q (≤100 ký tự, tìm trong tiêu đề/mở đầu/tên chủ đề, không phân biệt dấu), topic (slug), limit 1–100; chỉ bài PUBLISHED, mới nhất trước; không trả `sections` |
 | GET | /blog/posts/:slug | Public | bài PUBLISHED đầy đủ (`sections`, nút CTA); bản nháp → 404 |
