@@ -80,11 +80,15 @@ export async function seed(pool, stock = 20) {
         [item.weight, item.length, item.width, item.height, item.slug],
       );
   });
+  // Sau catalogue thì nạp blog (bảng blog_* được tạo bởi migration 012_blog.sql).
   await seedBlog(pool);
 }
 
-/** Adds the starter blog topics, and the starter posts only while the blog is still empty,
- * so posts an admin deleted are not brought back on the next start. */
+/* Nạp dữ liệu blog ban đầu từ server/db/blog-seed.json (6 bài cũ từng viết cứng trong js/blog.js).
+ * - Chủ đề: thêm nếu chưa có; trùng slug thì bỏ qua (ON DUPLICATE KEY không đổi gì).
+ * - Bài viết: chỉ nạp khi bảng blog_posts còn trống, để bài Admin đã xóa không bị nạp lại
+ *   ở lần chạy seed sau (seed chạy mỗi lần khởi động Docker và khi setup cloud).
+ * Tất cả chạy trong một transaction: lỗi giữa chừng thì không ghi gì. */
 export async function seedBlog(pool) {
   const data = JSON.parse(
     await readFile(new URL("../db/blog-seed.json", import.meta.url), "utf8"),
@@ -97,6 +101,7 @@ export async function seedBlog(pool) {
       );
     const { rows } = await client.query("SELECT COUNT(*) AS n FROM blog_posts");
     if (Number(rows[0].n)) return;
+    // INSERT ... SELECT: lấy topic_id từ slug chủ đề trong file seed; bài mẫu được xuất bản luôn.
     for (const post of data.posts)
       await client.query(
         `INSERT INTO blog_posts(id,slug,topic_id,title,intro,cover_image,sections,cta_label,cta_href,status,published_at)

@@ -923,7 +923,8 @@
     const at = mediaSelection.indexOf(path);
     if (at >= 0) mediaSelection.splice(at, 1);
     else if (mediaLimit === 1 && mediaSelection.length) {
-      // Single-image pickers (blog cover): a new click replaces the current choice.
+      // Thư viện ảnh chỉ cho chọn 1 ảnh (ảnh bìa blog): bấm ảnh khác thì thay ảnh đang chọn,
+      // thay vì báo "đã đủ số ảnh" như khi chọn ảnh sản phẩm.
       mediaSelection = [path];
       renderMedia();
       updateMediaFooter();
@@ -1501,9 +1502,13 @@
   }
   $("#customer-search").addEventListener("input", debounce(renderCustomers, 150));
 
-  /* ================= 8. BLOG ================= */
+  /* ================= 8. BLOG =================
+   * Tab Blog: bảng bài viết (lọc, xuất bản/ẩn, xem), trình soạn bài trong hộp thoại #blog-dialog
+   * và bảng chủ đề. Dữ liệu qua API /admin/blog/*. */
   const blogForm = $("[data-blog-form]");
   const blogTopicForm = $("[data-blog-topic-form]");
+  // Trạng thái của tab: dữ liệu đã tải, các mục đang soạn, ảnh bìa đang chọn,
+  // và cờ "đã tự sửa slug" (sửa slug bằng tay rồi thì không tự sinh từ tiêu đề nữa).
   let cachedBlogPosts = [];
   let cachedBlogTopics = [];
   let blogSections = [];
@@ -1511,6 +1516,8 @@
   let blogSlugTouched = false;
   let blogTopicSlugTouched = false;
 
+  // Tải bài viết và chủ đề cùng lúc, đổ chủ đề vào ô lọc và ô chọn trong form, rồi vẽ lại hai bảng.
+  // Gọi lại sau mỗi lần thêm/sửa/xóa để bảng luôn khớp với database.
   async function loadBlog() {
     const [posts, topics] = await Promise.all([
       api.request("/admin/blog/posts"),
@@ -1528,6 +1535,8 @@
     renderBlogTopics();
   }
 
+  // Vẽ bảng bài viết theo ô tìm kiếm (so sánh không dấu qua slugify), chủ đề và trạng thái.
+  // Mỗi dòng có nút Sửa, Ẩn/Xuất bản (đổi status bằng PATCH) và Xem (chỉ khi đã xuất bản).
   function renderBlogPosts() {
     const q = slugify($("#blog-post-search").value);
     const topicId = $("#blog-topic-filter").value;
@@ -1584,11 +1593,14 @@
       ),
     );
   }
+  // Bộ lọc chạy trên dữ liệu đã tải, không gọi lại API.
   $("#blog-post-search").addEventListener("input", debounce(renderBlogPosts, 150));
   $("#blog-topic-filter").addEventListener("change", renderBlogPosts);
   $("#blog-status-filter").addEventListener("change", renderBlogPosts);
 
-  /* --- post editor --- */
+  /* --- Trình soạn bài --- */
+
+  // Khung ảnh bìa: chưa có ảnh thì hiện nút lớn để chọn, có rồi thì hiện ảnh xem trước.
   function renderBlogCover() {
     const box = $("[data-blog-cover]");
     if (!blogCover)
@@ -1602,6 +1614,8 @@
       );
     box.replaceChildren(h("img", { src: SAFE_IMAGE.test(blogCover) ? blogCover : FALLBACK_IMAGE, alt: "Ảnh bìa đã chọn", title: blogCover }));
   }
+  // Mở thư viện ảnh có sẵn (limit 1 = chỉ chọn 1 ảnh). Trong đó có thể tải ảnh mới lên
+  // qua POST /admin/media; ảnh vừa tải được chọn sẵn.
   async function pickBlogCover() {
     const picked = await openMediaPicker({ limit: 1 });
     if (!picked?.length) return;
@@ -1610,7 +1624,8 @@
   }
   $("[data-pick-blog-cover]").addEventListener("click", () => run(pickBlogCover));
 
-  /** Copies what the admin typed into blogSections before the list is redrawn. */
+  // Chép nội dung đang gõ trong các ô vào mảng blogSections trước khi vẽ lại danh sách mục,
+  // để thêm/xóa/đổi thứ tự mục không làm mất chữ đã gõ.
   function syncBlogSections() {
     $$("[data-blog-section]").forEach((li, i) => {
       blogSections[i] = {
@@ -1619,11 +1634,14 @@
       };
     });
   }
+  // Vẽ danh sách mục nội dung: mỗi mục có ô tiêu đề, ô nội dung và các nút Lên/Xuống/Xóa mục.
+  // focusIndex: đưa con trỏ vào ô tiêu đề của mục đó sau khi vẽ (ví dụ mục vừa thêm).
   function renderBlogSections(focusIndex) {
     const list = $("[data-blog-sections]");
     list.replaceChildren(
       ...blogSections.map((section, i) => {
         const n = i + 1;
+        // Tạo hàm chuyển mục i tới vị trí "to" (dùng cho nút Lên và Xuống).
         const move = (to) => () => {
           syncBlogSections();
           blogSections.splice(to, 0, blogSections.splice(i, 1)[0]);
@@ -1667,6 +1685,7 @@
     );
     if (focusIndex !== undefined) $(`#b-section-h-${focusIndex + 1}`)?.focus();
   }
+  // Nút "Thêm mục": tối đa 30 mục, giống giới hạn của server.
   $("[data-add-blog-section]").addEventListener("click", () => {
     syncBlogSections();
     if (blogSections.length >= 30) return notify("Mỗi bài có tối đa 30 mục.", true);
@@ -1674,6 +1693,7 @@
     renderBlogSections(blogSections.length - 1);
   });
 
+  // Đưa form về trạng thái "Viết bài mới": xóa dữ liệu, 1 mục trống, ẩn nút Xóa bài.
   function resetBlogForm() {
     blogForm.reset();
     blogForm.elements.id.value = "";
@@ -1685,6 +1705,8 @@
     renderBlogCover();
     renderBlogSections();
   }
+  // Mở form để sửa bài p: điền dữ liệu, hiện nút Xóa bài. Slug giữ nguyên (đã đánh dấu là tự sửa)
+  // để đổi tiêu đề không làm đổi đường dẫn của bài đã chia sẻ.
   function editBlogPost(p) {
     resetBlogForm();
     const f = blogForm.elements;
@@ -1705,16 +1727,21 @@
     renderBlogSections();
     openEditor("blog");
   }
+  // Gõ tiêu đề thì tự sinh slug, cho tới khi Admin tự sửa ô slug.
   blogForm.addEventListener("input", (e) => {
     const f = blogForm.elements;
     if (e.target === f.title && !blogSlugTouched) f.slug.value = slugify(f.title.value);
     if (e.target === f.slug) blogSlugTouched = true;
   });
+  // Nút "Viết bài mới": cần có ít nhất một chủ đề, vì mỗi bài bắt buộc thuộc một chủ đề.
   $("[data-create-blog-post]").addEventListener("click", () => {
     if (!cachedBlogTopics.length) return notify("Hãy thêm ít nhất một chủ đề trước khi viết bài.", true);
     resetBlogForm();
     openEditor("blog");
   });
+  // Lưu bài: kiểm tra nhanh phía trình duyệt (ảnh bìa, nhãn + link nút), gom dữ liệu,
+  // có id thì PATCH (sửa), không có thì POST (tạo mới). Lỗi được hiện ngay trong hộp thoại
+  // (editorSubmit); trùng slug (409) được báo bằng câu dễ hiểu.
   blogForm.addEventListener(
     "submit",
     editorSubmit(async (f) => {
@@ -1748,6 +1775,7 @@
       await loadBlog();
     }),
   );
+  // Nút "Xóa bài" trong form sửa: hỏi xác nhận trước vì xóa là vĩnh viễn.
   $("[data-delete-blog-post]").addEventListener("click", (e) =>
     run(async () => {
       const id = blogForm.elements.id.value;
@@ -1761,7 +1789,10 @@
     }, e.currentTarget),
   );
 
-  /* --- topics --- */
+  /* --- Chủ đề --- */
+
+  // Bảng chủ đề: tên, slug, số bài (cả bản nháp), nút Sửa/Xóa.
+  // Server từ chối xóa chủ đề còn bài (409); lỗi đó được hiện qua run() → notify().
   function renderBlogTopics() {
     const tbody = $("[data-admin-blog-topics]");
     if (!cachedBlogTopics.length) return emptyRow(tbody, 4, "Chưa có chủ đề nào.");
@@ -1800,12 +1831,14 @@
       ),
     );
   }
+  // Đưa form chủ đề về trạng thái "Thêm chủ đề".
   function resetBlogTopicForm() {
     blogTopicForm.reset();
     blogTopicForm.elements.id.value = "";
     blogTopicSlugTouched = false;
     $("[data-blog-topic-form-title]").textContent = "Thêm chủ đề";
   }
+  // Gõ tên chủ đề thì tự sinh slug, cho tới khi Admin tự sửa ô slug.
   blogTopicForm.addEventListener("input", (e) => {
     const f = blogTopicForm.elements;
     if (e.target === f.name && !blogTopicSlugTouched) f.slug.value = slugify(f.name.value);
@@ -1815,6 +1848,7 @@
     resetBlogTopicForm();
     openEditor("blog-topic");
   });
+  // Lưu chủ đề: sửa thì PATCH; thêm mới thì POST và xếp chủ đề mới xuống cuối (sortOrder lớn nhất + 1).
   blogTopicForm.addEventListener(
     "submit",
     editorSubmit(async (f) => {

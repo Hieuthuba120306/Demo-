@@ -343,7 +343,8 @@
             </div>
           </section>
 
-          <!-- BLOG -->
+          <!-- BLOG: bảng bài viết (lọc theo tên, chủ đề, trạng thái) và bảng chủ đề.
+               Nội dung bảng do js/admin.js (mục 8. BLOG) vẽ từ API /admin/blog/*. -->
           <section class="admin-panel" data-panel="blog" aria-labelledby="h-blog">
             <header class="admin-panel__head">
               <div>
@@ -601,7 +602,9 @@
       </form>
     </dialog>
 
-    <!-- HỘP THOẠI: BÀI VIẾT BLOG -->
+    <!-- HỘP THOẠI: BÀI VIẾT BLOG — dùng chung cho viết bài mới và sửa bài (ô ẩn "id" có giá trị khi sửa).
+         Cột trái: thông tin bài, các mục nội dung (vẽ bằng JS vào data-blog-sections), nút cuối bài.
+         Cột phải: ảnh bìa (chọn qua thư viện ảnh) và công tắc xuất bản. -->
     <dialog class="admin-dialog admin-dialog--wide" id="blog-dialog" aria-labelledby="blog-dialog-title">
       <form class="admin-form" data-blog-form>
         <div class="admin-dialog__header">
@@ -685,7 +688,7 @@
       </form>
     </dialog>
 
-    <!-- HỘP THOẠI: CHỦ ĐỀ BLOG -->
+    <!-- HỘP THOẠI: CHỦ ĐỀ BLOG — thêm hoặc đổi tên chủ đề; slug tự sinh từ tên. -->
     <dialog class="admin-dialog" id="blog-topic-dialog" aria-labelledby="blog-topic-dialog-title">
       <form class="admin-form" data-blog-topic-form>
         <div class="admin-dialog__header">

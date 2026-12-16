@@ -1,3 +1,5 @@
+// Test trình duyệt (Playwright) cho Blog: trang khách xem và luồng Admin viết, xuất bản bài.
+// Chạy: npm run test:browser -- blog.spec.js
 import { test, expect } from "@playwright/test";
 import { unlink } from "node:fs/promises";
 import { createTestPool } from "../test-db.js";
@@ -15,6 +17,7 @@ const png = Buffer.from(
   "base64",
 );
 
+// Tạo một tài khoản Admin riêng cho test.
 test.beforeAll(async () => {
   pool = createTestPool();
   const email = `blog-${crypto.randomUUID()}@example.com`;
@@ -23,6 +26,7 @@ test.beforeAll(async () => {
   admin = { id: result.rows[0].id, email };
 });
 
+// Dọn dẹp: xóa ảnh bìa đã upload, bài viết và tài khoản test.
 test.afterAll(async () => {
   try {
     const cover = (await pool.query("SELECT cover_image FROM blog_posts WHERE slug=?", [slug])).rows[0]?.cover_image;

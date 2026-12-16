@@ -1438,6 +1438,7 @@ button.admin-stat:hover {
 }
 
 /* ---------- Blog ---------- */
+/* Tiêu đề phụ "Chủ đề" nằm dưới bảng bài viết trong cùng tab. */
 .admin-panel__head--sub {
   margin-top: 16px;
 }
@@ -1448,6 +1449,7 @@ button.admin-stat:hover {
   line-height: 1.3;
 }
 
+/* Danh sách các mục nội dung trong trình soạn bài; mỗi mục là một khung nền xám nhạt. */
 .admin-blog-sections {
   display: grid;
   gap: 12px;
@@ -1477,6 +1479,7 @@ button.admin-stat:hover {
   min-height: 120px;
 }
 
+/* Ảnh bìa xem trước: khung vuông, cắt vừa khung giống thẻ bài trên trang Blog. */
 .admin-blog-cover {
   display: grid;
   margin-bottom: 8px;

@@ -1,3 +1,5 @@
+// Integration test cho API blog (server/src/blog.js), chạy với database *_test thật.
+// Chạy: npm run test:integration
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setup } from "./helpers.js";
@@ -7,6 +9,7 @@ before(async () => {
 });
 after(() => ctx.close());
 
+// Tạo dữ liệu một bài hợp lệ với slug không trùng; overrides dùng để thay từng trường khi thử lỗi.
 const post = (topicId, overrides = {}) => ({
   slug: "bai-test-" + Date.now() + "-" + Math.floor(Math.random() * 1e6),
   topicId,
@@ -17,6 +20,7 @@ const post = (topicId, overrides = {}) => ({
   ...overrides,
 });
 
+// Dữ liệu seed đọc được công khai; tìm kiếm không dấu; danh sách không trả nội dung bài; slug lạ → 404.
 test("seeded blog is public; search ignores Vietnamese accents", async () => {
   const topics = await ctx.request("/blog/topics");
   assert.equal(topics.status, 200);
@@ -38,6 +42,7 @@ test("seeded blog is public; search ignores Vietnamese accents", async () => {
   assert.equal((await ctx.request("/blog/posts?q=%25")).status, 200);
 });
 
+// Phân quyền (khách 401, customer 403), vòng đời nháp → xuất bản → sửa → xóa, giữ ngày xuất bản đầu tiên.
 test("only admins manage posts; drafts stay hidden until published", async () => {
   const customer = await ctx.user(),
     admin = await ctx.user("ADMIN");
@@ -79,6 +84,7 @@ test("only admins manage posts; drafts stay hidden until published", async () =>
   assert.equal((await ctx.request("/admin/blog/posts/" + id, "DELETE", undefined, admin)).status, 404);
 });
 
+// Mỗi dữ liệu xấu (ảnh/link ngoài, javascript:, thiếu mục, trường lạ…) đều bị từ chối.
 test("post validation rejects unsafe images, links and HTML-only structure", async () => {
   const admin = await ctx.user("ADMIN");
   const topicId = (await ctx.request("/blog/topics")).body.data[0].id;
@@ -111,6 +117,7 @@ test("post validation rejects unsafe images, links and HTML-only structure", asy
   await ctx.pool.query("DELETE FROM blog_posts WHERE id=?", [ok.body.data.id]);
 });
 
+// Thêm/sửa/xóa chủ đề; chủ đề còn bài thì không xóa được; trang công khai không đếm bản nháp.
 test("topics: admin CRUD, a topic with posts cannot be deleted", async () => {
   const admin = await ctx.user("ADMIN");
   const slug = "chu-de-" + Date.now();
