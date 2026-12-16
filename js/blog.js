@@ -1,90 +1,23 @@
+/* Blog: posts and topics come from the API (/api/v1/blog). Everything is rendered with textContent. */
 (function () {
-  const topics = {
-    "chon-do-choi": "Chọn đồ chơi",
-    "choi-cung-tre": "Chơi cùng trẻ",
-    "tin-wonderlab": "Tin WONDERLAB",
-  };
+  "use strict";
+  const SAFE_IMAGE = /^(?:assets|img)\/[a-zA-Z0-9_./ -]+$/;
+  const SAFE_LINK = /^[a-z0-9-]+\.html(?:[?#][a-zA-Z0-9=&%._~#+-]*)?$/;
+  const FALLBACK_IMAGE = "assets/img/logo-wonderlab.png";
 
-  const posts = [
-    {
-      id: "choi-lap-rap-luyen-tu-duy",
-      topic: "choi-cung-tre",
-      image: "product-wooden-blocks.jpg",
-      title: "Ba cách chơi lắp ráp để trẻ tập giải quyết vấn đề",
-      intro: "Từ chiếc cầu bị đổ đến tòa tháp đứng vững, mỗi lần lắp lại là một dịp để trẻ thử ý tưởng mới.",
-      sections: [
-        ["Bắt đầu bằng một thử thách nhỏ", "Đặt hai khối cách nhau rồi đưa cho trẻ vài miếng ghép để làm cầu. Hỏi trẻ chọn miếng nào và vì sao. Nếu cầu đổ, hãy để trẻ quan sát trước khi gợi ý đặt hai trụ gần nhau hơn."],
-        ["Mỗi lần chỉ đổi một thứ", "Khi tòa tháp nghiêng, thử đổi khối ở chân đế hoặc xoay một khối ngang. Giữ các chi tiết khác như cũ giúp trẻ thấy thay đổi nào làm tháp vững hơn."],
-        ["Để trẻ kể lại cách làm", "Cuối buổi, mời trẻ chỉ ra một cách chưa hiệu quả và một cách hiệu quả. Ngày hôm sau, thử dựng chiếc cầu đủ rộng cho một xe đồ chơi đi qua."],
-      ],
-      link: ["Xem đồ chơi lắp ráp", "products.html?danh-muc=stem"],
-    },
-    {
-      id: "chon-do-choi-theo-do-tuoi",
-      topic: "chon-do-choi",
-      image: "product-robot-stem.jpg",
-      title: "Chọn đồ chơi cho trẻ 4–12 tuổi từ những gì trẻ thích làm",
-      intro: "Bắt đầu từ sở thích của trẻ, rồi dùng độ tuổi gợi ý và số chi tiết để chọn mức thử thách phù hợp.",
-      sections: [
-        ["4–6 tuổi: chọn hoạt động dễ bắt đầu", "Hãy quan sát trẻ thường xếp khối, ghép hình hay đóng vai. Với trẻ thích xếp hình, vài khối lớn có thể dùng để dựng nhà, phân nhóm màu hoặc tạo một đường đi."],
-        ["6–8 tuổi: thêm một luật hoặc một mục tiêu", "Thử trò lật thẻ theo lượt hoặc bộ lắp ráp có một mục tiêu rõ ràng. Nếu trẻ thích chơi cùng người khác, chọn trò cho phép đổi vai sau mỗi ván."],
-        ["9–12 tuổi: chọn bộ có nhiều cách thử", "Một bộ có thể lắp nhiều kiểu hoặc thay đổi độ dốc cho phép trẻ tự đặt câu hỏi. Trước khi mua, đọc hướng dẫn của từng bộ và kiểm tra chi tiết nhỏ nếu gia đình có em bé."],
-      ],
-      link: ["Xem danh mục đồ chơi", "products.html"],
-    },
-    {
-      id: "ba-combo-giang-sinh-wonderlab",
-      topic: "tin-wonderlab",
-      image: "north-pole-post-combo.webp",
-      title: "Ba combo Giáng sinh mới trên WONDERLAB",
-      intro: "Cùng giao quà ở Bắc Cực, soạn khay bánh gừng hoặc tạo một bầu trời cực quang ngay tại nhà.",
-      sections: [
-        ["Bưu Điện Bắc Cực", "Dựng làng, quay cáp đưa quà về bưu điện rồi dùng xe trượt để giao đến từng nhà. Cả nhóm có thể chia vai xây làng, vận chuyển và điều phối đường đi."],
-        ["Xưởng Bánh Gừng", "Dùng cân mô hình để cân nguyên liệu, trang trí bánh gỗ và soạn đúng đơn theo thẻ. Thử đổi vai giữa người làm bánh và người đặt món sau mỗi lượt."],
-        ["Trạm Cực Quang", "Trượt các tấm màu để quan sát phần giao nhau, nối các ngôi sao và thử đèn chiếu bóng. Mỗi combo có trang riêng để xem thành phần, độ tuổi gợi ý và mô hình 3D."],
-      ],
-      link: ["Xem các combo Giáng sinh", "products.html?danh-muc=combo"],
-    },
-    {
-      id: "choi-board-game-tai-nha",
-      topic: "choi-cung-tre",
-      image: "product-board-game.jpg",
-      title: "Tổ chức một buổi board game gia đình dễ bắt đầu",
-      intro: "Một ván thử ngắn giúp trẻ làm quen với luật, theo dõi lượt chơi và kể lại quyết định của mình.",
-      sections: [
-        ["Chơi thử một lượt cùng nhau", "Mở bàn chơi, chỉ chỗ bắt đầu và làm mẫu một lượt. Khi trẻ đã hiểu cách di chuyển hoặc lật thẻ, hãy giải thích điều kiện kết thúc."],
-        ["Cho trẻ giữ một vai", "Mời trẻ chia thẻ, giữ lượt hoặc kiểm tra số bước. Nếu trò khó, cả nhà có thể cùng thảo luận nước đi trong ván đầu rồi trở lại luật đầy đủ ở ván sau."],
-        ["Kết thúc bằng một câu hỏi", "Hỏi trẻ lượt nào khiến mình bất ngờ hoặc muốn chơi lại. Nếu cả nhà có ít thời gian, thử trò lật thẻ và bắt đầu với số cặp ít hơn."],
-      ],
-      link: ["Xem các trò chơi bàn cờ", "products.html?danh-muc=boardgame"],
-    },
-    {
-      id: "goc-ve-de-tre-tu-thu",
-      topic: "chon-do-choi",
-      image: "product-art-set.jpg",
-      title: "Chuẩn bị một góc vẽ để trẻ tự thử màu",
-      intro: "Giấy nháp, vài màu và một chiếc khăn lau là đủ để bắt đầu một buổi vẽ tại nhà.",
-      sections: [
-        ["Đặt dụng cụ trong tầm với", "Chọn bề mặt dễ lau, để giấy và hai hoặc ba màu trước mặt trẻ. Dùng khay riêng cho bút vẽ và khăn để trẻ dễ lấy, dễ cất."],
-        ["Thử trước trên giấy nháp", "Mời trẻ đoán màu tạo ra khi trộn hai màu rồi thử với lượng nhỏ. Cho trẻ vẽ một ô màu và ghi lại hoặc kể tên hai màu đã dùng."],
-        ["Giữ lại dấu vết của quá trình", "Để trẻ chọn một bức vẽ hoặc bảng thử màu muốn giữ. Nếu trẻ hứng thú, dùng những ô màu đó làm bảng màu cho lần chơi tiếp theo."],
-      ],
-      link: ["Xem đồ chơi vẽ và sáng tạo", "products.html?danh-muc=sang-tao"],
-    },
-    {
-      id: "xem-do-choi-360-do",
-      topic: "tin-wonderlab",
-      image: "product-marble-run.jpg",
-      title: "Cách xem đồ chơi 360° trên WONDERLAB",
-      intro: "Mở mô hình 3D để quan sát các góc mà ảnh bìa khó thể hiện, chẳng hạn chân đế hoặc mặt sau.",
-      sections: [
-        ["Tìm sản phẩm hỗ trợ mô hình", "Mở mục Trải nghiệm 3D và chọn một bộ, chẳng hạn đường đua bi. Trong thư viện ảnh ở trang chi tiết, chọn nút xem 360° để mở mô hình."],
-        ["Xoay và phóng to chi tiết", "Kéo mô hình để quan sát các mặt. Dùng nút phóng to nếu muốn xem điểm nối, phần chân đế hoặc đường ray."],
-        ["Quay lại ảnh và thông số", "Sau khi xem mô hình, chuyển về ảnh sản phẩm rồi đọc độ tuổi, thành phần và hướng dẫn chơi trên trang chi tiết."],
-      ],
-      link: ["Mở danh mục trải nghiệm 3D", "3d-experience.html"],
-    },
-  ];
+  async function get(path) {
+    const response = await fetch("/api/v1/blog" + path, {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      const error = new Error(result?.error?.message || "Không tải được bài viết.");
+      error.status = response.status;
+      throw error;
+    }
+    return result.data;
+  }
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -101,7 +34,7 @@
 
   function image(post, lazy = true) {
     const node = element("img", "blog-cover");
-    node.src = "assets/img/products/" + post.image;
+    node.src = SAFE_IMAGE.test(post.coverImage || "") ? post.coverImage : FALLBACK_IMAGE;
     node.alt = "";
     node.width = 480;
     node.height = 480;
@@ -112,7 +45,7 @@
   function card(post, headingTag) {
     const item = element("li");
     const article = element("article", "blog-card");
-    const href = "blog.html?bai=" + encodeURIComponent(post.id);
+    const href = "blog.html?bai=" + encodeURIComponent(post.slug);
     const media = link("", href, "blog-card__media");
     media.tabIndex = -1;
     media.setAttribute("aria-hidden", "true");
@@ -121,7 +54,7 @@
     const title = element(headingTag, "blog-card__title");
     title.append(link(post.title, href));
     body.append(
-      element("p", "blog-topic", topics[post.topic]),
+      element("p", "blog-topic", post.topicName),
       title,
       element("p", "blog-card__summary", post.intro),
     );
@@ -130,74 +63,107 @@
     return item;
   }
 
-  function normalize(value) {
-    return value.toLocaleLowerCase("vi")
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .replaceAll("đ", "d");
-  }
-
   const featured = document.querySelector("[data-featured-posts]");
-  if (featured) featured.append(...posts.slice(0, 3).map(post => card(post, "h3")));
+  if (featured)
+    get("/posts?limit=3")
+      .then((posts) => featured.append(...posts.map((post) => card(post, "h3"))))
+      .catch(() => featured.closest("section")?.setAttribute("hidden", ""));
 
   const index = document.querySelector("[data-blog-index]");
   if (!index) return;
   const params = new URLSearchParams(location.search);
-  const articleId = params.get("bai");
-  if (articleId) {
+  const articleSlug = params.get("bai");
+
+  async function showArticle() {
     const article = document.querySelector("[data-blog-article]");
-    const post = posts.find(item => item.id === articleId);
     index.hidden = true;
     article.hidden = false;
+    article.setAttribute("aria-busy", "true");
     article.append(link("← Tất cả bài viết", "blog.html", "c-link blog-article__back"));
-    if (!post) {
-      article.append(element("h1", "", "Không tìm thấy bài viết"));
+    let post;
+    try {
+      post = await get("/posts/" + encodeURIComponent(articleSlug));
+    } catch (error) {
+      article.append(
+        element("h1", "", error.status === 404 ? "Không tìm thấy bài viết" : "Không tải được bài viết"),
+      );
+      if (error.status !== 404) article.append(element("p", "", error.message));
       return;
+    } finally {
+      article.removeAttribute("aria-busy");
     }
     document.title = post.title + " | WONDERLAB";
+    const topicHref = "blog.html?chu-de=" + encodeURIComponent(post.topicSlug);
+    const topic = element("p", "blog-topic");
+    topic.append(link(post.topicName, topicHref));
     article.append(
-      element("p", "blog-topic", topics[post.topic]),
+      topic,
       element("h1", "", post.title),
       element("p", "blog-article__intro", post.intro),
       image(post, false),
     );
-    for (const [heading, paragraph] of post.sections) {
-      article.append(element("h2", "", heading), element("p", "", paragraph));
+    for (const section of post.sections) {
+      article.append(element("h2", "", section.heading));
+      for (const paragraph of section.body.split(/\n\s*\n/))
+        if (paragraph.trim()) article.append(element("p", "", paragraph.trim()));
     }
-    article.append(link(...post.link, "c-btn c-btn--primary"));
-    return;
+    if (post.ctaLabel && SAFE_LINK.test(post.ctaHref || ""))
+      article.append(link(post.ctaLabel, post.ctaHref, "c-btn c-btn--primary"));
   }
 
-  const query = (params.get("q") || "").trim();
-  const topic = Object.hasOwn(topics, params.get("chu-de")) ? params.get("chu-de") : "";
-  const search = document.getElementById("blog-search");
-  search.value = query;
-  if (topic) {
-    const input = element("input");
-    input.type = "hidden";
-    input.name = "chu-de";
-    input.value = topic;
-    search.form.append(input);
-  }
-  const topicsList = document.querySelector("[data-blog-topics]");
-  for (const [id, name] of [["", "Tất cả bài viết"], ...Object.entries(topics)]) {
-    const filter = new URLSearchParams();
-    if (id) filter.set("chu-de", id);
-    if (query) filter.set("q", query);
-    const item = element("li");
-    const entry = link(name, filter.size ? "blog.html?" + filter : "blog.html");
-    if (id === topic) entry.setAttribute("aria-current", "true");
-    item.append(entry);
-    topicsList.append(item);
+  async function showIndex() {
+    const query = (params.get("q") || "").trim().slice(0, 100);
+    const requested = params.get("chu-de") || "";
+    const search = document.getElementById("blog-search");
+    const count = document.querySelector("[data-blog-count]");
+    const results = document.querySelector("[data-blog-results]");
+    const empty = document.querySelector("[data-blog-empty]");
+    search.value = query;
+    count.textContent = "Đang tải bài viết…";
+    results.setAttribute("aria-busy", "true");
+
+    let topics, posts;
+    try {
+      topics = await get("/topics");
+      const topic = topics.find((t) => t.slug === requested);
+      const filter = new URLSearchParams();
+      if (query) filter.set("q", query);
+      if (topic) filter.set("topic", topic.slug);
+      posts = await get("/posts" + (filter.size ? "?" + filter : ""));
+    } catch (error) {
+      count.textContent = "";
+      empty.textContent = error.message + " Vui lòng tải lại trang sau ít phút.";
+      empty.hidden = false;
+      return;
+    } finally {
+      results.removeAttribute("aria-busy");
+    }
+
+    const topic = topics.find((t) => t.slug === requested);
+    if (topic) {
+      const input = element("input");
+      input.type = "hidden";
+      input.name = "chu-de";
+      input.value = topic.slug;
+      search.form.append(input);
+    }
+    const topicsList = document.querySelector("[data-blog-topics]");
+    for (const entry of [{ slug: "", name: "Tất cả bài viết" }, ...topics.filter((t) => t.postCount > 0)]) {
+      const filter = new URLSearchParams();
+      if (entry.slug) filter.set("chu-de", entry.slug);
+      if (query) filter.set("q", query);
+      const item = element("li");
+      const anchor = link(entry.name, filter.size ? "blog.html?" + filter : "blog.html");
+      if (entry.slug === (topic?.slug || "")) anchor.setAttribute("aria-current", "true");
+      item.append(anchor);
+      topicsList.append(item);
+    }
+
+    document.getElementById("blog-results-title").textContent = topic?.name || "Tất cả bài viết";
+    count.textContent = posts.length + " bài viết";
+    results.append(...posts.map((post) => card(post, "h3")));
+    empty.hidden = posts.length > 0;
   }
 
-  const phrase = normalize(query);
-  const results = posts.filter(post =>
-    (!topic || post.topic === topic) &&
-    normalize([post.title, post.intro, topics[post.topic]].join(" ")).includes(phrase)
-  );
-  document.getElementById("blog-results-title").textContent = topics[topic] || "Tất cả bài viết";
-  document.querySelector("[data-blog-count]").textContent = results.length + " bài viết";
-  document.querySelector("[data-blog-results]").append(...results.map(post => card(post, "h3")));
-  document.querySelector("[data-blog-empty]").hidden = results.length > 0;
+  (articleSlug ? showArticle() : showIndex()).catch((error) => console.error(error));
 })();

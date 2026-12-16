@@ -73,7 +73,7 @@ mỗi PR: [ci.md](docs/ci.md). Kết quả gần nhất: [verification.md](docs/
 
 - [Thiết kế database](docs/database-design.md) và ERD: [draw.io](docs/database-erd.drawio)
   ([ảnh xem trước](docs/database-erd-drawio-preview.png)), [SVG](docs/database-erd.svg),
-  [PNG](docs/database-erd.png). Hiện có **27 bảng, 34 khóa ngoại** (không tính `schema_migrations`).
+  [PNG](docs/database-erd.png). Hiện có **29 bảng, 36 khóa ngoại** (không tính `schema_migrations`).
   Sơ đồ đã xuất trước migration 011, chưa thể hiện bảng `uploaded_media` cho serverless.
   Xuất lại bằng `npm run db:erd:drawio` và `npm run db:erd` (cần Graphviz).
 - [Dữ liệu được lưu ở đâu](docs/database-persistence.md): MySQL hay trình duyệt.

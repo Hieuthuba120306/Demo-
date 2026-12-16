@@ -20,7 +20,7 @@ test("database retains the expected application tables, collations and real fore
       "SELECT table_name AS name,engine AS engine,table_collation AS collation FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name<>'schema_migrations'",
     )
   ).rows;
-  assert.equal(tables.length, 27);
+  assert.equal(tables.length, 29);
   assert.ok(
     tables.every(
       (table) =>
@@ -32,7 +32,7 @@ test("database retains the expected application tables, collations and real fore
       "SELECT count(*) AS count FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND referenced_table_name IS NOT NULL",
     )
   ).rows[0].count;
-  assert.equal(foreignKeys, 34);
+  assert.equal(foreignKeys, 36);
 });
 
 test("driver preserves JSON, booleans, safe VND integers and UTC through prepared parameters", async () => {

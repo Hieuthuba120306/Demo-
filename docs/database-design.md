@@ -1,12 +1,12 @@
 # Thiết kế MySQL và ERD — WONDERLAB V1
 
-Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB và TiDB Cloud bằng 13 file migration trong
-`server/db/migrations/` (001–011; số 011 gồm ba file: `011_password_reset`,
-`011_shared_gift_vouchers`, `011_uploaded_media`).
+Trạng thái: Đã triển khai trên MySQL 8.4/InnoDB và TiDB Cloud bằng 14 file migration trong
+`server/db/migrations/` (001–012; số 011 gồm ba file: `011_password_reset`,
+`011_shared_gift_vouchers`, `011_uploaded_media`; `012_blog` thêm hai bảng blog).
 
 ERD xuất từ database bằng `npm run db:erd` và `npm run db:erd:drawio`: [draw.io](database-erd.drawio)
 ([ảnh](database-erd-drawio-preview.png)), [SVG](database-erd.svg), [PNG](database-erd.png).
-Sơ đồ phản ánh toàn bộ migration 001–011 với 27 bảng, 34 khóa ngoại. Bảng `schema_migrations`
+Sơ đồ phản ánh toàn bộ migration 001–012 với 29 bảng, 36 khóa ngoại. Bảng `schema_migrations`
 chỉ quản lý phiên bản nên không hiển thị trong ERD. Bản vẽ tay dùng trong báo cáo:
 [wonderlab-erd.png](wonderlab-erd.png) (nguồn [drawio](wonderlab-erd.drawio)) và sơ đồ kiến trúc
 [wonderlab-architecture.png](wonderlab-architecture.png) (nguồn [drawio](wonderlab-architecture.drawio));

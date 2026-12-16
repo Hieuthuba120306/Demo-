@@ -1,6 +1,6 @@
 # Dữ liệu được lưu ở đâu — cập nhật 2026-12-15
 
-Tài liệu này mô tả nơi lưu từng loại dữ liệu ở bản hiện tại (migration 001–011, 27 bảng).
+Tài liệu này mô tả nơi lưu từng loại dữ liệu ở bản hiện tại (migration 001–012, 29 bảng).
 Trên Vercel, ảnh Admin upload lưu trong bảng `uploaded_media` của TiDB (tối đa 4 MiB/ảnh);
 bản Docker tiếp tục lưu ảnh trong volume. Xem [triển khai Vercel + TiDB](vercel-tidb.md).
 Chi tiết cột và ràng buộc: [database-design.md](database-design.md).
@@ -22,6 +22,7 @@ Chi tiết cột và ràng buộc: [database-design.md](database-design.md).
 | Đơn hàng và bản chụp giá/địa chỉ/phí giao hàng | orders, order_items | |
 | Thanh toán SePay và webhook | payments, payment_events | |
 | Voucher và lượt giữ/dùng | vouchers, voucher_redemptions | |
+| Bài viết và chủ đề Blog | blog_posts, blog_topics | Nội dung bài là JSON `sections` (tiêu đề + đoạn văn thuần, không HTML); trạng thái DRAFT/PUBLISHED; ảnh bìa là đường dẫn như ảnh sản phẩm. 6 bài mẫu ban đầu nằm trong `server/db/blog-seed.json`, chỉ được nạp khi bảng còn trống |
 | Hộp quà Noel | gift_draws | Hộp đã chọn, người nhận hoặc hash cookie nhận quà của khách; ba voucher XMAS-HOP-DO/XANH/BIEN dùng chung cho mọi lượt |
 | Yêu thích | user_favorites | |
 | Sản phẩm đã xem | user_recent_products | Giữ 50 bản ghi mới nhất, API trả 12 |

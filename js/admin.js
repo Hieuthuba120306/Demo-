@@ -195,7 +195,7 @@
   }
 
   /* ---------- tabs ---------- */
-  const tabs = ["overview", "orders", "products", "categories", "vouchers", "customers", "packaging"];
+  const tabs = ["overview", "orders", "products", "categories", "vouchers", "customers", "packaging", "blog"];
   function showTab(name, focusPanel) {
     if (!tabs.includes(name)) name = "overview";
     $$("[data-admin-tabs] button").forEach((b) => {
@@ -922,7 +922,13 @@
   function toggleMedia(path, tile) {
     const at = mediaSelection.indexOf(path);
     if (at >= 0) mediaSelection.splice(at, 1);
-    else if (mediaSelection.length >= mediaLimit) {
+    else if (mediaLimit === 1 && mediaSelection.length) {
+      // Single-image pickers (blog cover): a new click replaces the current choice.
+      mediaSelection = [path];
+      renderMedia();
+      updateMediaFooter();
+      return;
+    } else if (mediaSelection.length >= mediaLimit) {
       mediaStatus.textContent = `Mỗi sản phẩm có tối đa ${MAX_IMAGES} ảnh.`;
       return;
     } else mediaSelection.push(path);
@@ -1495,7 +1501,339 @@
   }
   $("#customer-search").addEventListener("input", debounce(renderCustomers, 150));
 
+  /* ================= 8. BLOG ================= */
+  const blogForm = $("[data-blog-form]");
+  const blogTopicForm = $("[data-blog-topic-form]");
+  let cachedBlogPosts = [];
+  let cachedBlogTopics = [];
+  let blogSections = [];
+  let blogCover = "";
+  let blogSlugTouched = false;
+  let blogTopicSlugTouched = false;
+
+  async function loadBlog() {
+    const [posts, topics] = await Promise.all([
+      api.request("/admin/blog/posts"),
+      api.request("/admin/blog/topics"),
+    ]);
+    cachedBlogPosts = posts.data;
+    cachedBlogTopics = topics.data;
+    const filter = $("#blog-topic-filter");
+    const current = filter.value;
+    fillSelect(filter, "Tất cả chủ đề", cachedBlogTopics.map((t) => [t.id, t.name]));
+    filter.value = cachedBlogTopics.some((t) => t.id === current) ? current : "";
+    fillSelect(blogForm.elements.topicId, "Chọn chủ đề", cachedBlogTopics.map((t) => [t.id, t.name]));
+    blogForm.elements.topicId.options[0].value = "";
+    renderBlogPosts();
+    renderBlogTopics();
+  }
+
+  function renderBlogPosts() {
+    const q = slugify($("#blog-post-search").value);
+    const topicId = $("#blog-topic-filter").value;
+    const status = $("#blog-status-filter").value;
+    const published = cachedBlogPosts.filter((p) => p.status === "PUBLISHED").length;
+    $("[data-blog-summary]").textContent =
+      `${cachedBlogPosts.length} bài viết · ${published} đã xuất bản · ${cachedBlogPosts.length - published} bản nháp`;
+    const rows = cachedBlogPosts.filter(
+      (p) =>
+        (!q || slugify(p.title).includes(q)) &&
+        (!topicId || p.topicId === topicId) &&
+        (!status || p.status === status),
+    );
+    const tbody = $("[data-admin-blog-posts]");
+    if (!rows.length)
+      return emptyRow(tbody, 5, cachedBlogPosts.length ? "Không có bài phù hợp bộ lọc." : "Chưa có bài viết nào.");
+    tbody.replaceChildren(
+      ...rows.map((p) =>
+        h(
+          "tr",
+          {},
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-cell-main" },
+              thumb(p.coverImage),
+              h("div", {}, h("strong", { title: p.title }, p.title), h("span", { class: "admin-sub" }, "?bai=" + p.slug)),
+            ),
+          ),
+          h("td", {}, p.topicName),
+          h("td", {}, p.publishedAt ? shortDate(p.publishedAt) : "—"),
+          h("td", {}, p.status === "PUBLISHED" ? badge("Đã đăng", "ok") : badge("Nháp", "neutral")),
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-actions" },
+              button("Sửa", "edit", "ghost", () => editBlogPost(p)),
+              button(p.status === "PUBLISHED" ? "Ẩn" : "Xuất bản", p.status === "PUBLISHED" ? "eye-off" : "eye", "ghost", async () => {
+                const next = p.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
+                await api.request("/admin/blog/posts/" + p.id, "PATCH", { status: next });
+                notify(next === "PUBLISHED" ? `Đã xuất bản “${p.title}”.` : `Đã chuyển “${p.title}” về bản nháp.`);
+                await loadBlog();
+              }),
+              p.status === "PUBLISHED"
+                ? h("a", { class: "c-btn c-btn--ghost c-btn--sm", href: "blog.html?bai=" + encodeURIComponent(p.slug), target: "_blank", rel: "noopener" }, icon("store"), "Xem")
+                : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  $("#blog-post-search").addEventListener("input", debounce(renderBlogPosts, 150));
+  $("#blog-topic-filter").addEventListener("change", renderBlogPosts);
+  $("#blog-status-filter").addEventListener("change", renderBlogPosts);
+
+  /* --- post editor --- */
+  function renderBlogCover() {
+    const box = $("[data-blog-cover]");
+    if (!blogCover)
+      return box.replaceChildren(
+        h(
+          "button",
+          { type: "button", class: "admin-gallery__empty", onclick: () => run(pickBlogCover) },
+          icon("image"),
+          h("span", {}, "Chưa có ảnh bìa. Bấm để chọn hoặc tải ảnh lên."),
+        ),
+      );
+    box.replaceChildren(h("img", { src: SAFE_IMAGE.test(blogCover) ? blogCover : FALLBACK_IMAGE, alt: "Ảnh bìa đã chọn", title: blogCover }));
+  }
+  async function pickBlogCover() {
+    const picked = await openMediaPicker({ limit: 1 });
+    if (!picked?.length) return;
+    blogCover = picked[0];
+    renderBlogCover();
+  }
+  $("[data-pick-blog-cover]").addEventListener("click", () => run(pickBlogCover));
+
+  /** Copies what the admin typed into blogSections before the list is redrawn. */
+  function syncBlogSections() {
+    $$("[data-blog-section]").forEach((li, i) => {
+      blogSections[i] = {
+        heading: $("[data-section-heading]", li).value,
+        body: $("[data-section-body]", li).value,
+      };
+    });
+  }
+  function renderBlogSections(focusIndex) {
+    const list = $("[data-blog-sections]");
+    list.replaceChildren(
+      ...blogSections.map((section, i) => {
+        const n = i + 1;
+        const move = (to) => () => {
+          syncBlogSections();
+          blogSections.splice(to, 0, blogSections.splice(i, 1)[0]);
+          renderBlogSections(to);
+        };
+        return h(
+          "li",
+          { class: "admin-blog-section", dataset: { blogSection: "" } },
+          h(
+            "div",
+            { class: "admin-blog-section__head" },
+            h("strong", {}, "Mục " + n),
+            h(
+              "div",
+              { class: "admin-actions" },
+              i > 0 ? button("Lên", null, "ghost", move(i - 1)) : null,
+              i < blogSections.length - 1 ? button("Xuống", null, "ghost", move(i + 1)) : null,
+              blogSections.length > 1
+                ? button("Xóa mục", "trash", "ghost", () => {
+                    syncBlogSections();
+                    blogSections.splice(i, 1);
+                    renderBlogSections(Math.max(0, i - 1));
+                  })
+                : null,
+            ),
+          ),
+          h(
+            "div",
+            { class: "commerce-field" },
+            h("label", { for: `b-section-h-${n}` }, "Tiêu đề mục ", h("abbr", { title: "bắt buộc" }, "*")),
+            Object.assign(h("input", { id: `b-section-h-${n}`, required: true, maxLength: 200, dataset: { sectionHeading: "" } }), { value: section.heading }),
+          ),
+          h(
+            "div",
+            { class: "commerce-field" },
+            h("label", { for: `b-section-b-${n}` }, "Nội dung ", h("abbr", { title: "bắt buộc" }, "*")),
+            Object.assign(h("textarea", { id: `b-section-b-${n}`, required: true, maxLength: 5000, rows: 5, dataset: { sectionBody: "" } }), { value: section.body }),
+          ),
+        );
+      }),
+    );
+    if (focusIndex !== undefined) $(`#b-section-h-${focusIndex + 1}`)?.focus();
+  }
+  $("[data-add-blog-section]").addEventListener("click", () => {
+    syncBlogSections();
+    if (blogSections.length >= 30) return notify("Mỗi bài có tối đa 30 mục.", true);
+    blogSections.push({ heading: "", body: "" });
+    renderBlogSections(blogSections.length - 1);
+  });
+
+  function resetBlogForm() {
+    blogForm.reset();
+    blogForm.elements.id.value = "";
+    blogSlugTouched = false;
+    blogCover = "";
+    blogSections = [{ heading: "", body: "" }];
+    $("[data-blog-form-title]").textContent = "Viết bài mới";
+    $("[data-delete-blog-post]").hidden = true;
+    renderBlogCover();
+    renderBlogSections();
+  }
+  function editBlogPost(p) {
+    resetBlogForm();
+    const f = blogForm.elements;
+    $("[data-blog-form-title]").textContent = "Sửa bài: " + p.title;
+    f.id.value = p.id;
+    f.title.value = p.title;
+    f.slug.value = p.slug;
+    f.topicId.value = p.topicId;
+    f.intro.value = p.intro;
+    f.ctaLabel.value = p.ctaLabel || "";
+    f.ctaHref.value = p.ctaHref || "";
+    f.published.checked = p.status === "PUBLISHED";
+    blogSlugTouched = true;
+    blogCover = p.coverImage;
+    blogSections = p.sections.map((s) => ({ ...s }));
+    $("[data-delete-blog-post]").hidden = false;
+    renderBlogCover();
+    renderBlogSections();
+    openEditor("blog");
+  }
+  blogForm.addEventListener("input", (e) => {
+    const f = blogForm.elements;
+    if (e.target === f.title && !blogSlugTouched) f.slug.value = slugify(f.title.value);
+    if (e.target === f.slug) blogSlugTouched = true;
+  });
+  $("[data-create-blog-post]").addEventListener("click", () => {
+    if (!cachedBlogTopics.length) return notify("Hãy thêm ít nhất một chủ đề trước khi viết bài.", true);
+    resetBlogForm();
+    openEditor("blog");
+  });
+  blogForm.addEventListener(
+    "submit",
+    editorSubmit(async (f) => {
+      syncBlogSections();
+      if (!blogCover) throw new Error("Hãy chọn ảnh bìa cho bài viết.");
+      const ctaLabel = f.ctaLabel.value.trim(),
+        ctaHref = f.ctaHref.value.trim();
+      if (!ctaLabel !== !ctaHref) throw new Error("Nút liên kết cần cả nhãn và đường dẫn, hoặc để trống cả hai.");
+      const id = f.id.value;
+      const body = {
+        title: f.title.value.trim(),
+        slug: f.slug.value.trim(),
+        topicId: f.topicId.value,
+        intro: f.intro.value.trim(),
+        coverImage: blogCover,
+        sections: blogSections.map((s) => ({ heading: s.heading.trim(), body: s.body.trim() })),
+        ctaLabel: ctaLabel || null,
+        ctaHref: ctaHref || null,
+        status: f.published.checked ? "PUBLISHED" : "DRAFT",
+      };
+      try {
+        if (id) await api.request("/admin/blog/posts/" + id, "PATCH", body);
+        else await api.request("/admin/blog/posts", "POST", body);
+      } catch (error) {
+        if (error.status === 409) throw new Error(`Đường dẫn “${body.slug}” đã được bài khác dùng. Hãy đổi slug.`);
+        if (error.details?.length) throw new Error(error.message + " (" + error.details.map((d) => d.field).join(", ") + ")");
+        throw error;
+      }
+      $("#blog-dialog").close();
+      notify(body.status === "PUBLISHED" ? `Đã lưu và xuất bản “${body.title}”.` : `Đã lưu bản nháp “${body.title}”.`);
+      await loadBlog();
+    }),
+  );
+  $("[data-delete-blog-post]").addEventListener("click", (e) =>
+    run(async () => {
+      const id = blogForm.elements.id.value;
+      const title = blogForm.elements.title.value;
+      if (!id) return;
+      if (!(await confirmAction(`Xóa bài “${title}”?`, "Bài viết sẽ bị xóa vĩnh viễn. Nếu chỉ muốn tạm ẩn, hãy bỏ chọn “Xuất bản”.", "Xóa bài", true))) return;
+      await api.request("/admin/blog/posts/" + id, "DELETE");
+      $("#blog-dialog").close();
+      notify(`Đã xóa bài “${title}”.`);
+      await loadBlog();
+    }, e.currentTarget),
+  );
+
+  /* --- topics --- */
+  function renderBlogTopics() {
+    const tbody = $("[data-admin-blog-topics]");
+    if (!cachedBlogTopics.length) return emptyRow(tbody, 4, "Chưa có chủ đề nào.");
+    tbody.replaceChildren(
+      ...cachedBlogTopics.map((t) =>
+        h(
+          "tr",
+          {},
+          h("td", {}, h("strong", {}, t.name)),
+          h("td", { class: "admin-sub" }, "?chu-de=" + t.slug),
+          h("td", { class: "is-num" }, String(t.postCount)),
+          h(
+            "td",
+            {},
+            h(
+              "div",
+              { class: "admin-actions" },
+              button("Sửa", "edit", "ghost", () => {
+                resetBlogTopicForm();
+                $("[data-blog-topic-form-title]").textContent = "Sửa chủ đề: " + t.name;
+                blogTopicForm.elements.id.value = t.id;
+                blogTopicForm.elements.name.value = t.name;
+                blogTopicForm.elements.slug.value = t.slug;
+                blogTopicSlugTouched = true;
+                openEditor("blog-topic");
+              }),
+              button("Xóa", "trash", "ghost", async () => {
+                if (!(await confirmAction(`Xóa chủ đề “${t.name}”?`, t.postCount ? `Chủ đề còn ${t.postCount} bài viết, cần chuyển các bài sang chủ đề khác trước.` : "Chủ đề chưa có bài viết nào.", "Xóa chủ đề", true))) return;
+                await api.request("/admin/blog/topics/" + t.id, "DELETE");
+                notify(`Đã xóa chủ đề “${t.name}”.`);
+                await loadBlog();
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  function resetBlogTopicForm() {
+    blogTopicForm.reset();
+    blogTopicForm.elements.id.value = "";
+    blogTopicSlugTouched = false;
+    $("[data-blog-topic-form-title]").textContent = "Thêm chủ đề";
+  }
+  blogTopicForm.addEventListener("input", (e) => {
+    const f = blogTopicForm.elements;
+    if (e.target === f.name && !blogTopicSlugTouched) f.slug.value = slugify(f.name.value);
+    if (e.target === f.slug) blogTopicSlugTouched = true;
+  });
+  $("[data-create-blog-topic]").addEventListener("click", () => {
+    resetBlogTopicForm();
+    openEditor("blog-topic");
+  });
+  blogTopicForm.addEventListener(
+    "submit",
+    editorSubmit(async (f) => {
+      const id = f.id.value;
+      const body = { name: f.name.value.trim(), slug: f.slug.value.trim() };
+      if (id) await api.request("/admin/blog/topics/" + id, "PATCH", body);
+      else
+        await api.request("/admin/blog/topics", "POST", {
+          ...body,
+          sortOrder: Math.max(0, ...cachedBlogTopics.map((t) => t.sortOrder)) + 1,
+        });
+      $("#blog-topic-dialog").close();
+      notify(`Đã lưu chủ đề “${body.name}”.`);
+      await loadBlog();
+    }),
+  );
+
   resetVoucherForm();
   renderGallery();
-  await Promise.all([loadDashboard(), loadOrders(), loadCatalogue(), loadVouchers(), loadCustomers()]);
+  resetBlogForm();
+  await Promise.all([loadDashboard(), loadOrders(), loadCatalogue(), loadVouchers(), loadCustomers(), loadBlog()]);
 })().catch((e) => window.WonderlabUI.message(e.message, true));

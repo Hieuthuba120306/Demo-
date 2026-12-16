@@ -13,6 +13,7 @@ import {
 } from "./auth.js";
 import { ok, requireAdmin, ApiError } from "./http.js";
 import { catalogueRoutes } from "./catalogue.js";
+import { blogRoutes } from "./blog.js";
 import { googleRoutes } from "./google.js";
 import { commerceRoutes } from "./commerce.js";
 import { handleSePay } from "./payments.js";
@@ -88,6 +89,7 @@ export function createApp(pool, config, options = {}) {
   }));
   app.use("/api/v1", adminDashboardRoutes(pool));
   app.use("/api/v1", catalogueRoutes(pool));
+  app.use("/api/v1", blogRoutes(pool));
   app.use("/api/v1", shippingRoutes(pool, config, carriers, shipping));
   app.post("/api/v1/christmas-draw", async (req, res) => {
     const draw = christmasDrawSchema.parse(req.body);

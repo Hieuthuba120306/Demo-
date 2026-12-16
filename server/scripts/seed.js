@@ -80,6 +80,41 @@ export async function seed(pool, stock = 20) {
         [item.weight, item.length, item.width, item.height, item.slug],
       );
   });
+  await seedBlog(pool);
+}
+
+/** Adds the starter blog topics, and the starter posts only while the blog is still empty,
+ * so posts an admin deleted are not brought back on the next start. */
+export async function seedBlog(pool) {
+  const data = JSON.parse(
+    await readFile(new URL("../db/blog-seed.json", import.meta.url), "utf8"),
+  );
+  await transaction(pool, async (client) => {
+    for (const topic of data.topics)
+      await client.query(
+        "INSERT INTO blog_topics(id,slug,name,sort_order) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE slug=VALUES(slug)",
+        [randomUUID(), topic.slug, topic.name, topic.sortOrder],
+      );
+    const { rows } = await client.query("SELECT COUNT(*) AS n FROM blog_posts");
+    if (Number(rows[0].n)) return;
+    for (const post of data.posts)
+      await client.query(
+        `INSERT INTO blog_posts(id,slug,topic_id,title,intro,cover_image,sections,cta_label,cta_href,status,published_at)
+         SELECT ?,?,id,?,?,?,?,?,?,'PUBLISHED',? FROM blog_topics WHERE slug=?`,
+        [
+          randomUUID(),
+          post.slug,
+          post.title,
+          post.intro,
+          post.coverImage,
+          post.sections,
+          post.ctaLabel,
+          post.ctaHref,
+          new Date(post.publishedAt),
+          post.topic,
+        ],
+      );
+  });
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const pool = createPool(process.env.DATABASE_URL);

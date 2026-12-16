@@ -38,6 +38,7 @@
       <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z" /></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6" /></symbol>
       <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5 M4 20 21 3 M21 16v5h-5 M15 15l6 6 M4 4l5 5" /></symbol>
+      <symbol id="i-blog" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M14 3v6h6 M8 13h8 M8 17h5" /></symbol>
       <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9 4.5 4h15L21 9 M3 9v11h18V9 M3 9h18 M9 20v-6h6v6" /></symbol>
     </svg>
 
@@ -65,6 +66,7 @@
             <button type="button" data-tab="vouchers"><svg aria-hidden="true"><use href="#i-ticket" /></svg><span>Voucher &amp; KM</span></button>
             <button type="button" data-tab="customers"><svg aria-hidden="true"><use href="#i-users" /></svg><span>Khách hàng</span></button>
             <button type="button" data-tab="packaging"><svg aria-hidden="true"><use href="#i-truck" /></svg><span>Đóng gói</span></button>
+            <button type="button" data-tab="blog"><svg aria-hidden="true"><use href="#i-blog" /></svg><span>Blog</span></button>
           </nav>
         </aside>
 
@@ -340,6 +342,71 @@
               </table>
             </div>
           </section>
+
+          <!-- BLOG -->
+          <section class="admin-panel" data-panel="blog" aria-labelledby="h-blog">
+            <header class="admin-panel__head">
+              <div>
+                <h1 id="h-blog">Blog</h1>
+                <p data-blog-summary>Viết bài, chọn ảnh bìa và xuất bản lên trang Blog.</p>
+              </div>
+              <button type="button" class="c-btn c-btn--primary" data-create-blog-post><svg aria-hidden="true"><use href="#i-plus" /></svg>Viết bài mới</button>
+            </header>
+            <div class="admin-toolbar">
+              <label class="admin-search">
+                <span class="sr-only">Tìm bài viết</span>
+                <svg aria-hidden="true"><use href="#i-search" /></svg>
+                <input id="blog-post-search" type="search" placeholder="Tìm theo tiêu đề…" autocomplete="off" />
+              </label>
+              <label class="admin-select">
+                <span class="sr-only">Lọc theo chủ đề</span>
+                <select id="blog-topic-filter"><option value="">Tất cả chủ đề</option></select>
+              </label>
+              <label class="admin-select">
+                <span class="sr-only">Lọc theo trạng thái</span>
+                <select id="blog-status-filter">
+                  <option value="">Mọi trạng thái</option>
+                  <option value="PUBLISHED">Đã xuất bản</option>
+                  <option value="DRAFT">Bản nháp</option>
+                </select>
+              </label>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--single-line">
+                <thead>
+                  <tr>
+                    <th>Bài viết</th>
+                    <th>Chủ đề</th>
+                    <th>Ngày đăng</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-admin-blog-posts></tbody>
+              </table>
+            </div>
+
+            <header class="admin-panel__head admin-panel__head--sub">
+              <div>
+                <h2 id="h-blog-topics">Chủ đề</h2>
+                <p>Chủ đề có bài đã xuất bản sẽ hiện ở cột lọc của trang Blog.</p>
+              </div>
+              <button type="button" class="c-btn c-btn--ghost" data-create-blog-topic><svg aria-hidden="true"><use href="#i-plus" /></svg>Thêm chủ đề</button>
+            </header>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--single-line" aria-labelledby="h-blog-topics">
+                <thead>
+                  <tr>
+                    <th>Tên chủ đề</th>
+                    <th>Đường dẫn (slug)</th>
+                    <th class="is-num">Số bài</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody data-admin-blog-topics></tbody>
+              </table>
+            </div>
+          </section>
         </div>
       </div>
     </main>
@@ -530,6 +597,117 @@
         <div class="admin-dialog__footer">
           <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
           <button class="c-btn c-btn--primary" type="submit"><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu danh mục</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- HỘP THOẠI: BÀI VIẾT BLOG -->
+    <dialog class="admin-dialog admin-dialog--wide" id="blog-dialog" aria-labelledby="blog-dialog-title">
+      <form class="admin-form" data-blog-form>
+        <div class="admin-dialog__header">
+          <h2 id="blog-dialog-title" data-blog-form-title>Viết bài mới</h2>
+          <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="admin-dialog__body">
+          <p class="commerce-message commerce-message--error" data-form-message role="alert" tabindex="-1" hidden></p>
+          <input type="hidden" name="id" />
+          <div class="admin-product-layout">
+            <div class="admin-product-layout__main">
+              <fieldset class="admin-fieldset">
+                <legend>Thông tin bài viết</legend>
+                <div class="commerce-field">
+                  <label for="b-title">Tiêu đề <abbr title="bắt buộc">*</abbr></label>
+                  <input id="b-title" autofocus name="title" required maxlength="200" placeholder="VD: Ba cách chơi lắp ráp cùng trẻ" />
+                </div>
+                <div class="admin-form__row">
+                  <div class="commerce-field">
+                    <label for="b-slug">Đường dẫn (slug) <abbr title="bắt buộc">*</abbr></label>
+                    <input id="b-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="b-slug-hint" />
+                    <small class="admin-hint" id="b-slug-hint">Tự tạo từ tiêu đề. Bài sẽ có địa chỉ blog.html?bai=…</small>
+                  </div>
+                  <div class="commerce-field">
+                    <label for="b-topic">Chủ đề <abbr title="bắt buộc">*</abbr></label>
+                    <select id="b-topic" name="topicId" required></select>
+                  </div>
+                </div>
+                <div class="commerce-field">
+                  <label for="b-intro">Đoạn mở đầu <abbr title="bắt buộc">*</abbr></label>
+                  <textarea id="b-intro" name="intro" rows="3" required maxlength="1000" placeholder="Một hai câu tóm tắt, hiển thị trên thẻ bài viết"></textarea>
+                </div>
+              </fieldset>
+
+              <fieldset class="admin-fieldset">
+                <legend>Nội dung</legend>
+                <p class="admin-hint">Mỗi mục gồm một tiêu đề nhỏ và đoạn văn. Để trống một dòng giữa hai đoạn văn để tách đoạn.</p>
+                <ol class="admin-blog-sections" data-blog-sections></ol>
+                <button type="button" class="c-btn c-btn--ghost" data-add-blog-section><svg aria-hidden="true"><use href="#i-plus" /></svg>Thêm mục</button>
+              </fieldset>
+
+              <fieldset class="admin-fieldset">
+                <legend>Nút liên kết cuối bài</legend>
+                <div class="admin-form__row">
+                  <div class="commerce-field">
+                    <label for="b-cta-label">Nhãn nút</label>
+                    <input id="b-cta-label" name="ctaLabel" maxlength="100" placeholder="VD: Xem đồ chơi lắp ráp" />
+                  </div>
+                  <div class="commerce-field">
+                    <label for="b-cta-href">Đường dẫn</label>
+                    <input id="b-cta-href" name="ctaHref" maxlength="300" placeholder="VD: products.html?danh-muc=stem" aria-describedby="b-cta-hint" />
+                  </div>
+                </div>
+                <small class="admin-hint" id="b-cta-hint">Không bắt buộc. Nếu dùng, cần cả nhãn và đường dẫn tới một trang của cửa hàng.</small>
+              </fieldset>
+            </div>
+
+            <div class="admin-product-layout__side">
+              <fieldset class="admin-fieldset">
+                <legend>Ảnh bìa <abbr title="bắt buộc">*</abbr></legend>
+                <div class="admin-blog-cover" data-blog-cover></div>
+                <button type="button" class="c-btn c-btn--ghost c-btn--wide" data-pick-blog-cover><svg aria-hidden="true"><use href="#i-image" /></svg>Chọn ảnh bìa</button>
+              </fieldset>
+              <fieldset class="admin-fieldset">
+                <legend>Hiển thị</legend>
+                <label class="admin-switch">
+                  <input type="checkbox" name="published" />
+                  <span class="admin-switch__track" aria-hidden="true"></span>
+                  <span>Xuất bản lên trang Blog</span>
+                </label>
+                <p class="admin-hint">Bỏ chọn để lưu bản nháp; khách không thấy bản nháp.</p>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+        <div class="admin-dialog__footer">
+          <button class="c-btn c-btn--danger admin-footer-start" type="button" data-delete-blog-post hidden><svg aria-hidden="true"><use href="#i-trash" /></svg>Xóa bài</button>
+          <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
+          <button class="c-btn c-btn--primary" type="submit"><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu bài viết</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- HỘP THOẠI: CHỦ ĐỀ BLOG -->
+    <dialog class="admin-dialog" id="blog-topic-dialog" aria-labelledby="blog-topic-dialog-title">
+      <form class="admin-form" data-blog-topic-form>
+        <div class="admin-dialog__header">
+          <h2 id="blog-topic-dialog-title" data-blog-topic-form-title>Thêm chủ đề</h2>
+          <button class="admin-close" type="button" data-close-dialog aria-label="Đóng"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="admin-dialog__body">
+          <p class="commerce-message commerce-message--error" data-form-message role="alert" tabindex="-1" hidden></p>
+          <input type="hidden" name="id" />
+          <div class="commerce-field">
+            <label for="bt-name">Tên chủ đề <abbr title="bắt buộc">*</abbr></label>
+            <input id="bt-name" autofocus name="name" required maxlength="100" placeholder="VD: Chơi cùng trẻ" />
+          </div>
+          <div class="commerce-field">
+            <label for="bt-slug">Đường dẫn (slug) <abbr title="bắt buộc">*</abbr></label>
+            <input id="bt-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+            <small class="admin-hint">Tự tạo từ tên chủ đề.</small>
+          </div>
+        </div>
+        <div class="admin-dialog__footer">
+          <button class="c-btn c-btn--ghost" type="button" data-cancel-dialog>Hủy</button>
+          <button class="c-btn c-btn--primary" type="submit"><svg aria-hidden="true"><use href="#i-save" /></svg>Lưu chủ đề</button>
         </div>
       </form>
     </dialog>

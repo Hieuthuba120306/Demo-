@@ -58,6 +58,9 @@ Webhook SePay dùng xác thực riêng và response riêng của nhà cung cấp
 | POST | /products/:slug/reviews | Customer + CSRF | rating 1–5, title, comment; phải có đơn DELIVERED chứa sản phẩm |
 | PATCH | /reviews/:id | Chủ đánh giá + CSRF | một hoặc nhiều rating, title, comment |
 | DELETE | /reviews/:id | Chủ đánh giá hoặc Admin + CSRF | 204 |
+| GET | /blog/topics | Public | chủ đề blog theo `sortOrder`, kèm `postCount` (chỉ đếm bài đã xuất bản) |
+| GET | /blog/posts | Public | q (≤100 ký tự, tìm trong tiêu đề/mở đầu/tên chủ đề, không phân biệt dấu), topic (slug), limit 1–100; chỉ bài PUBLISHED, mới nhất trước; không trả `sections` |
+| GET | /blog/posts/:slug | Public | bài PUBLISHED đầy đủ (`sections`, nút CTA); bản nháp → 404 |
 
 `sort`: price-asc, price-desc, newest. Không cho truyền tên cột tùy ý.
 Một khách có tối đa một đánh giá/sản phẩm. `verified` do server xác minh, không nhận từ client.
@@ -143,6 +146,15 @@ thanh toán. Kho giữ mặc định 30 phút. Sau khi đã trả tiền, không
 | DELETE | /admin/products/:id | 204; 409 `PRODUCT_IN_USE` nếu sản phẩm đã có trong đơn hoặc đánh giá (khi đó dùng isActive=false) |
 | GET | /admin/media | ảnh có sẵn trong `assets/img` và `img` để chọn cho sản phẩm |
 | POST | /admin/media | body là bytes ảnh PNG/JPEG/GIF/WebP (tối đa 5 MB), header `X-File-Name`; lưu vào `assets/img/uploads/`, trả đường dẫn. SVG/loại khác → 415 |
+| GET | /admin/blog/posts | mọi bài, gồm bản nháp |
+| GET | /admin/blog/posts/:id | một bài theo UUID |
+| POST | /admin/blog/posts | slug, topicId, title, intro, coverImage, sections `[{heading, body}]` (1–30), ctaLabel + ctaHref (cùng có hoặc cùng null), status DRAFT/PUBLISHED (mặc định DRAFT); 409 nếu trùng slug |
+| PATCH | /admin/blog/posts/:id | chỉ trường cung cấp; lần đầu chuyển sang PUBLISHED thì ghi `publishedAt`, các lần sau giữ ngày cũ |
+| DELETE | /admin/blog/posts/:id | 204 |
+| GET | /admin/blog/topics | chủ đề kèm số bài (cả bản nháp) |
+| POST | /admin/blog/topics | slug, name, sortOrder tùy chọn |
+| PATCH | /admin/blog/topics/:id | chỉ trường cung cấp |
+| DELETE | /admin/blog/topics/:id | 204; 409 `TOPIC_IN_USE` nếu còn bài viết |
 | GET | /admin/packaging | số đo đóng gói của mọi sản phẩm, đánh dấu sản phẩm còn thiếu |
 | POST | /admin/packaging | `{rows, apply}` từ CSV; `apply:false` chỉ kiểm tra, `true` lưu |
 | GET | /admin/orders | page, pageSize; toàn bộ đơn |
@@ -161,6 +173,11 @@ PATCH không xóa được các số đo này. Tùy chọn: summary, details, im
 brand, video, model, specs (cặp label/value), body (chuỗi hoặc `{h}`/`{ul}`), guide.
 Không nhận URL ảnh bên ngoài, URL thực thi hay HTML. Ảnh mới chỉ vào qua `POST /admin/media`,
 server kiểm tra chữ ký file và tự đặt tên.
+
+Bài blog không nhận HTML: `sections` là cặp tiêu đề/đoạn văn thuần (dòng trống tách đoạn),
+trang Blog hiển thị bằng `textContent`. `coverImage` là đường dẫn nội bộ như ảnh sản phẩm
+(ảnh bìa mới tải lên qua `POST /admin/media`); `ctaHref` chỉ nhận trang của cửa hàng dạng
+`products.html?danh-muc=stem`, không nhận URL ngoài hay `javascript:`.
 
 Voucher: code, discountType PERCENT/FIXED, discountValue, startsAt/endsAt (ISO có offset),
 minOrderAmount mặc định 0; maxDiscountAmount, usageLimit, perUserLimit có thể null,
